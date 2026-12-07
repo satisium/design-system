@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & Next.js
+dist/
+build/
+.next/
+out/
+.turbo/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Testing & Analysis
+coverage/
+.vitest/
+
+# OS & TypeScript
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
