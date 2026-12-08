@@ -1,0 +1,36 @@
+import type { StandardContract } from "../types.js";
+
+export const SHADCN_STANDARD: StandardContract = {
+  name: "shadcn",
+  requiredTokens: [
+    "background",
+    "foreground",
+    "card",
+    "card-foreground",
+    "popover",
+    "popover-foreground",
+    "primary",
+    "primary-foreground",
+    "secondary",
+    "secondary-foreground",
+    "muted",
+    "muted-foreground",
+    "accent",
+    "accent-foreground",
+    "destructive",
+    "destructive-foreground",
+    "border",
+    "input",
+    "ring",
+  ],
+  contrastPairs: [
+    ["foreground", "background", 4.5],
+    ["card-foreground", "card", 4.5],
+    ["popover-foreground", "popover", 4.5],
+    ["primary-foreground", "primary", 4.5],
+    ["secondary-foreground", "secondary", 4.5],
+    ["muted-foreground", "background", 4.5],
+    ["accent-foreground", "accent", 4.5],
+    ["destructive-foreground", "destructive", 4.5],
+  ],
+} as const;

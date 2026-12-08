@@ -2,6 +2,8 @@ export const CONTRACT_VERSION = 1 as const;
 
 export const SURFACE_SPEC_VERSION = "1.3" as const;
 
+export const COLOR_SPEC_VERSION = "1.6" as const;
+
 export const CANONICAL_CASCADE_LAYERS = [
   "theme",
   "base",
