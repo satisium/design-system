@@ -698,6 +698,39 @@ function renderColorSafetyLayer(ir: ResolvedColorIR): string[] {
     }
     pushGroupedRules(hcLines, tier6a, "    ");
 
+    if (ir.modeStrategy === "media" || ir.modeStrategy === "auto") {
+      for (const mode of ir.modeOrder) {
+        if (mode === ir.defaultMode) continue;
+        const pref = ir.modes[mode]!.prefersColorScheme;
+        if (!pref) continue;
+        const otherClasses = ir.modeOrder
+          .filter((m) => m !== mode)
+          .map((m) => `.${m}`)
+          .join(", ");
+        const guard = `:root:where(:not(${otherClasses}, [data-theme], [data-color-mode]))`;
+        const mediaEntries: Array<{ selector: string; tuple: SafetyTuple }> = [];
+        const baseTuple = computeSafetyTuple(ir.cells[baseScope]![mode]!);
+        if (baseTuple) {
+          mediaEntries.push({ selector: guard, tuple: baseTuple });
+        }
+        for (const scope of secondaryScopes) {
+          const scopeTuple = computeSafetyTuple(ir.cells[scope]![mode]!);
+          if (scopeTuple && scopeTuple.key !== baseTuple?.key) {
+            mediaEntries.push({
+              selector: `${guard} [data-color-scope="${scope}"]`,
+              tuple: scopeTuple,
+            });
+          }
+        }
+        if (mediaEntries.length > 0) {
+          hcLines.push(`    @media (prefers-color-scheme: ${pref}) {`);
+          pushGroupedRules(hcLines, mediaEntries, "      ");
+          if (hcLines[hcLines.length - 1] === "") hcLines.pop();
+          hcLines.push("    }", "");
+        }
+      }
+    }
+
     // 6b. Subtree mode overrides ([data-color-mode="M"]) follow root theme selectors
     hcLines.push(
       '    /* 6b. Subtree mode overrides ([data-color-mode="M"]) follow root theme selectors */',
@@ -774,6 +807,42 @@ function renderColorSafetyLayer(ir: ResolvedColorIR): string[] {
       }
 
       pushGroupedRules(hcLines, tier6c, "    ");
+      if (ir.modeStrategy === "media" || ir.modeStrategy === "auto") {
+        for (const mode of ir.modeOrder) {
+          if (mode === ir.defaultMode) continue;
+          const pref = ir.modes[mode]!.prefersColorScheme;
+          const target = ir.modes[mode]!.invertTo;
+          if (!pref || !target) continue;
+          const otherClasses = ir.modeOrder
+            .filter((m) => m !== mode)
+            .map((m) => `.${m}`)
+            .join(", ");
+          const guard = `:where(:root:not(${otherClasses}, [data-theme], [data-color-mode]))`;
+          const mediaInvertEntries: Array<{ selector: string; tuple: SafetyTuple }> = [];
+          const baseTuple = computeSafetyTuple(ir.cells[baseScope]![target]!);
+          if (baseTuple) {
+            mediaInvertEntries.push({
+              selector: `${guard} [data-color-mode="invert"]`,
+              tuple: baseTuple,
+            });
+          }
+          for (const scope of secondaryScopes) {
+            const scopeTuple = computeSafetyTuple(ir.cells[scope]![target]!);
+            if (scopeTuple && scopeTuple.key !== baseTuple?.key) {
+              mediaInvertEntries.push({
+                selector: `${guard} [data-color-scope="${scope}"] [data-color-mode="invert"]`,
+                tuple: scopeTuple,
+              });
+            }
+          }
+          if (mediaInvertEntries.length > 0) {
+            hcLines.push(`    @media (prefers-color-scheme: ${pref}) {`);
+            pushGroupedRules(hcLines, mediaInvertEntries, "      ");
+            if (hcLines[hcLines.length - 1] === "") hcLines.pop();
+            hcLines.push("    }", "");
+          }
+        }
+      }
       pushGroupedRules(hcLines, tier6d, "    ");
     }
   }
@@ -898,7 +967,7 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
         .filter((m) => m !== mode)
         .map((m) => `.${m}`)
         .join(", ");
-      const guard = `:where(:root:not(${otherClasses}, [data-theme], [data-color-mode]))`;
+      const guard = `:root:where(:not(${otherClasses}, [data-theme], [data-color-mode]))`;
       lines.push("");
       lines.push(`  @media (prefers-color-scheme: ${pref}) {`);
       lines.push(`    ${guard},\n    ${guard} [data-color-scope="${baseScope}"] {`);
@@ -1083,6 +1152,54 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
                 "    ",
               ),
             );
+            lines.push("  }");
+            lines.push("");
+          }
+        }
+
+        if (ir.modeStrategy === "media" || ir.modeStrategy === "auto") {
+          for (const mode of ir.modeOrder) {
+            if (mode === defaultMode) continue;
+            const pref = ir.modes[mode]!.prefersColorScheme;
+            const target = ir.modes[mode]!.invertTo;
+            if (!pref || !target) continue;
+            const otherClasses = ir.modeOrder
+              .filter((m) => m !== mode)
+              .map((m) => `.${m}`)
+              .join(", ");
+            const guard = `:where(:root:not(${otherClasses}, [data-theme], [data-color-mode]))`;
+            lines.push(`  @media (prefers-color-scheme: ${pref}) {`);
+            lines.push(
+              `    ${guard} [data-color-mode="invert"]:not([data-color-scope]),\n    ${guard} [data-color-scope="${baseScope}"][data-color-mode="invert"] {`,
+            );
+            lines.push(
+              ...renderCellDeclarations(
+                ir,
+                baseScope,
+                target,
+                varyingSharedTokens,
+                gamutFallback,
+                "      ",
+              ),
+            );
+            lines.push("    }");
+            for (const scope of secondaryScopes) {
+              lines.push("");
+              lines.push(
+                `    ${guard} [data-color-scope="${scope}"] [data-color-mode="invert"]:not([data-color-scope]),\n    ${guard} [data-color-scope="${scope}"][data-color-mode="invert"] {`,
+              );
+              lines.push(
+                ...renderCellDeclarations(
+                  ir,
+                  scope,
+                  target,
+                  varyingSharedTokens,
+                  gamutFallback,
+                  "      ",
+                ),
+              );
+              lines.push("    }");
+            }
             lines.push("  }");
             lines.push("");
           }
