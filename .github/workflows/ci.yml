@@ -13,9 +13,9 @@ jobs:
   ci:
     uses: satisium/.github/.github/workflows/ci.yml@v1
     with:
-      run-install: false
-      run-lint: false
-      run-typecheck: false
+      run-install: true
+      run-lint: true
+      run-typecheck: true
       run-knip: false
-      run-test: false
-      run-build: false
+      run-test: true
+      run-build: true
