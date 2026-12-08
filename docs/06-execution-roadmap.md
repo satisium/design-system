@@ -22,7 +22,7 @@ Design-system projects rarely fail from bad architecture; they fail from **build
 This roadmap enforces four non-negotiable sequencing rules across every human and AI coding session, synchronized with the authoritative Satisium Organization State Ledger (`S0`–`S6` → Post-`S6`):
 
 1. **Headless Engine & Verification Before UI (`S2`):** Zero browser Studios, zero docs sites, and zero product migrations begin until `packages/core`, `packages/checker`, `packages/presets`, `packages/registry`, and the 4-layer Playwright + `<300ms` tokenizer gate pass 100% and Stage 1 `/ds/*` ships live on `https://r.satisium.com`.
-2. **Org-Wide Alignment Sequence (`S2` → `S6` → Post-`S6`):** Follow the locked org state progression strictly: **`S2`** headless engine + Stage 1 `/ds/*` static registry → **`S3`** `satisium-org/brand/` + `satisium-core` → **`S4`** `satisium-modules` → **`S5`** public `satisium` CLI + live `ui` → `ease` convergence → **`S6`** Org End State verification → **Post-`S6`** `apps/web` (Docs, Playground, System Composer), Specialist Studios, Stage 2 Gateway Worker, and Wave 2/3 commercialization.
+2. **Org-Wide Alignment Sequence (`S2` → `S6` → Post-`S6`):** Follow the locked org state progression strictly: **`S2`** headless engine + Stage 1 `/ds/*` static registry → **`S3`** private org brand hierarchy + `satisium-core` → **`S4`** private opt-in module vault → **`S5`** public `satisium` CLI + live `ui` → `ease` convergence → **`S6`** Org End State verification → **Post-`S6`** `apps/web` (Docs, Playground, System Composer), Specialist Studios, Stage 2 Gateway Worker, and Wave 2/3 commercialization.
 3. **Split CLI Delivery (`S2` Internal → `S5` Public → Wave 2 Auth):** Build the pure-JS `jiti` Host Loader (`build` / `dev`) in **`S2`** (Phase 1), harden and publish public `satisium` (`init`, `add`, `adopt`) against real `ui.satisium.com` (`49` primitives / `127` registry items) and `ease.satisium.com` in **`S5`** (Phase 5)—never in a vacuum—and add `login` / `logout` (`/pro/verify`) in Post-`S6` Wave 2.
 4. **Static Registry → Stateless Edge → Zero-Card Pro KV/D1 → Marketplace R2:** Ship public installs and MIT presets (`preset-neutral`, `preset-editorial`) via Gear 1 static `/ds/*` JSON in **`S2`** (`₹0`), power Studio custom shares via a stateless `/s/<hash>.json` Worker in Post-`S6` Phase 6A (`₹0`, zero DB), launch Wave 2 Pro at **₹0 / zero credit card on Private Cloudflare KV / D1** (migrating to Private R2 post-revenue; zero Pro JSONs in `public/` assets; `pro-preview.satisium.com` minified iframes) in Phase 6B, and introduce Marketplace D1 + R2 + Publish Gate + Hub inside `apps/web` in Phase 6C.
 
@@ -74,14 +74,14 @@ flowchart LR
 
 1. Audit `@satisium` GitHub org repos, domain bindings (`https://r.satisium.com`, `ui.satisium.com`, `ease.satisium.com`, `assets.satisium.com`), and multi-archetype `.github` workflows (`v1.4.0` / `@v1`).
 2. Establish public MIT repository `satisium/design-system` with `pnpm` workspace scaffolding and commit/align all 6 specifications (`docs/01-color-spec.md` through `docs/06-execution-roadmap.md`).
-3. Register `satisium/design-system` and `https://r.satisium.com` in `satisium-org/ontology/org.json` and record `ADR-015` in `DECISIONS.md`.
+3. Register `satisium/design-system` and `https://r.satisium.com` in the private org governance ledger and record the architecture decision.
 4. Wire `.github/workflows/ci.yml` (`ci.yml@v1`) and enforce squash-only merge + `protect-main` ruleset (`ci / Verify` + `ci / Conventional PR Title`). *(Gear 1 Pages `deploy-registry.yml` and `packages/*` activate in `S2`.)*
 
-**Explicit Out-of-Scope:** Scaffolding `packages/*` or `apps/*`, writing compiler math, touching `ui`, `ease`, `satisium-core`, or `satisium-modules`.
+**Explicit Out-of-Scope:** Scaffolding `packages/*` or `apps/*`, writing compiler math, touching `ui`, `ease`, `satisium-core`, or the private module vault.
 
 **Hard Pass/Fail Exit Gate:**
 
-* `satisium-org` governance gates (`build-org.mjs --check && verify-org.mjs`) are green.
+* Private org governance verification gates are green.
 * `satisium/design-system` PR CI (`ci / Verify` + `ci / Conventional PR Title`) is green on aligned `docs/01..06` and `protect-main` is active.
 
 ---
@@ -220,9 +220,9 @@ flowchart LR
 
 ---
 
-### `States S3–S4` — Satisium Org Brand Hierarchy (`satisium-org/brand/`), `satisium-core` & `satisium-modules`
+### `States S3–S4` — Private Org Brand Hierarchy, `satisium-core` & Private Module Vault
 
-**Objective:** Author Satisium Org's own 3-tier brand configs (`Org Base → Group Extensions → Repo Extensions`) in `satisium-org/brand/`, compile detached outputs via `design-system`'s `jiti` Host Loader (`build --check`), and align `satisium-core` (`S3`) followed by `satisium-modules` (`S4`) onto clean detached contracts with zero coupling to `packages/core` internals.
+**Objective:** Author Satisium Org's own 3-tier brand configs (`Org Base → Group Extensions → Repo Extensions`) in the private org brand repository, compile detached outputs via `design-system`'s `jiti` Host Loader (`build --check`), and align `satisium-core` (`S3`) followed by the private opt-in module vault (`S4`) onto clean detached contracts with zero coupling to `packages/core` internals.
 
 ---
 
@@ -269,7 +269,7 @@ flowchart LR
 **Deliverables:**
 
 1. **Two-Hat Isolation Architecture inside `apps/web`:**
-* **Hat 1 (App Shell):** Style `apps/web`'s host shell, navigation, and `.typeset` docs strictly via **Satisium Org's detached compiled output** (`satisium-org/brand/` installed as self-contained `styles/*` files with zero tie back to `packages/core`).
+* **Hat 1 (App Shell):** Style `apps/web`'s host shell, navigation, and `.typeset` docs strictly via **Satisium Org's detached compiled output** (compiled from the private org brand hierarchy and installed as self-contained `styles/*` files with zero tie back to `packages/core`).
 * **Hat 2 (Interactive Preview Canvas):** Isolate `@satisium/design-core` inside dedicated preview subtrees (`data-color-scope`, `data-type-scope`, `data-motion-scope`) to compile and preview user and System Composer configs live at 120fps without bleeding into the Hat 1 app shell.
 2. **Core Surfaces in `apps/web`:** Interactive documentation articles (`.typeset` + `[data-type-resume]` embedded widgets), `1..N` `next-themes` switcher, live playground, and initial 4-layer **System Composer** exporting detached files.
 3. **AI Anti-Drift Loop & DX Hardening:** Wire `.claude/settings.json` post-edit `verify:design:fast` hook, validate SSR pre-hydration theme switching, and backport any config/Manifest/checker ergonomic fixes into `packages/*` with regression tests.
@@ -294,7 +294,7 @@ flowchart LR
 
 #### Phase 6B — Wave 2 First-Party Pro Storefront (`/pro/*`, ₹0 / Zero-Card KV/D1 → Private R2)
 
-* Create a **private** `satisium/pro` catalog repository (isolated from public MIT `satisium/design-system`) holding curated commercial 4-layer Full System Packs and UI Pro blocks.
+* Create a **private** commercial Pro catalog repository (isolated from public MIT `satisium/design-system`) holding curated commercial 4-layer Full System Packs and UI Pro blocks.
 * **Zero-Card Launch Storage & Strict Zero-Leak Law:** Launch at **₹0 / zero credit card on Private Cloudflare KV / D1** before migrating raw blob storage to **Private Cloudflare R2** post-revenue. Proprietary Pro JSON payloads are **strictly banned** from static `public/` assets behind Pages or Workers.
 * **Endpoints, CLI Login & Minified Previews:**
   * `GET /pro/registry.json` serves public metadata-only catalog entries (zero `content`).
@@ -321,7 +321,7 @@ flowchart LR
 | **Universal `<300ms` Checker & `/ds/guard.json`** | — | **Ship** | Used | Used | Verified | Used | — | — | — |
 | **Stage 1 Static `/ds/*` Registry (`preset-neutral`, `preset-editorial`)** | Domain | **Ship** | Used | Used | Verified | Used | Gateway | — | — |
 | **4-Layer Playwright & Live AI Drift Gate** | — | **Pass** | — | CI Guard | Verified | — | — | — | — |
-| **`satisium-org/brand/` + `satisium-core` + `satisium-modules`** | — | — | **Ship** | — | Verified | — | — | — | — |
+| **Private Org Brand Hierarchy + `satisium-core` + Private Module Vault** | — | — | **Ship** | — | Verified | — | — | — | — |
 | **Public Thin CLI (`npx satisium init`/`add`/`adopt`) + `ui`/`ease`** | — | — | — | **Ship** | Verified | — | — | + `login` | — |
 | **`apps/web` (Docs + Playground + System Composer)** | — | — | — | — | — | **Ship** | — | — | + Hub |
 | **Specialist Studios + Stage 2 Gateway (`/s/<hash>.json`)** | — | — | — | — | — | — | **Ship** | — | — |
@@ -335,8 +335,8 @@ flowchart LR
 | Risk | Likelihood | Mitigation Locked Into This Roadmap |
 | --- | --- | --- |
 | **Scope Creep Into Studio / Web UI Before Engine Locks** | High | Phase 3 (`S2`) and Org End State (`S6`) act as hard release gates; neither `apps/web` nor any Specialist Studio repo is built until Chromium/WebKit/Firefox Playwright and `<300ms` tokenizer gates pass and `S2`–`S6` complete. |
-| **Hat 1 / Hat 2 CSS Bleed in `apps/web` & Studios** | Medium | Hat 1 consumes Satisium Org's detached output (`satisium-org/brand/`) for the app shell, while Hat 2 isolates `@satisium/design-core` live previews inside scoped subtrees (`data-*-scope`) so preview edits never mutate host UI. |
-| **Breaking Live Shipped Apps (`ui` / `ease`) During Churn** | Medium | `S2`–`S4` prove the engine, 4-layer fixtures, `satisium-org/brand/`, `satisium-core`, and `satisium-modules` before `ui` and `ease` converge in `S5`. |
+| **Hat 1 / Hat 2 CSS Bleed in `apps/web` & Studios** | Medium | Hat 1 consumes Satisium Org's detached output (compiled from the private org brand hierarchy) for the app shell, while Hat 2 isolates `@satisium/design-core` live previews inside scoped subtrees (`data-*-scope`) so preview edits never mutate host UI. |
+| **Breaking Live Shipped Apps (`ui` / `ease`) During Churn** | Medium | `S2`–`S4` prove the engine, 4-layer fixtures, the private org brand hierarchy, `satisium-core`, and the private module vault before `ui` and `ease` converge in `S5`. |
 | **Brittle `adopt` Codemod Rules** | High | `npx satisium adopt` is deferred to `S5` (Phase 5) and hardened directly against all 49 primitives / 127 registry items in `ui.satisium.com` rather than synthetic guesses. |
 | **Compiler Drift Between CLI, `apps/web` & Studios** | Medium | Neither `apps/web` nor Specialist Studios copy compiler source files; all import `@satisium/design-core` directly in Hat 2, guarded by CI's zero-polyfill `esbuild --platform=browser` check. |
 | **Premature Paid Storage / Pro Source Leaks** | High | Stage 1 (`/ds/*`) and Stage 2 (`/s/<hash>.json`) run at `₹0` with zero database; Wave 2 Pro launches at `₹0` / zero credit card on Private Cloudflare KV/D1 before migrating to Private R2 post-revenue, bans Pro JSONs in static `public/` assets, and isolates live previews on minified `pro-preview.satisium.com`. |
