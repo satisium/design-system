@@ -77,6 +77,17 @@ export type {
   StandardContract,
   TailwindV4ColorAdapterOptions,
 } from "./color/types.js";
+export { tailwindV4TypeAdapter } from "./type/adapters/tailwind-v4.js";
+export {
+  COMPACT_APP_MICRO_SCALE_ROLES,
+  compileType,
+  DEFAULT_TYPE_IGNORE_PATHS,
+  DEFAULT_TYPE_QUARANTINE,
+  TIER1_REQUIRED_FONT_SLOTS,
+  TIER1_UI_TAGS,
+  type CompileTypeOptions,
+  type FontBufferSource,
+} from "./type/compile-type.js";
 export {
   compileFluidClamp,
   compileTypeSize,
