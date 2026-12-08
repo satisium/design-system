@@ -5,6 +5,7 @@ export {
   CONTRACT_VERSION,
   RESERVED_HTML_ATTRIBUTES,
   SURFACE_SPEC_VERSION,
+  TYPE_SPEC_VERSION,
 } from "./shared/constants.js";
 export { isPlainObject, mergeConfigChain, resolveScopedConfig } from "./shared/merge.js";
 export {
@@ -76,3 +77,49 @@ export type {
   StandardContract,
   TailwindV4ColorAdapterOptions,
 } from "./color/types.js";
+export {
+  compileFluidClamp,
+  compileTypeSize,
+  DEFAULT_FLUID_RANGE_PX,
+  type CompiledFluidSize,
+} from "./type/fluid.js";
+export {
+  computeCalibratedFallback,
+  FALLBACK_BASELINES,
+  formatMetricPercent,
+  inferFallbackBase,
+  parseFontMetrics,
+} from "./type/sfnt.js";
+export type {
+  CalibratedFallbackMetrics,
+  ExternalFontSlot,
+  FallbackBaseName,
+  FluidSizeSpec,
+  FluidUnit,
+  FontDisplayMode,
+  FontFileEntry,
+  FontSlotConfig,
+  HostVarFontSlot,
+  ParsedFontMetrics,
+  PartialTypeConfig,
+  ResolvedFontFaceIR,
+  ResolvedTypeChain,
+  ResolvedTypeIR,
+  SelfHostedFontSlot,
+  TailwindV4TypeAdapterOptions,
+  TextTransformMode,
+  TextWrapMode,
+  TypeAdapter,
+  TypeAdaptersConfig,
+  TypeConfig,
+  TypeContractSidecar,
+  TypePreloadEntry,
+  TypeRoleStyleConfig,
+  TypeScopeConfig,
+  TypeScopeMode,
+  TypeScopeSidecar,
+  TypeSizeSpec,
+  TypeTagStyleConfig,
+  TypeTarget,
+  Woff2Decompressor,
+} from "./type/types.js";
