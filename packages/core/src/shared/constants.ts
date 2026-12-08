@@ -6,6 +6,8 @@ export const COLOR_SPEC_VERSION = "1.6" as const;
 
 export const TYPE_SPEC_VERSION = "1.9" as const;
 
+export const MOTION_SPEC_VERSION = "1.6" as const;
+
 export const CANONICAL_CASCADE_LAYERS = [
   "theme",
   "base",
