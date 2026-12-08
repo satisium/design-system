@@ -1,7 +1,7 @@
 
 **Document Type:** Production System Architecture, Compiler & Preset Conformance Specification
 
-**Version:** 1.6 (Final Locked Production Specification — Pure Web Platform Core + Host Loader / Pure Compiler Split + Closed-Form Analytical ODE Solver With Locked Numerical Constants + Pre-Computed Perceptual Exit Parity + Composable `.motion-press` + Zero Tailwind Rule Duplication + Safe `style` Preset Merging + `motion.contract.json` Sidecar + 100% Unbranded Consumer Contract)
+**Version:** 1.6 (Final Locked Production Specification — Pure Web Platform Core + Host Loader / Pure Compiler Split + Closed-Form Analytical ODE Solver With Locked Numerical Constants + Pre-Computed Perceptual Exit Parity + Composable `.motion-press` + Self-Contained Base Utilities & Clean Tailwind v4 Override + Safe `style` Preset Merging + `motion.contract.json` Sidecar + 100% Unbranded Consumer Contract)
 
 **Target Audience:** Design Engineers, Frontend Architects, Design Systems Leads, Platform Engineers, AI Coding Agents
 
@@ -18,23 +18,23 @@ UI motion is the most inconsistent and fragile layer in modern frontend reposito
 This specification extracts Functional UI and Brand Motion into a standalone, framework-agnostic **Two-Phase Compiler Contract**:
 
 - **Authoring Time (Unrestricted Craft):** Zero artificial limits while sculpting—any spring parameters (`stiffness`/`damping`/`mass` or perceptual `visualDuration`/`bounce`), any Bézier curves, customizable `exitRatio`, unlimited custom and scope-exclusive intents, opt-in headless overlay adapters (`radix`, `base-ui`, `react-aria`, native `popover`), fractal `extends` inheritance (`Global → Group → Sub-Group → App`), and distinct surface scopes (`app` vs. `landing`).
-- **Consumption Time (Sealed Determinism):** Once compiled, spring differential equations, settled durations, pre-computed perceptual exit timings, atomic CSS utilities, JS physics tuples, directional preset factories, vestibular safety, and checker metadata freeze into lightweight, copy-owned, unbranded source files (`motion.generated.css`, `motion.generated.ts`, `motion.generated.d.ts`, `motion.contract.json`, and optional `motion.tailwind.css`). Developers and AI agents consume registered intents strictly—never writing `transition-all`, raw `duration-*` / `ease-*` utilities, layout animations, or inline magic spring tuples.
+- **Consumption Time (Sealed Determinism):** Once compiled, spring differential equations, settled durations, pre-computed perceptual exit timings, atomic CSS utilities, JS physics tuples, directional preset factories, vestibular safety, and checker metadata freeze into lightweight, copy-owned, unbranded source files (`motion.generated.css`, `motion.generated.ts`, `motion.contract.json`, and optional `motion.tailwind.css`; v1 drops `*.generated.d.ts`). Developers and AI agents consume registered intents strictly—never writing `transition-all`, raw `duration-*` / `ease-*` utilities, layout animations, or inline magic spring tuples.
 
 ### 0.2 Universal Public Standard, Unbranded Consumer Code & Compiler Delivery
 
-- **Universal Public Standard (Zero Brand Lock-In):** The declarative schema, browser-isomorphic pure-TS compiler (`compileMotion`), compiled W3C CSS contract, pure-data TS physics exports, and zero-drift governance loop are a universal public standard for any developer or organization on any web stack. Every file installed into a consumer repository is **100% unbranded** (`design-system/motion.config.ts`, `src/styles/motion/*`, `scripts/check-design-contract.mjs`, optional `scripts/design-build.mjs`, `.agents/skills/motion/SKILL.md`). Third-party branding appears only as the optional external registry/CLI origin—never inside the consumer's source tree or `package.json`.
+- **Universal Public Standard (Zero Brand Lock-In):** The declarative schema, browser-isomorphic pure-TS compiler (`compileMotion`), compiled W3C CSS contract, pure-data TS physics exports, and zero-drift governance loop are a universal public standard for any developer or organization on any web stack. Every file installed into a consumer repository is **100% unbranded** (`design-system/motion.config.ts`, `styles/motion/*`, `~/scripts/check-design-contract.mjs`, `~/.agents/skills/motion/SKILL.md`). Third-party branding appears only as the optional external registry/CLI origin (`https://r.satisium.com/ds/*` / `npx satisium`)—never inside the consumer's source tree or `package.json` (and the registry never ships `~/AGENTS.md`).
 - **Sparse, Opt-In Posture:** Silence is the default. Roughly 90% of DOM elements never animate. Motion is applied deliberately to clarify spatial continuity, state transitions, and tactile feedback—never as ambient visual noise.
 - **Pure Web Platform CSS Core + Pragmatic JS Physics Exception:**
     - Core `motion.generated.css` emits strictly W3C standard CSS (`@layer motion.base, motion.safety;`, CSS `linear()` springs inside `@supports`, `cubic-bezier()` fallbacks, pre-computed perceptual timings, keyframes, overlay adapters, and reduced-motion safety) handling ~80% of functional UI motion at **0 KB JS**.
     - For capabilities static CSS cannot compute accurately—velocity-preserving mid-motion gesture interruption, drag/flick release velocity, shared-element FLIP layout transitions (`layoutId`), and coordinated React unmount choreography (`<AnimatePresence>`)—the compiler emits `motion.generated.ts` (~1 KB, zero imports, pure data) shaped directly for `motion` (`motion/react`, `motion-v`), plus an opt-in `waapi: true` Web Animations API export for vanilla/non-`motion` stacks.
 - **Two Zero-Runtime-Dependency Consumption Modes:**
-    1. **Static-Only / Registry Consumer Mode:** Installs strictly compiled outputs (`motion.generated.css`, `motion.generated.ts`, `motion.generated.d.ts`, `motion.contract.json`, opt-in `motion.tailwind.css`, `SKILL.md`, and universal `scripts/check-design-contract.mjs`). Zero local compiler, zero config file, zero npm dependencies. Users customize visually in browser Studios and hot-swap via static registry snapshots.
-    2. **Local Authoring Mode:** Adds `design-system/motion.config.ts` (typed with zero npm imports via local type declarations), compiled locally either via one-shot `npx` CLI (`build` / `dev`) or an optional zero-dependency copy-owned `scripts/design-build.mjs` + `scripts/design-build.d.ts`. In both workflows, production `dependencies` and `devDependencies` carry **zero** design-system runtime packages.
+    1. **Static-Only / Registry Consumer Mode:** Installs strictly compiled outputs (`motion.generated.css`, `motion.generated.ts`, `motion.contract.json`, opt-in `motion.tailwind.css`, `SKILL.md`, and universal `~/scripts/check-design-contract.mjs`). Zero local compiler, zero config file, zero npm dependencies. Users customize visually in browser Studios and hot-swap via static `/ds/*.json` registry snapshots (`https://r.satisium.com/ds/{name}.json`).
+    2. **Local Authoring Mode:** Adds `design-system/motion.config.ts` (typed optionally via `@satisium/design-core` in `devDependencies` or plain `satisfies` / JSDoc), compiled locally via one-shot `npx satisium build` / `dev` (invoking `packages/cli` + `packages/core` Host Loader via pure-JS `jiti`). In both workflows, production `dependencies` carry **zero** design-system runtime packages.
 - **Visual Authoring Studios & Curve Tools Stay Cleanly Decoupled:** Browser-based motion studios import the exact same pure-TypeScript `compileMotion()` package client-side (never maintaining a diverging copy) to tune system physics and export universal copy-owned files or static registry snapshots. Standalone curve workbenches remain focused strictly on curve preview, customization, comparison, and universal export—holding zero motion token architecture.
 
 ### 0.3 Authoring-Time Presets vs. Runtime Scopes
 
-- **Motion Presets (Authoring-Time Personality):** A pure declarative base pack (`motion.preset.json` — e.g., `apple-fluid`, `linear-crisp`, `swiss-minimal`, `tactile-consumer`) defining an application's complete physics feel at authoring time. Swapping a preset replaces `motion.generated.css`, `motion.generated.ts`, `motion.generated.d.ts`, `motion.contract.json`, and optional `motion.tailwind.css` with zero edits to component JSX.
+- **Motion Presets (Authoring-Time Personality):** A pure declarative base pack (`motion.preset.json` / `https://r.satisium.com/ds/preset-{name}.json` — e.g., `apple-fluid`, `linear-crisp`, `swiss-minimal`, `tactile-consumer`) defining an application's complete physics feel at authoring time. Swapping a preset replaces `motion.generated.css`, `motion.generated.ts`, `motion.contract.json`, and optional `motion.tailwind.css` with zero edits to component JSX.
 - **Motion Scopes (`data-motion-scope`):** Distinct kinetic personalities inside one repository—such as restrained, sub-200ms `app` dashboards alongside expressive `landing` pages with SSR hero entrances and scroll reveals—capable of nesting cleanly with zero hidden duration multipliers.
 
 ### 0.4 Clean Scope Boundary & Explicit Non-Goals
@@ -54,21 +54,21 @@ Explicit Non-Goals:
 1. **CSS vs. JS Physics Divergence & Solver Drift (v1.6 Locked Constants):** Solves every spring's damped harmonic oscillator equation analytically in closed form across all three damping regimes ($\zeta < 1$, $\zeta = 1$, $\zeta > 1$) using locked settling, perceptual, RDP decimation, and Bézier-fit constants—guaranteeing deterministic, byte-for-byte identical CSS `linear(...)` + $T_{\text{settle}}$ and JS `{ type: "spring", stiffness, damping, mass }` tuples across CLI and browser Studio builds.
 2. **CSS vs. JS Exit Timing & Reduced-Motion Drift:** Eliminates all runtime CSS `calc()` duration multiplication—emitting pre-computed perceptual tokens (`-motion-surface-exit`, `-motion-overlay-enter`, `-motion-overlay-exit`, `-motion-drawer-exit`) per scope in CSS and mirroring them 1:1 inside `TRANSITIONS_BY_SCOPE` in `motion.generated.ts`, while collapsing every timing token cleanly to `120ms` (`-motion-reduced-duration`) under `prefers-reduced-motion: reduce`.
 3. **`.motion-micro` + `.motion-press` Utility Clobbering:** Places `.motion-press`'s standalone fallback transition inside zero-specificity `:where(.motion-press)` in `@layer motion.base`, while `.motion-press` (or `@utility motion-press`) declares only the disabled-guarded active scale rule. Stacking `className="motion-micro motion-press"` or `className="motion-spring-snappy motion-press"` composes cleanly with zero clobbering.
-4. **Duplicate `.motion-*` CSS Rules Under Tailwind v4:** When `adapters.tailwindV4: true`, `motion.generated.css` omits `.motion-*` utility classes (retaining tokens, ODE `linear()` springs, `:where(.motion-press)`, keyframes, adapters, and safety) so `motion.tailwind.css` acts as the sole `@utility motion-*` emitter with zero duplicate CSS rules.
+4. **Self-Contained `.motion-*` Base Rules & Clean Cascade Override Under Tailwind v4:** `motion.generated.css` **always** emits `.motion-instant`, `.motion-micro`, `.motion-press`, and `.motion-spring-*` inside `@layer motion.base` regardless of `adapters.tailwindV4`, so static `/ds/*.json` packs work out of the box for non-Tailwind consumers. When `motion.tailwind.css` is imported, Tailwind v4's `@utility motion-*` rules inside `@layer utilities` cleanly override `@layer motion.base` by CSS cascade layer order without selector conflicts.
 5. **`motionPresets.surface()` `style` Prop Clobbering:** Directional preset factories accept an optional `options?: { style?: MotionStyleMap }` parameter merging user styles cleanly onto computed `transformOrigin` (`style: { transformOrigin: dir.origin, ...options?.style }`).
 6. **Disabled Button Tactile Press Leakage:** Guards `.motion-press` strictly with `:active:not(:disabled, [aria-disabled="true"], [data-disabled])` so disabled controls never depress on click.
 7. **Layout Thrash & Uncoupled `linear()` Durations:** Pre-coupled atomic utilities restrict transitions strictly to compositor-safe properties (`transform`, `scale`, `translate`, `opacity`, `clip-path`, plus GPU-friendly paint states) and couple every `linear()` curve permanently to its exact ODE-solved $T_{\text{settle}}$.
 8. **Broken Unmount Callbacks Under `prefers-reduced-motion`:** Collapses spatial travel to `0px` and scale offsets to `1` while swapping every timing token to a calm `120ms` opacity crossfade (zero `0ms`, zero `!important`), preserving `transitionend` and Radix `animationend` hooks and matching `<MotionConfig reducedMotion="user">` 1:1.
 9. **SSR Hydration Blank-Hero Trap & Nested Hero Bleed:** Enforces CSS-only `@keyframes` (`[data-motion-hero]`) for above-the-fold hero entrances so content paints immediately during SSR, and explicitly neutralizes `[data-motion-hero]` inside any nested foreign scope (`[data-motion-scope="landing"] [data-motion-scope]:not([data-motion-scope="landing"]) [data-motion-hero]`).
-10. **Checker Config Parsing Fragility & Browser Purity Violations (v1.6 Fix):** Splits Host Config Loading (`fs` / `fetch` / TS stripping) from pure synchronous `compileMotion(resolvedChain)` and emits `motion.contract.json` so the identical universal `scripts/check-design-contract.mjs` reads scope paths, exclusive intents, and adapter state via `JSON.parse()` in `<2ms`—while also guarding static spacing and `surface.css` v1.3 brackets (`p-[13px]`, `gap-[7px]`, `rounded-[11px]`, `shadow-[...]`).
+10. **Checker Config Parsing Fragility & Browser Purity Violations (v1.6 Fix):** Splits Host Config Loading (`fs` / `fetch` / `jiti`) from pure synchronous `compileMotion(resolvedChain)` and emits `motion.contract.json` so the identical universal `~/scripts/check-design-contract.mjs` reads scope paths, exclusive intents, and adapter state via `JSON.parse()` in `<2ms` (while gating static `surface.css` v1.3 bracket checks strictly on `surface.css` presence on disk).
 
 ## 2. Two-Phase Compiler Pipeline, Host/Core Split & Merge Precedence
 
 To preserve **100% browser isomorphism** (zero Node `fs` or network imports inside `packages/core`) while supporting fractal `extends` chains and named presets, the pipeline is formally split into two stages:
 
-### Stage A — Host Loader (Node CLI / `scripts/design-build.mjs` / Browser Studio)
+### Stage A — Host Loader (`npx satisium build` / `packages/cli` + `packages/core` Host Loader / Browser Studio)
 
-1. **Node Local Builds:** Executes `design-system/motion.config.ts` using **Node `>= 22.6` native type-stripping** (requiring strip-only TypeScript syntax: no `enum`, no namespaces, explicit `import type`) or the CLI's lightweight loader.
+1. **Node Local Builds:** Executes `design-system/motion.config.ts` using bundled pure-JS **`jiti`** invoked by `npx satisium build` (`packages/cli` + `packages/core` Host Loader)—working identically across Node `22+`, CommonJS and ESM repositories, and extensionless relative imports with zero consumer `tsx` or `ts-node` dependencies.
 2. **Chain Resolution:** Resolves any named `preset` (from built-in presets or fetched `motion.preset.json`) and walks local/relative `extends` file paths (`Global → Group → Sub-Group → Local`) into an ordered array of plain JavaScript objects (`ResolvedMotionChain`: `[preset?, ...ancestors, local]`).
 3. **Browser Studios:** Construct the exact same `ResolvedMotionChain` plain object array in memory from fetched preset JSON + live user edits—never touching a filesystem.
 
@@ -80,18 +80,19 @@ Accepts strictly plain objects (zero `fs`, zero `fetch`, zero React, zero side e
 2. **Canonical Spring Normalization:** Converts perceptual spring syntax (`{ visualDuration, bounce }`) into canonical `{ stiffness, damping, mass }` before ODE evaluation so CSS and JS stay mathematically identical.
 3. **Closed-Form Analytical ODE Solution & Curve Fitting:** Solves each spring analytically across underdamped, critically damped, and overdamped regimes using the locked constants in Section 3.1 to derive $T_{\text{settle}}$, $T_{\text{perceptual}}$, the RDP-sampled `linear(...)` string, and the least-squares `cubic-bezier(...)` fallback.
 4. **Pre-Computed Perceptual Exits & Tier 1 Validation:** Computes exact per-scope perceptual exit durations ($\text{round}(T_{\text{perceptual}} \times \text{exitRatio})$) identically for CSS custom properties and `TRANSITIONS_BY_SCOPE`; validates the 6-intent Tier 1 floor, sub-300ms functional UI perceptual ceiling (non-blocking diagnostic), `0.95`–`0.98` scale floor, and compositor-only property hygiene.
-5. **Pure W3C CSS Core, Pure-Data TS, Types & Sidecar Emission:** Applies Dead-Variable Elimination, Complete Scope Emission, single-emitter Tailwind utility routing, `:where(.motion-press)` composition, opt-in overlay/view-transition/WAAPI emission, Manifest header generation, framework-targeted `.d.ts`, `motion.generated.ts`, and `motion.contract.json`.
+5. **Pure W3C CSS Core, Pure-Data TS & Sidecar Emission:** Applies Dead-Variable Elimination, Complete Scope Emission, self-contained `@layer motion.base` utility emission, `:where(.motion-press)` composition, opt-in overlay/view-transition/WAAPI emission, Manifest header generation, `motion.generated.ts`, and `motion.contract.json` (v1 drops `*.generated.d.ts` emission).
 6. **Pluggable Adapter Execution:** Runs enabled `MotionAdapter` emitters (e.g., `tailwindV4` → `motion.tailwind.css`, or future W3C DTCG JSON / native adapters) against `ResolvedMotionIR` and returns an immutable Virtual File Map (`Record<FilePath, FileContent>`).
 
 ### Copy-Owned Runtime Artifacts (0 KB JS Default / ~1 KB Pure-Data TS, 100% Unbranded)
 
-- `src/styles/motion/motion.generated.css` — At-most-20-line Manifest header + ODE `linear()` tokens + pre-computed perceptual timings + `:where(.motion-press)` fallback + atomic utilities (when Tailwind adapter is off) + opt-in overlay adapters + `@layer motion.safety`.
-- `src/styles/motion/motion.generated.ts` — Pure-data `motionSprings`, `motionCurves`, `getMotionTransitions()`, `motionTransitions`, `getMotionPresets()`, `motionPresets`, `staggerDelay()`, and opt-in `motionWaapi` (zero imports).
-- `src/styles/motion/motion.generated.d.ts` — Framework-targeted `data-motion-scope`, `data-motion-adapter`, `data-motion-discrete`, and `data-motion-hero` attribute union types.
-- `src/styles/motion/motion.contract.json` — Compact machine-readable sidecar (`scopes`, `scopePaths`, `exclusiveIntents`, `tailwindV4Enabled`, `ignorePaths`) consumed by `scripts/check-design-contract.mjs`.
-- `src/styles/motion/motion.tailwind.css` — *(Opt-in adapter only)* Tailwind v4 `@utility motion-*` shorthands (sole utility emitter when enabled).
-- `.agents/skills/motion/SKILL.md` — Static zero-duplication AI judgment & lookup rule.
-- `scripts/check-design-contract.mjs` — Identical universal zero-dep tokenizer script shared across all sockets, wired into `verify:design:fast` and CI `verify:design`.
+- `styles/motion/motion.generated.css` — At-most-20-line Manifest header + ODE `linear()` tokens + pre-computed perceptual timings + `:where(.motion-press)` fallback + self-contained `.motion-instant`, `.motion-micro`, `.motion-press`, and `.motion-spring-*` rules in `@layer motion.base` + opt-in overlay adapters + `@layer motion.safety`.
+- `styles/motion/motion.generated.ts` — Pure-data `motionSprings`, `motionCurves`, `getMotionTransitions()`, `motionTransitions`, `getMotionPresets()`, `motionPresets`, `staggerDelay()`, and opt-in `motionWaapi` (zero imports).
+- `styles/motion/motion.contract.json` — Compact machine-readable sidecar (`contractVersion: 1`, `specVersion: "1.6"`, `scopes`, `scopePaths`, `exclusiveIntents`, `tailwindV4Enabled`, `ignorePaths`) consumed by `~/scripts/check-design-contract.mjs`.
+- `styles/motion/motion.tailwind.css` — *(Opt-in adapter only)* Tailwind v4 `@utility motion-*` rules inside `@layer utilities` (cleanly overriding `@layer motion.base` by cascade layer order when imported).
+- `~/.agents/skills/motion/SKILL.md` — Static zero-duplication AI judgment & lookup rule.
+- `~/scripts/check-design-contract.mjs` — Identical universal zero-dep tokenizer script shared across all sockets, wired into `verify:design:fast` and CI `verify:design`.
+
+*(Note on Split-Target directory layout: Static `registry-item.json` items under `https://r.satisium.com/ds/{name}.json` omit `~/` for `styles/motion/*` so `shadcn` resolves relative to `src/styles/motion/*` or `styles/motion/*`—never hardcoding `~/src/`. Root tooling and AI skills use explicit `~/` targets (`~/scripts/check-design-contract.mjs`, `~/.agents/skills/motion/SKILL.md`), never shipping `~/AGENTS.md`.)*
 
 ## 3. Technical Specification: The Six-Layer Motion Contract
 
@@ -113,8 +114,8 @@ Instead of Euler or Runge–Kutta step approximations that drift with timestep s
 
 | **Parameter** | **Locked Value** | **Engineering Guarantee** |
 | --- | --- | --- |
-| **Settling Threshold ($T_{\text{settle}}$)** | $ | x(t) - 1 |
-| **Perceptual Duration ($T_{\text{perceptual}}$)** | First timestamp where $ | x(t) - 1 |
+| **Settling Threshold ($T_{\text{settle}}$)** | $\|x(t) - 1\| \le 0.001$ and $\|\dot{x}(t)\| \le 0.001$ | Guarantees $T_{\text{settle}}$ captures full spring rest before CSS `linear(...)` terminates. |
+| **Perceptual Duration ($T_{\text{perceptual}}$)** | First timestamp where $\|x(t) - 1\| \le 0.05$ (`95%` envelope) | Drives legacy `cubic-bezier()` duration and pre-computed `exitRatio` exit timings. |
 | **RDP Decimation (`linear(...)`)** | Tolerance $\varepsilon = 0.002$, hard cap **`32` control points** | Produces compact, visually indistinguishable CSS `linear(...)` curves; strictly clamped monotonic ($y \in [0, 1]$, zero overshoot) whenever $\zeta \ge 1$. |
 | **`cubic-bezier()` Fallback Fit** | Deterministic least-squares fit over $[0, T_{\text{perceptual}}]$ | Clamped to $y \in [0, 1]$ whenever $\zeta \ge 1$ so non-bouncy springs never overshoot in legacy fallback engines. |
 
@@ -143,7 +144,7 @@ Every Marketplace-conformant Motion Preset MUST define 6 role-named core intents
     - **`hero` (`mode: "css-ssr-keyframes"`):** Pure CSS `@keyframes` applied via `[data-motion-hero]`—never relies on JS hydration and never leaves above-the-fold content stuck at `opacity: 0`.
     - **`reveal` (`mode: "viewport-reveal"`):** Emits `motionLandingPresets.reveal` configured strictly with `viewport: { once: true, amount: "some" }` so tall sections on short mobile screens never stay permanently invisible.
 
-### 3.3 Layer 3 — Composable Atomic CSS Utilities & Single-Emitter Tailwind Routing
+### 3.3 Layer 3 — Composable Atomic CSS Utilities & Clean Tailwind Layer Override
 
 All CSS utilities couple easing curves permanently to exact durations and restrict `transition-property` strictly to compositor-safe properties (`transform`, `scale`, `translate`, `opacity`, `clip-path`, plus GPU-friendly paint states `color`, `background-color`, `border-color`, `box-shadow`):
 
@@ -160,9 +161,9 @@ All CSS utilities couple easing curves permanently to exact durations and restri
         ```
         
     - **Result:** Standalone `className="motion-press"` animates smoothly via `:where(.motion-press)`. Composed `className="motion-micro motion-press"` or `className="motion-spring-snappy motion-press"` inherits its transition properties, curve, and duration cleanly from `.motion-micro` / `.motion-spring-snappy` with zero clobbering.
-- **Single-Emitter Utility Routing:**
-    - When `adapters.tailwindV4: false`, `motion.generated.css` emits `.motion-instant`, `.motion-micro`, `.motion-press`, and `.motion-spring-<name>` directly inside `@layer motion.base`.
-    - When `adapters.tailwindV4: true`, `motion.generated.css` omits those class rules and `motion.tailwind.css` emits `@utility motion-instant`, `@utility motion-micro`, `@utility motion-press`, and `@utility motion-spring-<name>` inside `@layer utilities`—eliminating duplicate CSS rules while unlocking full Tailwind variant support (`hover:`, `focus-visible:`, `group-hover:`).
+- **Self-Contained Base Utilities & Clean Cascade Override:**
+    - `motion.generated.css` **always** emits `.motion-instant`, `.motion-micro`, `.motion-press`, and `.motion-spring-<name>` directly inside `@layer motion.base` regardless of `adapters.tailwindV4`, keeping static `/ds/*.json` packs 100% self-contained for plain CSS, Astro, Svelte, Vue, and non-Tailwind consumers.
+    - When `adapters.tailwindV4: true` and `motion.tailwind.css` is imported, `motion.tailwind.css` emits `@utility motion-instant`, `@utility motion-micro`, `@utility motion-press`, and `@utility motion-spring-<name>` inside `@layer utilities`, cleanly overriding `@layer motion.base` by CSS cascade layer order without selector conflicts while unlocking full Tailwind variant support (`hover:`, `focus-visible:`, `group-hover:`).
 
 ### 3.4 Layer 4 — Pure-Data JS Physics Module (`motion.generated.ts`) & Safe `style` Merging
 
@@ -195,14 +196,14 @@ Accessibility overrides live strictly inside `@layer motion.safety`, placed abov
 
 ## 4. Reference Input & Compiled Outputs
 
-### 4.1 Reference Input (`design-system/motion.config.ts` — 100% Unbranded, Strip-Only TS)
+### 4.1 Reference Input (`design-system/motion.config.ts` — 100% Unbranded, Pure-JS `jiti` Loaded)
 
 TypeScript
 
 # 
 
 ```
-import type { MotionConfig } from "../scripts/design-build.d.ts"; // Strip-only TS; zero npm imports
+import type { MotionConfig } from "@satisium/design-core"; // Optional devDependency type-only import (zero runtime deps)
 
 export default {
   preset: "apple-fluid",           // Merge order: preset -> extends -> local -> scopes
@@ -214,7 +215,7 @@ export default {
   staggerStepMs: 35,
   staggerCap: 6,
   adapters: {
-    tailwindV4: true,              // Single-emitter: utilities emit strictly in `motion.tailwind.css`
+    tailwindV4: true,              // Emits opt-in `motion.tailwind.css` (@utility overrides in @layer utilities)
     overlays: ["radix", "popover"],// Zero bytes emitted for unused headless libraries
     viewTransitions: false,
     waapi: false,
@@ -260,7 +261,7 @@ export default {
 } satisfies MotionConfig;
 ```
 
-### 4.2 Reference Core Compiled CSS (`src/styles/motion/motion.generated.css` — With `adapters.tailwindV4: true`)
+### 4.2 Reference Core Compiled CSS (`src/styles/motion/motion.generated.css` — Self-Contained `@layer motion.base` Utilities)
 
 CSS
 
@@ -270,7 +271,7 @@ CSS
 /* ============================================================================
  * MOTION CONTRACT MANIFEST (Motion Engine v1.6 — Do Not Edit)
  * Layers:    @layer motion.base, motion.safety (Pure W3C CSS — zero host coupling)
- * Preset:    apple-fluid (exitRatio: 0.72 | reduced: 120ms | utilities: tailwindV4)
+ * Preset:    apple-fluid (exitRatio: 0.72 | reduced: 120ms | utilities: self-contained + tailwindV4)
  * CSS Utils: motion-instant, motion-micro, motion-press (composable),
  *            motion-spring-snappy, motion-spring-smooth, motion-spring-drawer
  * JS Module: src/styles/motion/motion.generated.ts (motionSprings, motionTransitions,
@@ -360,17 +361,48 @@ CSS
     }
   }
 
-  /* 4. Zero-Specificity Fallback Transition for Standalone .motion-press
-   *    Paired .motion-micro or .motion-spring-* utilities ALWAYS win timing without clobbering. */
+  /* 4. Self-Contained Atomic Utilities + Zero-Specificity .motion-press Fallback
+   *    Always emitted in @layer motion.base so static /ds/*.json packs work without Tailwind.
+   *    When motion.tailwind.css is imported, @utility motion-* in @layer utilities overrides cleanly by layer order. */
   :where(.motion-press) {
     transition-property: scale, opacity, background-color, border-color, color;
     transition-duration: var(--motion-micro-exit);
     transition-timing-function: var(--motion-curve-out);
   }
 
-  /* Note: Because adapters.tailwindV4 is true, .motion-instant / .motion-micro / .motion-press /
-   * .motion-spring-* emit ONLY in motion.tailwind.css (zero duplicate rules).
-   * When adapters.tailwindV4 is false, those exact rules emit here inside @layer motion.base. */
+  .motion-instant {
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: var(--motion-instant-enter);
+    transition-timing-function: var(--motion-curve-out);
+  }
+
+  .motion-micro {
+    transition-property: color, background-color, border-color, opacity, transform, scale, translate;
+    transition-duration: var(--motion-micro-enter);
+    transition-timing-function: var(--motion-curve-out);
+  }
+
+  .motion-press:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    scale: var(--motion-press-scale);
+  }
+
+  .motion-spring-snappy {
+    transition-property: transform, scale, translate, opacity, clip-path;
+    transition-duration: var(--motion-spring-snappy-duration);
+    transition-timing-function: var(--motion-spring-snappy-ease);
+  }
+
+  .motion-spring-smooth {
+    transition-property: transform, scale, translate, opacity, clip-path;
+    transition-duration: var(--motion-spring-smooth-duration);
+    transition-timing-function: var(--motion-spring-smooth-ease);
+  }
+
+  .motion-spring-drawer {
+    transition-property: transform, scale, translate, opacity;
+    transition-duration: var(--motion-spring-drawer-duration);
+    transition-timing-function: var(--motion-spring-drawer-ease);
+  }
 
   /* 5. Opt-In Headless Overlay Adapters (Radix UI + Native Popover — Exact Perceptual Exit Parity) */
   [data-motion-adapter="surface"][data-side="top"]    { transform-origin: bottom center; --_motion-y: var(--motion-distance-sm); --_motion-x: 0px; }
@@ -669,10 +701,10 @@ JSON
 
 ```
 {
+  "contractVersion": 1,
   "socket": "motion",
-  "version": "1.6",
+  "specVersion": "1.6",
   "tailwindV4Enabled": true,
-  "enforceSpacingSurfaceBrackets": true,
   "scopes": {
     "app": {
       "paths": ["src/app/(app)/**", "src/components/app/**"],
@@ -690,6 +722,7 @@ JSON
     "**/opengraph-image.*",
     "**/*.test.*",
     "design-system/**",
+    "styles/motion/motion.generated.*",
     "src/styles/motion/motion.generated.*"
   ]
 }
@@ -703,7 +736,7 @@ CSS
 
 ```
 /* Optional Tailwind v4 Adapter — Motion Engine v1.6 */
-/* Sole emitter of .motion-* utilities when adapters.tailwindV4 is true (zero duplication) */
+/* Emits @utility motion-* in @layer utilities, cleanly overriding @layer motion.base by cascade layer order */
 
 @utility motion-instant {
   transition-property: color, background-color, border-color, opacity;
@@ -759,7 +792,7 @@ CSS
 
 ## 5. Deterministic AI Governance (Three-Ring Anti-Drift Loop)
 
-### 5.1 Ring 1 — Zero-Duplication Skill Rule (`.agents/skills/motion/SKILL.md`)
+### 5.1 Ring 1 — Zero-Duplication Skill Rule (`~/.agents/skills/motion/SKILL.md`)
 
 Markdown
 
@@ -772,51 +805,31 @@ description: Always activate when adding transitions, hover/press interactions, 
 ---
 
 Before adding or editing any motion or animation:
-1. Read lines 1-20 (the Motion Contract Manifest) of `src/styles/motion/motion.generated.css`.
+1. Read lines 1-20 (the Motion Contract Manifest) of `styles/motion/motion.generated.css` (or `src/styles/motion/motion.generated.css`).
 2. Silence is default: do not animate static layouts, headings, or containers without functional purpose.
 3. CSS first (~80% of UI): use registered atomic utilities (`motion-instant`, `motion-micro`, `motion-press`, `motion-spring-snappy`) or `data-motion-adapter="surface | overlay"` for Radix/Popover overlays. `motion-press` composes cleanly with `motion-micro` and `motion-spring-*`.
-4. JS physics (interruptible gestures, unmount choreography, `layoutId`): import from `src/styles/motion/motion.generated.ts` (`motionPresets.surface("bottom", { style })`, `motionPresets.drawer("right")`, `motionPresets.overlay`, `getMotionPresets("landing")`, `motionSprings.snappy`, `staggerDelay`). Ensure root wraps `<MotionConfig reducedMotion="user">`.
+4. JS physics (interruptible gestures, unmount choreography, `layoutId`): import from `styles/motion/motion.generated.ts` (or `src/styles/motion/motion.generated.ts`: `motionPresets.surface("bottom", { style })`, `motionPresets.drawer("right")`, `motionPresets.overlay`, `getMotionPresets("landing")`, `motionSprings.snappy`, `staggerDelay`). Ensure root wraps `<MotionConfig reducedMotion="user">`.
 5. Never write `transition-all`, `transition: all`, raw `duration-*` / `ease-*`, arbitrary timing brackets (`duration-[...]`), layout animations (`width`, `height`, `top`, `left`, `margin`, `padding`), inline magic spring numbers (`stiffness: 350`), or `0.001ms !important` resets.
 6. Respect scope boundaries strictly: never use `data-motion-hero` or `motionLandingPresets.reveal` inside App UI (`src/app/(app)/**`, `src/components/app/**`). Above-the-fold hero entries must use CSS-only `data-motion-hero` (never JS `opacity: 0` initial state).
 7. After editing UI files, run `npm run verify:design:fast` and fix every reported violation before finishing.
 ```
 
-### 5.2 Ring 2 — Target-Aware TypeScript Augmentation (`src/styles/motion/motion.generated.d.ts`)
+### 5.2 Ring 2 — Deferred `.d.ts` Augmentation (Dropped for v1)
 
-TypeScript
+**v1 drops generated `.d.ts` augmentation** (`motion.generated.d.ts` is not emitted as a v1 artifact). TypeScript safety in v1 comes from strict config types in `packages/core` and `motion.generated.ts`, with `.d.ts` attribute augmentation deferred post-v1 if needed; Ring 1 Skills (`~/.agents/skills/motion/SKILL.md`) and Ring 3 (`~/scripts/check-design-contract.mjs`) remain active.
 
-# 
+### 5.3 Ring 3 — Sub-Second Mechanical Enforcement (`~/scripts/check-design-contract.mjs`)
 
-```
-import "react";
+Executes inside the **single identical universal zero-dependency tokenizer script** (`~/scripts/check-design-contract.mjs`) shared across every `/ds/*` registry item (`https://r.satisium.com/ds/{guard,system,color,type,motion,surface,preset-neutral,preset-editorial}.json`):
 
-export type MotionScope = "app" | "landing";
-export type MotionAdapter = "surface" | "overlay";
-
-declare module "react" {
-  interface HTMLAttributes<T> {
-    "data-motion-scope"?: MotionScope;
-    "data-motion-adapter"?: MotionAdapter;
-    "data-motion-discrete"?: "" | boolean;
-    "data-motion-hero"?: "" | boolean;
-  }
-}
-```
-
-*(Emitted per configured `target`: `react`, `vue`, `svelte`, `astro`, `solid`, or omitted for `html`.)*
-
-### 5.3 Ring 3 — Sub-Second Mechanical Enforcement (`scripts/check-design-contract.mjs`)
-
-Executes inside the **single identical universal zero-dependency tokenizer script** (`scripts/check-design-contract.mjs`) shared across every socket registry item:
-
-- **Dynamic Activation:** Reads `src/styles/motion/motion.contract.json` via `JSON.parse()` (`<2ms`). When installed standalone on an existing `shadcn` repo via `/guard.json` (no `motion.contract.json`), it activates core anti-drift rules (`transition-all`, layout transitions, arbitrary timing brackets, inline magic springs, and nuclear `0.001ms !important` resets) without forcing migration off standard `shadcn` components.
+- **Dynamic Activation & Contract Version Guard:** Discovers `motion.contract.json` automatically in both `styles/motion/` and `src/styles/motion/` and parses it via `JSON.parse()` (`<2ms`), requiring `"contractVersion": 1` (exiting `2` with `npx shadcn@latest add @satisium/guard` if an older checker encounters a higher `contractVersion`). When installed standalone on an existing `shadcn` repo via `https://r.satisium.com/ds/guard.json` (`@satisium/guard`, no `motion.contract.json`), it activates core anti-drift rules (`transition-all`, layout transitions, arbitrary timing brackets, inline magic springs, and nuclear `0.001ms !important` resets) without forcing migration off standard `shadcn` components.
 - **Two Execution Speeds:**
     - `npm run verify:design:fast` — Runs `node scripts/check-design-contract.mjs` in **less than 300ms** (ideal for automated post-edit AI harness hooks such as `.claude/settings.json`).
     - `npm run verify:design` — Runs `tsc --noEmit && node scripts/check-design-contract.mjs` for CI and pre-commit verification.
 - **Brownfield & Prototyping Flags:** `-changed` / `-staged` (git-diff ratchet) and `-warn` (non-blocking diagnostics).
 - **Motion Contract Rules Enforced:**
     - **Core Rules (Always Active):** Bans `transition: all`, layout property animations (`transition` or `@keyframes` animating `width`, `height`, `top`, `left`, `right`, `bottom`, `margin`, `padding`), nuclear `0.001ms !important` / `0s !important` reduced-motion overrides, and inline magic spring/Bézier objects (`{ type: "spring", stiffness: ... }`) outside `motion.config.ts` / `motion.generated.*`. Verifies host `@layer` ordering (`motion.safety` above `components`).
-    - **Opt-In Tailwind Rules (`tailwindV4Enabled: true`):** Bans `transition-all`, raw `duration-*`, `ease-*`, `delay-*`, arbitrary timing brackets (`duration-[...]`, `ease-[...]`), and layout transition utilities (`transition-[width]`, `transition-[height]`). Also enforces static spacing and `surface.css` v1.3 hygiene by flagging arbitrary spatial/surface brackets (`p-[...]`, `m-[...]`, `gap-[...]`, `rounded-[...]`, `shadow-[...]`).
+    - **Opt-In Tailwind Rules (`tailwindV4Enabled: true`):** Bans `transition-all`, raw `duration-*`, `ease-*`, `delay-*`, arbitrary timing brackets (`duration-[...]`, `ease-[...]`), arbitrary spacing brackets (`p-[...]`, `m-[...]`, `gap-[...]`), and layout transition utilities (`transition-[width]`, `transition-[height]`). *(Surface bracket checks `rounded-[...]` and `shadow-[...]` are decoupled from `motion.contract.json` and gated strictly on `styles/surface.css` or `src/styles/surface.css` presence on disk.)*
     - **Cross-Scope `paths` Guard:** Reads `scopes.<name>.paths`, `exclusiveAttributes`, and `exclusiveExports` from `motion.contract.json` and fails immediately with a **Cross-Scope Motion Violation** if `data-motion-hero` or `motionLandingPresets` appears inside a foreign scope path (`src/components/app/**`).
 - **Auditable Escape Hatch (Bespoke Signature Moments):**TypeScript
     
@@ -832,13 +845,13 @@ Executes inside the **single identical universal zero-dependency tokenizer scrip
 
 | **Dimension** | **v1.6 Production Guarantee** |
 | --- | --- |
-| **Unbranded Purity & Dual Delivery** | Universal public standard; 100% unbranded consumer files and zero runtime npm dependencies. Supports both **Static-Only Consumer Mode** and **Local Authoring Mode** (`npx` CLI or copy-owned `scripts/design-build.mjs`). `motion.generated.css` is 100% pure W3C CSS (`@layer motion.base, motion.safety;`). |
-| **Host Loader / Pure Compiler Split** | Host Loader resolves `preset` + `extends` chains (Node `>= 22.6` native TS stripping or Studio fetch) into plain objects; `compileMotion(resolvedChain)` is 100% synchronous, zero-`fs`, and browser-isomorphic, producing byte-for-byte identical outputs across CLI and Studio runs. |
-| **Closed-Form Analytical ODE Solver** | Solves damped harmonic oscillators analytically across $\zeta < 1$, $\zeta = 1$, and $\zeta > 1$ using locked constants ($ |
+| **Unbranded Purity & Dual Delivery** | Universal public standard; 100% unbranded consumer files and zero runtime npm dependencies. Supports both **Static-Only Consumer Mode** (compiled files from `https://r.satisium.com/ds/{name}.json` with Split-Target `styles/*`, `~/scripts/*`, `~/.agents/skills/*`, zero `~/src/`, zero `~/AGENTS.md`) and **Local Authoring Mode** (`npx satisium build` via pure-JS `jiti`). `motion.generated.css` is 100% pure W3C CSS (`@layer motion.base, motion.safety;`). |
+| **Host Loader / Pure Compiler Split** | Host Loader resolves `preset` + `extends` chains (pure-JS `jiti` via `npx satisium build` or Studio fetch) into plain objects; `compileMotion(resolvedChain)` is 100% synchronous, zero-`fs`, and browser-isomorphic, producing byte-for-byte identical outputs across CLI and Studio runs. |
+| **Closed-Form Analytical ODE Solver** | Solves damped harmonic oscillators analytically across $\zeta < 1$, $\zeta = 1$, and $\zeta > 1$ using locked constants ($\|x(t) - 1\| \le 0.001$ & $\|\dot{x}(t)\| \le 0.001$ settle, `95%` perceptual envelope, RDP $\varepsilon = 0.002$ capped at `32` points strictly monotonic for $\zeta \ge 1$, least-squares `cubic-bezier()` fallback clamped to $y \in [0, 1]$ for $\zeta \ge 1$), producing deterministic CSS `linear(...)` + JS spring tuples. |
 | **Exact Pre-Computed Perceptual Exit Parity** | Emits static pre-computed `--motion-surface-exit`, `--motion-overlay-enter`, `--motion-overlay-exit`, and `--motion-drawer-exit` tokens per scope in CSS and mirrors them 1:1 in `TRANSITIONS_BY_SCOPE`—zero runtime `calc()` on $T_{\text{settle}}$ and zero CSS/JS exit divergence. |
 | **Tier 1 6-Intent Floor + Open Extensibility** | Enforces 6 role-named intents (`instant`, `micro`, `surface`, `overlay`, `drawer`, `layout`), 3 core springs, 2 core curves, sub-300ms perceptual functional ceiling, `0.95`–`0.98` scale floor, deterministic `exitRatio`, capped `staggerDelay`, and unlimited custom/scoped intents (`hero` SSR CSS-only with nested-scope reset, `reveal` viewport-safe). |
-| **Composable Press & Single-Emitter Routing** | Zero-specificity `:where(.motion-press)` fallback plus scale-only `.motion-press` modifier lets `motion-micro motion-press` compose cleanly and guards disabled controls; `adapters.tailwindV4: true` emits utilities exclusively in `motion.tailwind.css` with zero duplication. |
+| **Composable Press & Self-Contained Base Utilities** | Zero-specificity `:where(.motion-press)` fallback plus scale-only `.motion-press` modifier lets `motion-micro motion-press` compose cleanly and guards disabled controls; `motion.generated.css` always emits `.motion-*` rules in `@layer motion.base` for non-Tailwind consumers, cleanly overridden by `@utility motion-*` in `@layer utilities` when `motion.tailwind.css` is imported. |
 | **Safe JS Preset Merging & Zero-Bloat Adapters** | Directional `motionPresets.surface(side, { style })` and `drawer(side, { style })` preserve computed `transformOrigin` when merging inline styles; opt-in `radix`, `base-ui`, `react-aria`, `popover`, and `viewTransitions` adapters emit zero bytes when disabled. |
 | **Event-Safe Vestibular Safety** | `@layer motion.safety` collapses spatial travel to `0px`, scale to `1`, and every enter/exit duration directly to `120ms` (`--motion-reduced-duration`, zero `!important`, zero `86.4ms` or `0ms` anomalies), matching `<MotionConfig reducedMotion="user">` 1:1. |
-| **Sidecar-Backed `<300ms` Governance** | At-most-20-line Manifest Header + thin `SKILL.md` + target-aware `.d.ts` unions + `motion.contract.json` sidecar + identical universal `scripts/check-design-contract.mjs` (`verify:design:fast` in `<300ms`, standalone `/guard.json` support, `--changed`/`--warn`, cross-scope `paths` enforcement, spacing/surface bracket guard, auditable escape hatch). |
+| **Sidecar-Backed `<300ms` Governance** | At-most-20-line Manifest Header + thin `SKILL.md` + strict config types in `packages/core` and `motion.generated.ts` (v1 drops `*.generated.d.ts`) + `motion.contract.json` (`contractVersion: 1`, `specVersion: "1.6"`) + identical universal `~/scripts/check-design-contract.mjs` (`verify:design:fast` in `<300ms`, dual-path discovery, standalone `/ds/guard.json` support, `--changed`/`--warn`, cross-scope `paths` enforcement, spacing/surface bracket guard with surface checks gated on `surface.css` presence, auditable escape hatch). |
 
