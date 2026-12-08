@@ -18,6 +18,12 @@ export {
 } from "./shared/types.js";
 export { createVirtualFileMap, stableJsonStringify } from "./shared/virtual-fs.js";
 export { compileSurface, DEFAULT_SURFACE_RADIUS } from "./surface/generate-surface.js";
+export { tailwindV4ColorAdapter } from "./color/adapters/tailwind-v4.js";
+export {
+  compileColor,
+  DEFAULT_COLOR_IGNORE_PATHS,
+  type CompileColorOptions,
+} from "./color/compile-color.js";
 export {
   apcaContrast,
   clampOklchToSrgb,
