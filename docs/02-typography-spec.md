@@ -18,20 +18,20 @@ Typography is the fastest-drifting layer in modern frontend repositories. Even d
 This specification extracts Application and Marketing UI Typography into a standalone, framework-agnostic **Two-Phase Compiler Contract**:
 
 - **Authoring Time (Unrestricted Craft):** Zero artificial limits while sculpting—unlimited custom font slots (`sans`, `mono`, `display`, `serif`, `editorial`), self-hosted `.woff2` binary metric calibration, framework `hostVar` bridging (`next/font/google`), or external stylesheet stacks, semantic UI HTML tag defaults, a standardized compact app micro-scale, unlimited custom `data-type-role` definitions, `svi`/`cqi` fluid scaling, fractal `extends` inheritance (`Global → Group → Sub-Group → App`), and multi-surface scopes (`app` vs. `landing`).
-- **Consumption Time (Sealed Determinism):** Once compiled, font metrics, fluid curves, prose quarantine boundaries, 16-property atomic role resets, script/device safety, and checker metadata freeze into lightweight, copy-owned, unbranded files (`type.generated.css`, `type.generated.d.ts`, `type.preload.json`, `type.contract.json`, and optional `type.tailwind.css`). Developers and AI agents style interface text strictly through semantic HTML tags and registered `data-type-role` tokens—never scattering ad-hoc `font-size`, `line-height`, or `letter-spacing` utilities.
+- **Consumption Time (Sealed Determinism):** Once compiled, font metrics, fluid curves, prose quarantine boundaries, 16-property atomic role resets, script/device safety, and checker metadata freeze into lightweight, copy-owned, unbranded files (`type.generated.css`, `type.preload.json`, `type.contract.json`, and optional `type.tailwind.css`; v1 drops `*.generated.d.ts`). Developers and AI agents style interface text strictly through semantic HTML tags and registered `data-type-role` tokens—never scattering ad-hoc `font-size`, `line-height`, or `letter-spacing` utilities.
 
 ### 0.2 Universal Public Standard, Unbranded Consumer Code & Compiler Delivery
 
-- **Universal Public Standard (Zero Brand Lock-In):** The declarative schema, browser-isomorphic pure-TS compiler (`compileType`), compiled W3C CSS contract, and zero-drift governance loop are a universal public standard for any developer or organization on any web stack. Every file installed into a consumer repository is **100% unbranded** (`design-system/type.config.ts`, `src/styles/type/*`, `scripts/check-design-contract.mjs`, optional `scripts/design-build.mjs`, `.agents/skills/typography/SKILL.md`). Third-party branding appears only as the optional external registry/CLI origin—never inside the consumer's source tree or `package.json`.
+- **Universal Public Standard (Zero Brand Lock-In):** The declarative schema, browser-isomorphic pure-TS compiler (`compileType`), compiled W3C CSS contract, and zero-drift governance loop are a universal public standard for any developer or organization on any web stack. Every file installed into a consumer repository is **100% unbranded** (`design-system/type.config.ts`, `styles/type/*`, `~/scripts/check-design-contract.mjs`, `~/.agents/skills/typography/SKILL.md`). Third-party branding appears only as the optional external registry/CLI origin (`https://r.satisium.com/ds/*` / `npx satisium`)—never inside the consumer's source tree or `package.json` (and the registry never ships `~/AGENTS.md`).
 - **Pure Web Platform CSS Core (Zero Host-Framework Coupling):** Core `type.generated.css` emits strictly W3C standard CSS (`@layer type.base, type.role, type.safety;`, `@font-face` metric overrides, fluid `clamp()`, prose quarantine, atomic role resets, and safety floors). It contains zero Tailwind directives (`@theme inline`) and zero host-framework layer names—running natively in plain HTML, CSS Modules, Astro, Svelte, Vue, React, and Web Components. Framework font mappings emit strictly into opt-in adapters such as `type.tailwind.css`.
 - **Two Zero-Runtime-Dependency Consumption Modes:**
-    1. **Static-Only / Registry Consumer Mode:** Installs strictly compiled outputs (`type.generated.css`, `type.generated.d.ts`, `type.preload.json`, `type.contract.json`, opt-in `type.tailwind.css`, `SKILL.md`, and universal `scripts/check-design-contract.mjs`). Zero local compiler, zero config file, zero npm dependencies. Users customize visually in browser Studios and hot-swap via static registry snapshots.
-    2. **Local Authoring Mode:** Adds `design-system/type.config.ts` (typed with zero npm imports via local type declarations), compiled locally either via one-shot `npx` CLI (`build` / `dev`) or an optional zero-dependency copy-owned `scripts/design-build.mjs` + `scripts/design-build.d.ts`. In both workflows, production `dependencies` and `devDependencies` carry **zero** design-system runtime packages.
+    1. **Static-Only / Registry Consumer Mode:** Installs strictly compiled outputs (`type.generated.css`, `type.preload.json`, `type.contract.json`, opt-in `type.tailwind.css`, `SKILL.md`, and universal `~/scripts/check-design-contract.mjs`). Zero local compiler, zero config file, zero npm dependencies. Users customize visually in browser Studios and hot-swap via static `/ds/*.json` registry snapshots (`https://r.satisium.com/ds/{name}.json`).
+    2. **Local Authoring Mode:** Adds `design-system/type.config.ts` (typed optionally via `@satisium/design-core` in `devDependencies` or plain `satisfies` / JSDoc), compiled locally via one-shot `npx satisium build` / `dev` (invoking `packages/cli` + `packages/core` Host Loader via pure-JS `jiti`). In both workflows, production `dependencies` carry **zero** design-system runtime packages.
 - **Visual Authoring Studios Are Optional Helper UIs:** Browser-based typography studios import the exact same pure-TypeScript `compileType()` package client-side (never maintaining a diverging copy) to inspect `.woff2` fallback overlays, fluid clamps, optical cap-height trim, and quarantine boundaries before exporting universal copy-owned files or static registry snapshots.
 
 ### 0.3 Authoring-Time Presets vs. Runtime Scopes
 
-- **Typography Presets (Authoring-Time Identity):** A pure declarative base pack (`type.preset.json`) defining font slots, UI tag scales, compact app micro-roles, and optical trim at authoring time. Swapping a preset replaces `type.generated.css`, `type.generated.d.ts`, `type.preload.json`, `type.contract.json`, and optional `type.tailwind.css` with zero edits to component JSX.
+- **Typography Presets (Authoring-Time Identity):** A pure declarative base pack (`type.preset.json` / `https://r.satisium.com/ds/preset-{name}.json`) defining font slots, UI tag scales, compact app micro-roles, and optical trim at authoring time. Swapping a preset replaces `type.generated.css`, `type.preload.json`, `type.contract.json`, and optional `type.tailwind.css` with zero edits to component JSX.
 - **Typography Scopes (`data-type-scope`):** Distinct typographic personalities within one codebase—such as tight, utilitarian `app` dashboards alongside fluid, expressive `landing` pages—capable of nesting inside one another with zero exclusive-role leakage.
 
 ### 0.4 Explicit Non-Goals
@@ -81,11 +81,11 @@ Rather than polluting the UI Typography Engine with editorial tags (`ul`, `ol`, 
 
 To guarantee **100% browser isomorphism** (zero Node `fs` or `zlib` imports inside `packages/core`) while supporting fractal `extends` chains, named presets, and binary `.woff2` metric extraction, the pipeline is formally split into two stages:
 
-### Stage A — Host Loader (Node CLI / `scripts/design-build.mjs` / Browser Studio)
+### Stage A — Host Loader (`npx satisium build` / `packages/cli` + `packages/core` Host Loader / Browser Studio)
 
-1. **Config Execution & Chain Resolution:** Executes `design-system/type.config.ts` via **Node `>= 22.6` native type-stripping** (strip-only TypeScript syntax) or the CLI's lightweight loader, resolving `preset` and `extends` chains into an ordered array of plain objects (`ResolvedTypeChain`: `[preset?, ...ancestors, local]`).
+1. **Config Execution & Chain Resolution:** Executes `design-system/type.config.ts` using bundled pure-JS **`jiti`** invoked by `npx satisium build` (`packages/cli` + `packages/core` Host Loader)—working identically across Node `22+`, CommonJS and ESM repositories, and extensionless relative imports with zero consumer `tsx` or `ts-node` dependencies—resolving `preset` and `extends` chains into an ordered array of plain objects (`ResolvedTypeChain`: `[preset?, ...ancestors, local]`).
 2. **Binary Font Buffer & Brotli Decompressor Injection:**
-    - **Node CLI / `scripts/design-build.mjs`:** Reads referenced `.woff2` files into `Map<string, Uint8Array>` (`fontBuffers`) and passes Node's built-in `zlib.brotliDecompressSync` as `decompressWoff2`.
+    - **Node CLI (`npx satisium build`):** Reads referenced `.woff2` files into `Map<string, Uint8Array>` (`fontBuffers`) and passes Node's built-in `zlib.brotliDecompressSync` as `decompressWoff2`.
     - **Browser Studios:** Supplies user-dropped or fetched `.woff2` `Uint8Array` buffers and a lightweight WASM Brotli decompressor as `decompressWoff2`.
 
 ### Stage B — Pure Stateless Compiler (`compileType(resolvedChain, fontBuffers?, decompressWoff2?)`)
@@ -96,18 +96,19 @@ Accepts strictly plain objects, optional binary buffers, and an injectable decom
 2. **Tier 1 Completeness Validation:** Verifies `sans` and `mono` font slots, mandatory UI tags (`h1`–`h6`, `p`, `small`, `code`, `input`/`select`/`textarea`), and the 7-role Compact App Micro-Scale (`title-sm`, `body-sm`, `body-xs`, `mono-sm`, `label`, `caption`, `eyebrow`).
 3. **Font Provisioning & Single-Baseline SFNT Calibration:** Parses `.woff2` SFNT binary tables (`head.unitsPerEm`, `hhea.ascender/descender/lineGap`, `OS/2.xAvgCharWidth`) to compute mathematically exact `size-adjust`, `ascent-override`, `descent-override`, and `line-gap-override` against the single baseline local fallback (`Arial`, `Times New Roman`, or `Courier New`) per weight/style, wires `hostVar` bridges with zero duplicate `@font-face` rules, or emits external stylesheet stacks cleanly.
 4. **Zoom-Safe Fluid Calculation & Diagnostics:** Compiles fluid sizes into `clamp(minRem, calc(interceptRem + slope * 1svi), maxRem)` (or `1cqi`), emitting non-blocking WCAG 1.4.4 zoom diagnostics whenever `max / min > 2.5` or `interceptRem <= 0`.
-5. **Pure W3C CSS Core, Types, Preloads & Sidecar Emission:** Applies Dead-Variable Elimination, Complete Scope Emission, 16-Property Atomic Role Resets, Generalized N-Scope Exclusive Role Neutralization, Quarantined Safety Floors, Manifest header generation, framework-targeted `.d.ts` emission, `type.preload.json`, and `type.contract.json`.
+5. **Pure W3C CSS Core, Preloads & Sidecar Emission:** Applies Dead-Variable Elimination, Complete Scope Emission, 16-Property Atomic Role Resets, Generalized N-Scope Exclusive Role Neutralization, Quarantined Safety Floors, Manifest header generation, `type.preload.json`, and `type.contract.json` (v1 drops `*.generated.d.ts` emission).
 6. **Pluggable Adapter Execution:** Runs enabled `TypeAdapter` emitters (e.g., `tailwindV4` → `type.tailwind.css`, or future W3C DTCG JSON / native adapters) against `ResolvedTypeIR` and returns an immutable Virtual File Map (`Record<FilePath, FileContent>`).
 
 ### Copy-Owned Runtime Artifacts (0 KB JS, 100% Unbranded)
 
-- `src/styles/type/type.generated.css` — At-most-20-line Manifest header + calibrated `@font-face` fallbacks + pure W3C CSS (`@layer type.base, type.role, type.safety;`).
-- `src/styles/type/type.generated.d.ts` — Framework-targeted `TypeScope`, `TypeRole`, and boolean `data-type-*` attribute types.
-- `src/styles/type/type.preload.json` — Critical `.woff2` `<link rel="preload">` descriptor array consumed by `<head>`.
-- `src/styles/type/type.contract.json` — Compact machine-readable sidecar (`scopes`, `scopePaths`, `exclusiveRoles`, `quarantine`, `tailwindV4Enabled`, `ignorePaths`) consumed by `scripts/check-design-contract.mjs`.
-- `src/styles/type/type.tailwind.css` — *(Opt-in adapter only)* Tailwind v4 `@theme inline` font-family mappings (`-font-sans`, `-font-mono`, `-font-display`, etc.).
-- `.agents/skills/typography/SKILL.md` — Static zero-duplication AI judgment & lookup rule.
-- `scripts/check-design-contract.mjs` — Identical universal zero-dep tokenizer script shared across all sockets, wired into `verify:design:fast` and CI `verify:design`.
+- `styles/type/type.generated.css` — At-most-20-line Manifest header + calibrated `@font-face` fallbacks + pure W3C CSS (`@layer type.base, type.role, type.safety;`).
+- `styles/type/type.preload.json` — Critical `.woff2` `<link rel="preload">` descriptor array consumed by `<head>`.
+- `styles/type/type.contract.json` — Compact machine-readable sidecar (`contractVersion: 1`, `specVersion: "1.9"`, `scopes`, `scopePaths`, `exclusiveRoles`, `quarantine`, `tailwindV4Enabled`, `ignorePaths`) consumed by `~/scripts/check-design-contract.mjs`.
+- `styles/type/type.tailwind.css` — *(Opt-in adapter only)* Tailwind v4 `@theme inline` font-family mappings (`-font-sans`, `-font-mono`, `-font-display`, etc.).
+- `~/.agents/skills/typography/SKILL.md` — Static zero-duplication AI judgment & lookup rule.
+- `~/scripts/check-design-contract.mjs` — Identical universal zero-dep tokenizer script shared across all sockets, wired into `verify:design:fast` and CI `verify:design`.
+
+*(Note on Split-Target directory layout: Static `registry-item.json` items under `https://r.satisium.com/ds/{name}.json` omit `~/` for `styles/type/*` so `shadcn` resolves relative to `src/styles/type/*` or `styles/type/*`—never hardcoding `~/src/`. Root tooling and AI skills use explicit `~/` targets (`~/scripts/check-design-contract.mjs`, `~/.agents/skills/typography/SKILL.md`), never shipping `~/AGENTS.md`.)*
 
 ## 4. Technical Specification: The Six-Layer UI Typography Contract
 
@@ -233,14 +234,14 @@ Lives strictly above `type.base`, `type.role`, and `components` with zero `!impo
 
 ## 5. Reference Input & Compiled Outputs
 
-### 5.1 Reference Input (`design-system/type.config.ts` — 100% Unbranded, Strip-Only TS)
+### 5.1 Reference Input (`design-system/type.config.ts` — 100% Unbranded, Pure-JS `jiti` Loaded)
 
 TypeScript
 
 # 
 
 ```
-import type { TypeConfig } from "../scripts/design-build.d.ts"; // Strip-only TS; zero npm imports
+import type { TypeConfig } from "@satisium/design-core"; // Optional devDependency type-only import (zero runtime deps)
 
 export default {
   preset: "neo-grotesk",           // Merge order: preset -> extends -> local -> scopes
@@ -698,8 +699,9 @@ JSON
 
 ```
 {
+  "contractVersion": 1,
   "socket": "type",
-  "version": "1.9",
+  "specVersion": "1.9",
   "quarantine": [".typeset"],
   "tailwindV4Enabled": true,
   "sharedRoles": ["title-sm", "body-sm", "body-xs", "mono-sm", "label", "caption", "eyebrow"],
@@ -718,7 +720,9 @@ JSON
     "**/opengraph-image.*",
     "**/*.test.*",
     "design-system/**",
+    "styles/type/type.generated.*",
     "src/styles/type/type.generated.*",
+    "styles/typeset.css",
     "src/styles/typeset.css"
   ]
 }
@@ -777,7 +781,7 @@ CSS
 
 ## 6. Deterministic AI Governance (Three-Ring Anti-Drift Loop)
 
-### 6.1 Ring 1 — Zero-Duplication Skill Rule (`.agents/skills/typography/SKILL.md`)
+### 6.1 Ring 1 — Zero-Duplication Skill Rule (`~/.agents/skills/typography/SKILL.md`)
 
 Markdown
 
@@ -790,7 +794,7 @@ description: Always activate when authoring UI headings, body copy, labels, font
 ---
 
 Before adding or editing any typography styling:
-1. Read lines 1-20 (the UI Typography Contract Manifest) of `src/styles/type/type.generated.css`.
+1. Read lines 1-20 (the UI Typography Contract Manifest) of `styles/type/type.generated.css` (or `src/styles/type/type.generated.css`).
 2. Semantic UI HTML first: use bare `<h1>`–`<h6>`, `<p>`, `<small>`, and `<code>` without size, leading, or tracking utilities.
 3. For compact UI chrome or when visual hierarchy differs from HTML outline (e.g., an `<h2>` styled as an eyebrow), apply a registered `data-type-role` from the Manifest (`title-sm`, `body-sm`, `body-xs`, `mono-sm`, `label`, `caption`, `eyebrow`).
 4. Keep Markdown prose strictly separate: wrap long-form articles, docs, and MDX output in `.typeset` (handled by the dedicated prose stylesheet; never annotate Markdown prose with UI `data-type-role` attributes). When slotting an interactive UI component inside `.typeset`, wrap that component in `data-type-resume`.
@@ -799,47 +803,15 @@ Before adding or editing any typography styling:
 7. After editing UI files, run `npm run verify:design:fast` and fix every reported violation before finishing.
 ```
 
-### 6.2 Ring 2 — Target-Aware TypeScript Augmentation (`src/styles/type/type.generated.d.ts`)
+### 6.2 Ring 2 — Deferred `.d.ts` Augmentation (Dropped for v1)
 
-TypeScript
+**v1 drops generated `.d.ts` augmentation** (`type.generated.d.ts` is not emitted as a v1 artifact). TypeScript safety in v1 comes from strict config types in `packages/core` and `motion.generated.ts`, with `.d.ts` attribute augmentation deferred post-v1 if needed; Ring 1 Skills (`~/.agents/skills/typography/SKILL.md`) and Ring 3 (`~/scripts/check-design-contract.mjs`) remain active.
 
-# 
+### 6.3 Ring 3 — Sub-Second Mechanical Enforcement (`~/scripts/check-design-contract.mjs`)
 
-```
-import "react";
+Executes inside the **single identical universal zero-dependency tokenizer script** (`~/scripts/check-design-contract.mjs`) shared across all installed `/ds/*` registry items (`https://r.satisium.com/ds/{guard,system,color,type,motion,surface,preset-neutral,preset-editorial}.json`):
 
-export type TypeScope = "app" | "landing";
-export type TypeRole =
-  | "title-sm"
-  | "body-sm"
-  | "body-xs"
-  | "mono-sm"
-  | "label"
-  | "caption"
-  | "eyebrow"
-  | "kpi"
-  | "heroDisplay";
-
-declare module "react" {
-  interface HTMLAttributes<T> {
-    "data-type-scope"?: TypeScope;
-    "data-type-role"?: TypeRole;
-    "data-type-container"?: "" | boolean;
-    "data-type-ugc"?: "" | boolean;
-    "data-type-ignore"?: "" | boolean;
-    "data-type-resume"?: "" | boolean;
-    "data-type-truncate"?: "" | boolean;
-  }
-}
-```
-
-*(Emitted per configured `target`: `react`, `vue`, `svelte`, `astro`, `solid`, or omitted for `html`.)*
-
-### 6.3 Ring 3 — Sub-Second Mechanical Enforcement (`scripts/check-design-contract.mjs`)
-
-Executes inside the **single identical universal zero-dependency tokenizer script** (`scripts/check-design-contract.mjs`) shared across all installed design system sockets:
-
-- **Dynamic Activation:** Reads `src/styles/type/type.contract.json` via `JSON.parse()` (`<2ms`). When installed standalone on an existing `shadcn` repo via `/guard.json` (no `type.contract.json`), it activates lightweight anti-drift checks (banning arbitrary `text-[...]` / `leading-[...]` / `tracking-[...]` brackets without forcing migration off standard `shadcn` markup).
+- **Dynamic Activation & Contract Version Guard:** Discovers `type.contract.json` automatically in both `styles/type/` and `src/styles/type/` and parses it via `JSON.parse()` (`<2ms`), requiring `"contractVersion": 1` (exiting `2` with `npx shadcn@latest add @satisium/guard` if an older checker encounters a higher `contractVersion`). When installed standalone on an existing `shadcn` repo via `https://r.satisium.com/ds/guard.json` (`@satisium/guard`, no `type.contract.json`), it activates lightweight anti-drift checks (banning arbitrary `text-[...]` / `leading-[...]` / `tracking-[...]` brackets without forcing migration off standard `shadcn` markup).
 - **Two Execution Speeds:**
     - `npm run verify:design:fast` — Runs `node scripts/check-design-contract.mjs` in **less than 300ms** (ideal for automated post-edit AI harness hooks such as `.claude/settings.json`).
     - `npm run verify:design` — Runs `tsc --noEmit && node scripts/check-design-contract.mjs` for CI and pre-commit verification.
@@ -862,13 +834,13 @@ Executes inside the **single identical universal zero-dependency tokenizer scrip
 
 | **Dimension** | **v1.9 Production Guarantee** |
 | --- | --- |
-| **Unbranded Purity & Dual Delivery** | Universal public standard; 100% unbranded consumer files and zero runtime npm dependencies. Supports both **Static-Only Consumer Mode** and **Local Authoring Mode** (`npx` CLI or copy-owned `scripts/design-build.mjs`). `type.generated.css` is 100% pure W3C CSS (`@layer type.base, type.role, type.safety;`). |
-| **Host Loader / Pure Compiler Split** | Host Loader resolves `preset` + `extends` chains (Node `>= 22.6` native TS stripping or Studio fetch), reads `.woff2` buffers, and injects `decompressWoff2` (Node `zlib` or browser WASM); `compileType(resolvedChain, fontBuffers, decompressWoff2)` is 100% synchronous, zero-`fs`, and browser-isomorphic. |
+| **Unbranded Purity & Dual Delivery** | Universal public standard; 100% unbranded consumer files and zero runtime npm dependencies. Supports both **Static-Only Consumer Mode** (compiled files from `https://r.satisium.com/ds/{name}.json` with Split-Target `styles/*`, `~/scripts/*`, `~/.agents/skills/*`, zero `~/src/`, zero `~/AGENTS.md`) and **Local Authoring Mode** (`npx satisium build` via pure-JS `jiti`). `type.generated.css` is 100% pure W3C CSS (`@layer type.base, type.role, type.safety;`). |
+| **Host Loader / Pure Compiler Split** | Host Loader resolves `preset` + `extends` chains (pure-JS `jiti` via `npx satisium build` or Studio fetch), reads `.woff2` buffers, and injects `decompressWoff2` (Node `zlib` or browser WASM); `compileType(resolvedChain, fontBuffers, decompressWoff2)` is 100% synchronous, zero-`fs`, and browser-isomorphic. |
 | **Strict UI vs. Markdown Prose Separation** | UI Tier 1 floor covers strictly UI-native tags (`h1`–`h6`, `p`, `small`, `code`, form controls) with zero margins and optical trim; long-form editorial prose (`ul`, `ol`, `li`, `pre`, `blockquote`, tables, vertical rhythm) lives in its own dedicated stylesheet (`.typeset`), sharing calibrated `--type-font-*` stacks and semantic color variables natively. |
 | **Unlimited Fonts & Single-Baseline CLS Calibration** | Supports self-hosted `.woff2` SFNT binary calibration against a single exact generic baseline (`Arial` / `Times New Roman` / `Courier New`, emitting one accurate fallback `@font-face` per face + `type.preload.json`), zero-duplicate framework `hostVar` bridges (`next/font/google`), and plain HTML external Google Fonts stacks. |
 | **Tag-First + Compact App Micro-Scale** | Semantic UI HTML tags style automatically alongside the standardized 7-role Compact App Micro-Scale (`title-sm`, `body-sm`, `body-xs`, `mono-sm`, `label`, `caption`, `eyebrow`) and 16-property atomic role resets preventing tag bleed. |
 | **Zoom-Safe Fluidity & Optical Trim** | Exact `svi` (and opt-in `cqi`) linear clamps with mandatory `rem` intercept and WCAG 1.4.4 compile-time ratio checks; progressive `text-box-trim` cap-height centering guarded automatically against `.truncate`, `[class*="line-clamp-"]`, and `[data-type-truncate]` descender clipping. |
 | **Safe Quarantine Default & N-Scope Isolation** | Defaults to universally compatible `scopeMode: "selectors"` with `.typeset` / `[data-type-ignore]` quarantine across both `type.base` and `type.safety`, real `(0,1,1)` `[data-type-resume]` widget restoration, and generalized N-scope 16-property `revert-layer` exclusive-role isolation; opt-in `scopeMode: "scope"` available for modern-only targets. |
 | **Quarantined Unitless Script & Mobile Safety** | `@layer type.safety` enforces coarse-pointer `max(1rem, ...)` iOS zoom safety, native `:lang(...)` optical-trim removal and caseless-script protection (respecting inner `lang="en"`), and unitless `max(var(--_type-leading, 1.5), var(--type-leading-min))` applied strictly to quarantined UI text tags and roles—never `*` and never crushing `.typeset` Markdown prose leading. |
-| **Sidecar-Backed `<300ms` Governance** | At-most-20-line Manifest Header + thin `SKILL.md` + target-aware `.d.ts` unions + `type.contract.json` sidecar + identical universal `scripts/check-design-contract.mjs` (`verify:design:fast` in `<300ms`, standalone `/guard.json` support, `--changed`/`--warn`, cross-scope `paths` enforcement, auditable escape hatch). |
+| **Sidecar-Backed `<300ms` Governance** | At-most-20-line Manifest Header + thin `SKILL.md` + strict config types in `packages/core` (v1 drops `*.generated.d.ts`) + `type.contract.json` (`contractVersion: 1`, `specVersion: "1.9"`) + identical universal `~/scripts/check-design-contract.mjs` (`verify:design:fast` in `<300ms`, dual-path discovery, standalone `/ds/guard.json` support, `--changed`/`--warn`, cross-scope `paths` enforcement, auditable escape hatch). |
 

@@ -18,22 +18,22 @@ Color is the most brittle surface layer in modern frontend codebases. Hand-maint
 This specification extracts Application and Marketing Color into a standalone, framework-agnostic **Two-Phase Compiler Contract**:
 
 - **Authoring Time (Unrestricted Craft):** Zero artificial limits while sculpting—arbitrary kebab-case token names, **1, 2, or N runtime themes/modes** (`light`, `dark`, `sepia`, `dim`, `midnight`, etc.), build-time OKLCH seed helpers, cycle-checked semantic aliases, unconditional manual `oklch()` overrides, pluggable ecosystem validation contracts (`standard: "shadcn" | "minimal" | "none" | CustomContract`), fractal `extends` inheritance (`Global → Group → Sub-Group → App`), and multi-surface scopes (`app` vs. `landing`).
-- **Consumption Time (Sealed Determinism):** Once compiled, all perceptual color math, alias resolution, `Scope × Mode` matrices, native `color-scheme` bindings, inversion rules, per-cell static high-contrast safety literals, and checker metadata freeze into lightweight, copy-owned, unbranded files (`color.generated.css`, `color.generated.d.ts`, `color.contract.json`, and optional `color.tailwind.css`). Developers and AI agents consume registered semantic tokens strictly—never scattering raw color literals, unregistered palettes, or manual `dark:*` overrides.
+- **Consumption Time (Sealed Determinism):** Once compiled, all perceptual color math, alias resolution, `Scope × Mode` matrices, native `color-scheme` bindings, inversion rules, per-cell static high-contrast safety literals, and checker metadata freeze into lightweight, copy-owned, unbranded files (`color.generated.css`, `color.contract.json`, and optional `color.tailwind.css`; v1 drops `*.generated.d.ts`). Developers and AI agents consume registered semantic tokens strictly—never scattering raw color literals, unregistered palettes, or manual `dark:*` overrides.
 
 ### 0.2 Universal Public Standard, Unbranded Consumer Code & Compiler Delivery
 
-- **Universal Public Standard (Zero Brand Lock-In):** The declarative schema, browser-isomorphic pure-TS compiler (`compileColor`), compiled W3C CSS contract, and zero-drift governance loop are a universal public standard for any developer or organization on any web stack. Every file installed into a consumer repository is **100% unbranded** (`design-system/color.config.ts`, `src/styles/color/*`, `scripts/check-design-contract.mjs`, optional `scripts/design-build.mjs`, `.agents/skills/color/SKILL.md`). Third-party branding appears only as the optional external registry/CLI origin—never inside the consumer's source tree or `package.json`.
+- **Universal Public Standard (Zero Brand Lock-In):** The declarative schema, browser-isomorphic pure-TS compiler (`compileColor`), compiled W3C CSS contract, and zero-drift governance loop are a universal public standard for any developer or organization on any web stack. Every file installed into a consumer repository is **100% unbranded** (`design-system/color.config.ts`, `styles/color/*`, `~/scripts/check-design-contract.mjs`, `~/.agents/skills/color/SKILL.md`). Third-party branding appears only as the optional external registry/CLI origin (`https://r.satisium.com/ds/*` / `npx satisium`)—never inside the consumer's source tree or `package.json` (and the registry never ships `~/AGENTS.md`).
 - **Pure Web Platform CSS Core (Zero Host-Framework Coupling):** Core `color.generated.css` emits strictly W3C standard CSS (`@layer color.base, color.safety;`, static `oklch(...)` custom properties, `color-scheme`, mode/scope/inversion selectors, and pre-resolved high-contrast safety). It contains zero Tailwind directives (`@theme inline`) and zero host-framework layer names—running natively in plain HTML, CSS Modules, Astro, Svelte, Vue, React, and Web Components. Framework mappings emit strictly into opt-in adapters such as `color.tailwind.css`.
 - **Two Zero-Runtime-Dependency Consumption Modes:**
-    1. **Static-Only / Registry Consumer Mode:** Installs strictly compiled outputs (`color.generated.css`, `color.generated.d.ts`, `color.contract.json`, opt-in `color.tailwind.css`, `SKILL.md`, and universal `scripts/check-design-contract.mjs`). Zero local compiler, zero config file, zero npm dependencies. Users customize visually in browser Studios and hot-swap via static registry snapshots.
-    2. **Local Authoring Mode:** Adds `design-system/color.config.ts` (typed with zero npm imports via local JSDoc/type declarations or plain `satisfies ColorConfig`), compiled locally either via one-shot `npx` CLI (`build` / `dev`) or an optional zero-dependency copy-owned `scripts/design-build.mjs` + `scripts/design-build.d.ts`. In both workflows, production `dependencies` and `devDependencies` carry **zero** design-system runtime packages.
+    1. **Static-Only / Registry Consumer Mode:** Installs strictly compiled outputs (`color.generated.css`, `color.contract.json`, opt-in `color.tailwind.css`, `SKILL.md`, and universal `~/scripts/check-design-contract.mjs`). Zero local compiler, zero config file, zero npm dependencies. Users customize visually in browser Studios and hot-swap via static `/ds/*.json` registry snapshots (`https://r.satisium.com/ds/{name}.json`).
+    2. **Local Authoring Mode:** Adds `design-system/color.config.ts` (typed optionally via `@satisium/design-core` in `devDependencies` or plain `satisfies` / JSDoc), compiled locally via one-shot `npx satisium build` / `dev` (invoking `packages/cli` + `packages/core` Host Loader via pure-JS `jiti`). In both workflows, production `dependencies` carry **zero** design-system runtime packages.
 - **Visual Authoring Studios Are Optional Helper UIs:** Browser-based color studios import the exact same pure-TypeScript `compileColor()` package client-side (never maintaining a diverging copy) to sculpt OKLCH ramps, audit WCAG/APCA contrast and Display P3 gamuts, preview nested `Scope × Mode × Invert` trees, and export universal copy-owned files or static registry snapshots.
 
 ### 0.3 Authoring-Time Presets vs. Runtime Modes vs. Runtime Scopes
 
 Color v1.6 cleanly separates three orthogonal axes of variation:
 
-- **Color Presets (Authoring-Time Identity):** A pure declarative base pack (`color.preset.json`) defining default modes, semantic tokens, and scopes at compile time. Swapping a preset replaces `color.generated.css`, `color.generated.d.ts`, `color.contract.json`, and optional `color.tailwind.css` with zero edits to component JSX.
+- **Color Presets (Authoring-Time Identity):** A pure declarative base pack (`color.preset.json` / `https://r.satisium.com/ds/preset-{name}.json`) defining default modes, semantic tokens, and scopes at compile time. Swapping a preset replaces `color.generated.css`, `color.contract.json`, and optional `color.tailwind.css` with zero edits to component JSX.
 - **Runtime Modes (`modes` — `1..N` Themes):** User- or OS-switchable themes active at runtime—whether **1 mode** (dark-only or light-only with zero unused CSS), **2 modes** (`light` + `dark`), or **3+ modes** (`light`, `sepia`, `dim`, `dark`, `midnight`, etc.)—switched seamlessly via `next-themes` (`attribute="class"` or `attribute="data-theme"`), OS media queries, or subtree attributes (`data-color-mode="..."`, `data-color-mode="invert"`).
 - **Runtime Scopes (`data-color-scope`):** Distinct product surfaces inside one codebase—such as calm, utilitarian `app` dashboards alongside bold, expressive `landing` pages—capable of nesting cleanly inside one another across **every** active runtime mode with zero token bleed.
 
@@ -66,9 +66,9 @@ Color v1.6 cleanly separates three orthogonal axes of variation:
 
 To preserve **100% browser isomorphism** (zero Node `fs` or network calls inside the compiler core) while supporting fractal `extends` chains and named presets, the pipeline is formally split into two stages:
 
-### Stage A — Host Loader (Node CLI / `scripts/design-build.mjs` / Browser Studio)
+### Stage A — Host Loader (`npx satisium build` / `packages/cli` + `packages/core` Host Loader / Browser Studio)
 
-1. **Node Local Builds:** Executes `design-system/color.config.ts` using **Node `>= 22.6` native type-stripping** (requiring strip-only TypeScript syntax: no `enum`, no namespaces, explicit `import type`) or the CLI's lightweight loader.
+1. **Node Local Builds:** Executes `design-system/color.config.ts` using bundled pure-JS **`jiti`** invoked by `npx satisium build` (`packages/cli` + `packages/core` Host Loader)—working identically across Node `22+`, CommonJS and ESM repositories, and extensionless relative imports with zero consumer `tsx` or `ts-node` dependencies.
 2. **Chain Resolution:** Resolves any named `preset` (from built-in presets or fetched `color.preset.json`) and walks local/relative `extends` file paths (`Global → Group → Sub-Group → Local`) into an ordered array of plain JavaScript objects:TypeScript
     
     # 
@@ -91,19 +91,18 @@ Accepts strictly plain objects (zero `fs`, zero `fetch`, zero React, zero side e
 2. **Three-Gear Value & Alias Graph Resolution:** Evaluates Gear 1 OKLCH seed helpers (`deriveNeutralScale`, `deriveActionStates`), validates Gear 2 `{ alias: "..." }` chains for cycles (aborting with an exact cycle trace on any loop), applies Gear 3 manual `oklch()` overrides unconditionally, and stores both symbolic links (`var(--*)`) and concrete resolved `oklch()` leaf values per `(Scope, Mode)` cell in `ResolvedColorIR`.
 3. **`standard` Contract Validation:** Looks up `config.standard` in the compiler's built-in `STANDARDS_REGISTRY` (`packages/core/src/color/standards/`: `"shadcn"`, `"minimal"`, `"none"`) or accepts an inline custom `StandardContract` object. Verifies every `requiredTokens` entry exists across every active `(Scope, Mode)` cell; extra custom and exclusive tokens always pass freely.
 4. **Non-Blocking Perceptual Diagnostics:** Evaluates WCAG 2.2 contrast ratios, APCA ($L^c$) perceptual contrast, and sRGB / Display P3 gamut bounds across every `(Scope, Mode)` contrast pair, returning structured warnings without mutating author values.
-5. **Pure W3C CSS Core, Types & Sidecar Emission:** Applies Dead-Variable Elimination on `:root`, Complete Scope Emission, explicit sibling `initial` resets, native `color-scheme` bindings, per-cell deterministic high-contrast calculation in `@layer color.safety`, Manifest header generation, framework-targeted `.d.ts` emission, and `color.contract.json` sidecar serialization.
+5. **Pure W3C CSS Core & Sidecar Emission:** Applies Dead-Variable Elimination on `:root`, Complete Scope Emission, explicit sibling `initial` resets, native `color-scheme` bindings, per-cell deterministic high-contrast calculation in `@layer color.safety`, Manifest header generation, and `color.contract.json` sidecar serialization (v1 drops `*.generated.d.ts` emission).
 6. **Pluggable Adapter Execution:** Runs enabled `ColorAdapter` emitters (e.g., `tailwindV4` → `color.tailwind.css`, or future `dtcg` / Material 3 / native adapters) against `ResolvedColorIR` and returns an immutable Virtual File Map (`Record<FilePath, FileContent>`).
 
 ### Copy-Owned Runtime Artifacts (0 KB JS, 100% Unbranded)
 
-- `src/styles/color/color.generated.css` — At-most-20-line Manifest header + pure W3C CSS (`@layer color.base, color.safety;`).
-- `src/styles/color/color.generated.d.ts` — Framework-targeted `ColorScope` and `ColorMode` attribute union types.
-- `src/styles/color/color.contract.json` — Compact machine-readable sidecar (`modes`, `scopes`, `scopePaths`, `exclusiveTokens`, `allowBlackWhiteScrims`, `tailwindV4Enabled`, `ignorePaths`) consumed by `scripts/check-design-contract.mjs`.
-- `src/styles/color/color.tailwind.css` — *(Opt-in adapter only)* Tailwind v4 `@theme inline` semantic token mappings and configurable palette lockdown.
-- `.agents/skills/color/SKILL.md` — Static zero-duplication AI judgment & lookup rule.
-- `scripts/check-design-contract.mjs` — Identical universal zero-dep tokenizer script shared across all sockets, wired into `verify:design:fast` and CI `verify:design`.
+- `styles/color/color.generated.css` — At-most-20-line Manifest header + pure W3C CSS (`@layer color.base, color.safety;`).
+- `styles/color/color.contract.json` — Compact machine-readable sidecar (`contractVersion: 1`, `specVersion: "1.6"`, `modes`, `scopes`, `scopePaths`, `exclusiveTokens`, `allowBlackWhiteScrims`, `tailwindV4Enabled`, `ignorePaths`) consumed by `~/scripts/check-design-contract.mjs`.
+- `styles/color/color.tailwind.css` — *(Opt-in adapter only)* Tailwind v4 `@theme inline` semantic token mappings and configurable palette lockdown.
+- `~/.agents/skills/color/SKILL.md` — Static zero-duplication AI judgment & lookup rule.
+- `~/scripts/check-design-contract.mjs` — Identical universal zero-dep tokenizer script shared across all sockets, wired into `verify:design:fast` and CI `verify:design`.
 
-*(Note on directory layout: Static `registry-item.json` items default to `~/src/styles/color/...` to match standard `src/` layouts; repositories without a `src/` folder either adjust output paths via `npx satisium init` auto-detection or configure `outDir` in `color.config.ts`.)*
+*(Note on Split-Target directory layout: Static `registry-item.json` items under `https://r.satisium.com/ds/{name}.json` omit `~/` for `styles/color/*` so `shadcn` resolves relative to the project's source root—`src/styles/color/*` when `src/` exists or `styles/color/*` on root-layout projects—never hardcoding `~/src/`. Root tooling and collision-free AI skills use explicit `~/` targets (`~/scripts/check-design-contract.mjs` and `~/.agents/skills/color/SKILL.md`), never shipping `~/AGENTS.md`. Both `npx satisium init` and `scripts/check-design-contract.mjs` auto-detect both `styles/` and `src/styles/`.)*
 
 ## 3. Technical Specification: The Six-Layer Color Contract
 
@@ -113,17 +112,17 @@ Modes are declared explicitly inside `modes: Record<ModeName, ModeDefinition>`:
 
 | **Mode Property** | **Type** | **Required** | **Purpose** |
 | --- | --- | --- | --- |
-| **`scheme`** | `"light" | "dark"` | Yes | Emits native CSS `color-scheme: light | dark;` for scrollbars, form controls, `light-dark()` elevation sync in `surface.css`, and high-contrast shift direction in `@layer color.safety`. |
+| **`scheme`** | `"light" \| "dark"` | Yes | Emits native CSS `color-scheme: light \| dark;` for scrollbars, form controls, `light-dark()` elevation sync in `surface.css`, and high-contrast shift direction in `@layer color.safety`. |
 | **`default`** | `boolean` | Exactly one mode | Marks the `:root` baseline mode active when no mode class/attribute or OS override matches. |
 | **`extendsMode`** | `ModeName` | Optional | Compile-time inheritance from another mode (e.g., `sepia` inherits from `light`; `dim` inherits from `dark`). Cycle-checked; authors only override tokens that actually differ. |
 | **`invertTo`** | `ModeName` | Optional | Deterministic target mode resolved when `[data-color-mode="invert"]` is applied inside this mode (e.g., `light → dark`, `sepia → dark`, `dim → light`). |
-| **`prefersColorScheme`** | `"light" | "dark"` | Optional | Binds this mode to `@media (prefers-color-scheme: ...)` when `modeStrategy` is `"media"` or `"auto"`. |
+| **`prefersColorScheme`** | `"light" \| "dark"` | Optional | Binds this mode to `@media (prefers-color-scheme: ...)` when `modeStrategy` is `"media"` or `"auto"`. |
 
 **Exact Cardinality Behavior:**
 
-- **1 Mode (Single-Theme Apps):** Declaring a single mode (e.g., `modes: { dark: { scheme: "dark", default: true } }`) compiles **only** `:root` and `[data-color-scope]` blocks with `color-scheme: dark`. Zero unused mode selectors, zero `@media (prefers-color-scheme)` blocks, and zero `invert` rules are emitted, and `ColorMode` in `.d.ts` narrows to that single mode without `"invert"`.
+- **1 Mode (Single-Theme Apps):** Declaring a single mode (e.g., `modes: { dark: { scheme: "dark", default: true } }`) compiles **only** `:root` and `[data-color-scope]` blocks with `color-scheme: dark`. Zero unused mode selectors, zero `@media (prefers-color-scheme)` blocks, and zero `invert` rules are emitted, and strict mode types in `packages/core` narrow cleanly to that single mode without `"invert"`.
 - **2 Modes (Standard Light + Dark):** Declaring `light` and `dark` emits the lean two-mode stylesheet compatible with `.light`, `.dark`, `[data-theme]`, `[data-color-mode]`, `invert`, and `modeStrategy: "class" | "media" | "auto"`.
-- **3+ Modes (Multi-Theme Runtime Switching):** Declaring `light`, `sepia`, `dim`, `dark`, `midnight`, etc. emits `:is(.{mode}, [data-theme="{mode}"], [data-color-mode="{mode}"])` across every scope—working natively with `next-themes` (`attribute="class"` or `attribute="data-theme"` with `themes={["light", "sepia", "dim", "dark"]}`), vanilla JS toggles, or scoped subtrees (`<section data-color-mode="sepia">`) with zero runtime compiler code.
+- **3+ Modes (Multi-Theme Runtime Switching):** Declaring `light`, `sepia`, `dim`, `dark`, `midnight`, etc. emits root `:is(.{mode}, [data-theme="{mode}"])` selectors followed by subtree `[data-color-mode="{mode}"]` override selectors across every scope—working natively with `next-themes` (`attribute="class"` or `attribute="data-theme"` with `themes={["light", "sepia", "dim", "dark"]}`), vanilla JS toggles, or scoped subtrees (`<section data-color-mode="sepia">`) with zero runtime compiler code.
 
 ### 3.2 Layer 2 — Three Gears of Authoring Authority & Compile-Time Diagnostics
 
@@ -165,18 +164,21 @@ Common extended namespaces—`status` (`success`, `warning`, `info` + `-foregrou
 
 | **Emission Mode** | **Browser Compatibility** | **Nesting & Isolation Mechanics** | **When to Use** |
 | --- | --- | --- | --- |
-| **`"selectors"` (Default)** | **Universal Baseline** (Chrome 88+, Safari 14+, Firefox 78+, older WebViews, PDF renderers). `:is()`, `:where()`, and `:not()` are Baseline Widely Available. | Deterministic 5-tier specificity ladder handling all `1..N` modes, root `next-themes` switches, nested scopes (`app` ↔ `landing`), forced-mode parent → scoped child, scoped parent → forced-mode/inverted child, local double-inversions, and re-scoped children cleanly at 1–2 levels of nesting. | **Default for all production apps, SaaS, and shareable presets.** |
+| **`"selectors"` (Default)** | **Universal Baseline** (Chrome 88+, Safari 14+, Firefox 78+, older WebViews, PDF renderers). `:is()`, `:where()`, and `:not()` are Baseline Widely Available. | Deterministic 5-tier specificity ladder handling all `1..N` modes, root `next-themes` switches, nested scopes (`app` ↔ `landing`), forced-mode parent → scoped child, scoped parent → forced-mode/inverted child, local double-inversions, and re-scoped children. Emits root theme selectors (`.M, [data-theme="M"]`) **before** subtree override selectors (`[data-color-mode="M"]`) so single-level subtree overrides inside a root theme win cleanly by CSS source order; arbitrary multi-level nested subtree proximity requires opting into `scopeMode: "scope"`. | **Default for all production apps, SaaS, and shareable presets.** |
 | **`"scope"` (Opt-In)** | Modern Baseline 2026+ only (Chrome 118+, Safari 17.4+, Firefox 146+). Unsupported browsers ignore `@scope` blocks entirely. | Native donut `@scope` boundaries (`@scope ([data-color-mode="sepia"]) to ([data-color-mode], [data-theme])`) handle arbitrary N-level alternating mode and scope nesting with zero specificity ties. | Opt-in strictly for greenfield apps targeting modern browsers only. |
 
 **The Five-Tier Selector Specificity Ladder (`scopeMode: "selectors"`):**
 
 1. **Tier 1 — Base Default (`(baseScope, defaultMode)`):** `:root, [data-color-scope="app"]` `(0,1,0)`. *(If `modeStrategy` is `"media"` or `"auto"`, OS `@media (prefers-color-scheme)` blocks emit immediately after using `:where(:root:not(...))` so explicit overrides always win.)*
 2. **Tier 2 — Secondary Scopes in Default Mode (`(S, defaultMode)`):** `[data-color-scope="landing"]` `(0,1,0)`.
-3. **Tier 3 — Explicit Mode on Root / Base Scope (`(baseScope, M)`):** `:is(.M, [data-theme="M"], [data-color-mode="M"])` `(0,1,0)` and its `[data-color-scope="app"]` descendant/self variants `(0,2,0)`.
-4. **Tier 4 — Explicit Mode + Secondary Scopes (`(S, M)`):** Mode-parent → scope-child, scope-parent → mode-child (`:not([data-color-scope])`), and same-element variants at `(0,2,0)`.
+3. **Tier 3 — Explicit Mode on Root / Base Scope (`(baseScope, M)`):** Emits root theme selectors (`:is(.M, [data-theme="M"])` and their `[data-color-scope="app"]` variants) **before** subtree override selectors (`[data-color-mode="M"]` and their `[data-color-scope="app"]` variants) at `(0,1,0)` / `(0,2,0)`, so single-level `[data-color-mode="M"]` subtree overrides inside an active root theme always win by CSS source order.
+4. **Tier 4 — Explicit Mode + Secondary Scopes (`(S, M)`):** Emits all root theme + secondary scope selectors (`:is(.M, [data-theme="M"]) [data-color-scope="landing"]`, etc.) **before** all subtree override + secondary scope selectors (`[data-color-mode="M"] [data-color-scope="landing"]`, etc.) at `(0,2,0)`, ensuring `<html class="dark"><section data-color-mode="light"><div data-color-scope="landing">` resolves to `light` by source order.
 5. **Tier 5 — Inversion (`[data-color-mode="invert"]`):**
-    - Default-root base-scope invert via `:where(:root:not(<other modes>))` at `(0,1,0)` (and secondary-scope invert at `(0,2,0)`).
-    - Explicit-mode base-scope invert at `(0,2,0)` (beating default-root invert for local double-inversions) and explicit-mode secondary-scope invert at `(0,3,0)` (preserving `landing` scope and exclusive tokens inside inverted subtrees).
+    - **Tier 5a (Default-Root Invert):** `:where(:root:not(<other modes>))` base-scope `(0,1,0)` and secondary-scope `(0,2,0)`.
+    - **Tier 5b (Root-Theme Invert):** Explicit root theme selectors (`:is(.M, [data-theme="M"])`) inverting into base-scope `(0,2,0)` / `(0,3,0)` and secondary-scope `(0,3,0)` (beating default-root invert for local double-inversions while preserving `landing` scope and exclusive tokens).
+    - **Tier 5c (Subtree-Override Invert):** Explicit subtree override selectors (`:is([data-color-mode="M"])`) emitted **after** Tier 5b, ensuring nested inversions inside a subtree override (such as `<html class="dark"><section data-color-mode="light"><div data-color-mode="invert">`) resolve against the subtree override by CSS source order.
+
+*(Subtree Proximity Note: Under `scopeMode: "selectors"`, single-level subtree overrides work cleanly because `[data-color-mode="M"]` follows root `.M, [data-theme="M"]` in source order. Arbitrary multi-level nested subtree proximity—such as nesting multiple alternating `[data-color-mode]` containers inside one another—requires opting into `scopeMode: "scope"`.)*
 
 **Multi-Scope Zero-Bleed Invariants:**
 
@@ -196,7 +198,7 @@ Lives strictly above `color.base` and `components` with zero `!important`:
         - `muted-foreground` vs. `background` achieves **WCAG 2.2 contrast `>= 7.0:1`** (AAA text legibility).
         - `border` vs. `background` achieves **WCAG 2.2 contrast `>= 3.0:1`** (WCAG 1.4.11 non-text UI contrast).
     4. Resolve any alias referencing `border` (e.g., `input`) to the exact same static `oklch(...)` literal so zero `var(--*)` chains exist inside `@layer color.safety`.
-    5. **Deduplicate identical output cells:** Cells producing identical boosted tuples merge selector lists cleanly, while tinted modes (`sepia`, `dim`) or scoped backgrounds with distinct `background` lightness/hue emit their own hue-faithful static `oklch(...)` rules.
+    5. **Deduplicate identical output cells with root-before-subtree ordering:** Cells producing identical boosted tuples merge selector lists cleanly within the same selector tier, emitting root theme selectors (`.<mode>, [data-theme="<mode>"]`) **before** subtree override selectors (`[data-color-mode="<mode>"]`)—and root-theme inverts before subtree-override inverts—while tinted modes (`sepia`, `dim`) or scoped backgrounds with distinct `background` lightness/hue emit their own hue-faithful static `oklch(...)` rules.
 - **`@media (forced-colors: active)`:** Ensures semantic focus rings and hairline borders degrade cleanly onto system `Highlight` and `CanvasText` keywords instead of vanishing in Windows High Contrast Mode.
 
 ### 3.6 Layer 6 — Opt-In Tailwind v4 Adapter, `surface.css` Sync & Preset Conformance
@@ -216,7 +218,7 @@ TypeScript
 # 
 
 ```
-import type { ColorConfig } from "../scripts/design-build.d.ts"; // Strip-only TS; zero npm imports
+import type { ColorConfig } from "@satisium/design-core"; // Optional devDependency type-only import (zero runtime deps)
 
 export default {
   preset: "neutral",                 // Merge order: preset -> extends -> local -> scopes
@@ -417,10 +419,11 @@ CSS
   }
 
   /* 3. Tier 3 — Explicit Runtime Modes on Root / Base Scope ("app")
-   *    Works seamlessly with next-themes (attribute="class" | "data-theme") or data-color-mode */
-  :is(.light, [data-theme="light"], [data-color-mode="light"]),
-  :is(.light, [data-theme="light"], [data-color-mode="light"]) [data-color-scope="app"],
-  [data-color-scope="app"]:is(.light, [data-theme="light"], [data-color-mode="light"]) {
+   *    Root theme selectors (.M, [data-theme="M"]) emit BEFORE subtree overrides ([data-color-mode="M"])
+   *    so single-level subtree overrides inside an explicit root theme win by CSS source order. */
+  :is(.light, [data-theme="light"]),
+  :is(.light, [data-theme="light"]) [data-color-scope="app"],
+  [data-color-scope="app"]:is(.light, [data-theme="light"]) {
     color-scheme: light;
     --background: oklch(0.985 0 0);
     --foreground: oklch(0.145 0 0);
@@ -435,9 +438,9 @@ CSS
     --hero-glow: initial;
   }
 
-  :is(.sepia, [data-theme="sepia"], [data-color-mode="sepia"]),
-  :is(.sepia, [data-theme="sepia"], [data-color-mode="sepia"]) [data-color-scope="app"],
-  [data-color-scope="app"]:is(.sepia, [data-theme="sepia"], [data-color-mode="sepia"]) {
+  :is(.sepia, [data-theme="sepia"]),
+  :is(.sepia, [data-theme="sepia"]) [data-color-scope="app"],
+  [data-color-scope="app"]:is(.sepia, [data-theme="sepia"]) {
     color-scheme: light;
     --background: oklch(0.955 0.022 82);
     --foreground: oklch(0.210 0.025 70);
@@ -452,9 +455,9 @@ CSS
     --hero-glow: initial;
   }
 
-  :is(.dark, [data-theme="dark"], [data-color-mode="dark"]),
-  :is(.dark, [data-theme="dark"], [data-color-mode="dark"]) [data-color-scope="app"],
-  [data-color-scope="app"]:is(.dark, [data-theme="dark"], [data-color-mode="dark"]) {
+  :is(.dark, [data-theme="dark"]),
+  :is(.dark, [data-theme="dark"]) [data-color-scope="app"],
+  [data-color-scope="app"]:is(.dark, [data-theme="dark"]) {
     color-scheme: dark;
     --background: oklch(0.135 0 0);
     --foreground: oklch(0.965 0 0);
@@ -469,9 +472,9 @@ CSS
     --hero-glow: initial;
   }
 
-  :is(.dim, [data-theme="dim"], [data-color-mode="dim"]),
-  :is(.dim, [data-theme="dim"], [data-color-mode="dim"]) [data-color-scope="app"],
-  [data-color-scope="app"]:is(.dim, [data-theme="dim"], [data-color-mode="dim"]) {
+  :is(.dim, [data-theme="dim"]),
+  :is(.dim, [data-theme="dim"]) [data-color-scope="app"],
+  [data-color-scope="app"]:is(.dim, [data-theme="dim"]) {
     color-scheme: dark;
     --background: oklch(0.205 0.015 260);
     --foreground: oklch(0.940 0.008 260);
@@ -486,10 +489,80 @@ CSS
     --hero-glow: initial;
   }
 
-  /* 4. Tier 4 — Explicit Runtime Modes + Secondary Scope ("landing") [Specificity: 0,2,0] */
-  :is(.light, [data-theme="light"], [data-color-mode="light"]) [data-color-scope="landing"],
-  [data-color-scope="landing"] :is(.light, [data-theme="light"], [data-color-mode="light"]):not([data-color-scope]),
-  [data-color-scope="landing"]:is(.light, [data-theme="light"], [data-color-mode="light"]) {
+  /* Tier 3b — Subtree Mode Overrides ([data-color-mode="M"]) Follow Root Theme Selectors */
+  [data-color-mode="light"],
+  [data-color-mode="light"] [data-color-scope="app"],
+  [data-color-scope="app"][data-color-mode="light"] {
+    color-scheme: light;
+    --background: oklch(0.985 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1.000 0 0);
+    --primary: oklch(0.180 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.945 0 0);
+    --muted-foreground: oklch(0.460 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.895 0 0);
+    --rail-bg: oklch(0.965 0 0);
+    --hero-glow: initial;
+  }
+
+  [data-color-mode="sepia"],
+  [data-color-mode="sepia"] [data-color-scope="app"],
+  [data-color-scope="app"][data-color-mode="sepia"] {
+    color-scheme: light;
+    --background: oklch(0.955 0.022 82);
+    --foreground: oklch(0.210 0.025 70);
+    --card: oklch(0.972 0.018 82);
+    --primary: oklch(0.180 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.915 0.024 80);
+    --muted-foreground: oklch(0.450 0.024 72);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.855 0.024 80);
+    --rail-bg: oklch(0.935 0.024 82);
+    --hero-glow: initial;
+  }
+
+  [data-color-mode="dark"],
+  [data-color-mode="dark"] [data-color-scope="app"],
+  [data-color-scope="app"][data-color-mode="dark"] {
+    color-scheme: dark;
+    --background: oklch(0.135 0 0);
+    --foreground: oklch(0.965 0 0);
+    --card: oklch(0.165 0 0);
+    --primary: oklch(0.965 0 0);
+    --primary-foreground: oklch(0.145 0 0);
+    --secondary: oklch(0.220 0 0);
+    --muted-foreground: oklch(0.680 0 0);
+    --destructive: oklch(0.637 0.237 25.331);
+    --border: oklch(0.265 0 0);
+    --rail-bg: oklch(0.115 0 0);
+    --hero-glow: initial;
+  }
+
+  [data-color-mode="dim"],
+  [data-color-mode="dim"] [data-color-scope="app"],
+  [data-color-scope="app"][data-color-mode="dim"] {
+    color-scheme: dark;
+    --background: oklch(0.205 0.015 260);
+    --foreground: oklch(0.940 0.008 260);
+    --card: oklch(0.235 0.016 260);
+    --primary: oklch(0.965 0 0);
+    --primary-foreground: oklch(0.145 0 0);
+    --secondary: oklch(0.275 0.018 260);
+    --muted-foreground: oklch(0.710 0.012 260);
+    --destructive: oklch(0.637 0.237 25.331);
+    --border: oklch(0.320 0.018 260);
+    --rail-bg: oklch(0.180 0.015 260);
+    --hero-glow: initial;
+  }
+
+  /* 4. Tier 4 — Explicit Runtime Modes + Secondary Scope ("landing") [Specificity: 0,2,0]
+   *    Root theme selectors emit BEFORE subtree overrides so <html class="dark"><section data-color-mode="light"><div data-color-scope="landing"> wins cleanly. */
+  :is(.light, [data-theme="light"]) [data-color-scope="landing"],
+  [data-color-scope="landing"] :is(.light, [data-theme="light"]):not([data-color-scope]),
+  [data-color-scope="landing"]:is(.light, [data-theme="light"]) {
     color-scheme: light;
     --background: oklch(0.985 0 0);
     --foreground: oklch(0.145 0 0);
@@ -504,9 +577,9 @@ CSS
     --rail-bg: initial;
   }
 
-  :is(.sepia, [data-theme="sepia"], [data-color-mode="sepia"]) [data-color-scope="landing"],
-  [data-color-scope="landing"] :is(.sepia, [data-theme="sepia"], [data-color-mode="sepia"]):not([data-color-scope]),
-  [data-color-scope="landing"]:is(.sepia, [data-theme="sepia"], [data-color-mode="sepia"]) {
+  :is(.sepia, [data-theme="sepia"]) [data-color-scope="landing"],
+  [data-color-scope="landing"] :is(.sepia, [data-theme="sepia"]):not([data-color-scope]),
+  [data-color-scope="landing"]:is(.sepia, [data-theme="sepia"]) {
     color-scheme: light;
     --background: oklch(0.955 0.022 82);
     --foreground: oklch(0.210 0.025 70);
@@ -521,9 +594,9 @@ CSS
     --rail-bg: initial;
   }
 
-  :is(.dark, [data-theme="dark"], [data-color-mode="dark"]) [data-color-scope="landing"],
-  [data-color-scope="landing"] :is(.dark, [data-theme="dark"], [data-color-mode="dark"]):not([data-color-scope]),
-  [data-color-scope="landing"]:is(.dark, [data-theme="dark"], [data-color-mode="dark"]) {
+  :is(.dark, [data-theme="dark"]) [data-color-scope="landing"],
+  [data-color-scope="landing"] :is(.dark, [data-theme="dark"]):not([data-color-scope]),
+  [data-color-scope="landing"]:is(.dark, [data-theme="dark"]) {
     color-scheme: dark;
     --background: oklch(0.135 0 0);
     --foreground: oklch(0.965 0 0);
@@ -538,9 +611,9 @@ CSS
     --rail-bg: initial;
   }
 
-  :is(.dim, [data-theme="dim"], [data-color-mode="dim"]) [data-color-scope="landing"],
-  [data-color-scope="landing"] :is(.dim, [data-theme="dim"], [data-color-mode="dim"]):not([data-color-scope]),
-  [data-color-scope="landing"]:is(.dim, [data-theme="dim"], [data-color-mode="dim"]) {
+  :is(.dim, [data-theme="dim"]) [data-color-scope="landing"],
+  [data-color-scope="landing"] :is(.dim, [data-theme="dim"]):not([data-color-scope]),
+  [data-color-scope="landing"]:is(.dim, [data-theme="dim"]) {
     color-scheme: dark;
     --background: oklch(0.205 0.015 260);
     --foreground: oklch(0.940 0.008 260);
@@ -555,12 +628,82 @@ CSS
     --rail-bg: initial;
   }
 
-  /* 5. Tier 5 — Deterministic Subtree Inversion ([data-color-mode="invert"]) */
+  /* Tier 4b — Subtree Mode Overrides + Secondary Scope ("landing") Follow Root Theme Selectors */
+  [data-color-mode="light"] [data-color-scope="landing"],
+  [data-color-scope="landing"] [data-color-mode="light"]:not([data-color-scope]),
+  [data-color-scope="landing"][data-color-mode="light"] {
+    color-scheme: light;
+    --background: oklch(0.985 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1.000 0 0);
+    --primary: oklch(0.640 0.215 35.9);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.945 0 0);
+    --muted-foreground: oklch(0.460 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.895 0 0);
+    --hero-glow: oklch(0.640 0.215 35.9 / 0.14);
+    --rail-bg: initial;
+  }
+
+  [data-color-mode="sepia"] [data-color-scope="landing"],
+  [data-color-scope="landing"] [data-color-mode="sepia"]:not([data-color-scope]),
+  [data-color-scope="landing"][data-color-mode="sepia"] {
+    color-scheme: light;
+    --background: oklch(0.955 0.022 82);
+    --foreground: oklch(0.210 0.025 70);
+    --card: oklch(0.972 0.018 82);
+    --primary: oklch(0.640 0.215 35.9);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.915 0.024 80);
+    --muted-foreground: oklch(0.450 0.024 72);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.855 0.024 80);
+    --hero-glow: oklch(0.640 0.215 35.9 / 0.14);
+    --rail-bg: initial;
+  }
+
+  [data-color-mode="dark"] [data-color-scope="landing"],
+  [data-color-scope="landing"] [data-color-mode="dark"]:not([data-color-scope]),
+  [data-color-scope="landing"][data-color-mode="dark"] {
+    color-scheme: dark;
+    --background: oklch(0.135 0 0);
+    --foreground: oklch(0.965 0 0);
+    --card: oklch(0.165 0 0);
+    --primary: oklch(0.655 0.215 35.9);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.220 0 0);
+    --muted-foreground: oklch(0.680 0 0);
+    --destructive: oklch(0.637 0.237 25.331);
+    --border: oklch(0.265 0 0);
+    --hero-glow: oklch(0.655 0.215 35.9 / 0.24);
+    --rail-bg: initial;
+  }
+
+  [data-color-mode="dim"] [data-color-scope="landing"],
+  [data-color-scope="landing"] [data-color-mode="dim"]:not([data-color-scope]),
+  [data-color-scope="landing"][data-color-mode="dim"] {
+    color-scheme: dark;
+    --background: oklch(0.205 0.015 260);
+    --foreground: oklch(0.940 0.008 260);
+    --card: oklch(0.235 0.016 260);
+    --primary: oklch(0.655 0.215 35.9);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.275 0.018 260);
+    --muted-foreground: oklch(0.710 0.012 260);
+    --destructive: oklch(0.637 0.237 25.331);
+    --border: oklch(0.320 0.018 260);
+    --hero-glow: oklch(0.655 0.215 35.9 / 0.24);
+    --rail-bg: initial;
+  }
+
+  /* 5. Tier 5 — Deterministic Subtree Inversion ([data-color-mode="invert"])
+   *    5a Default-root invert -> 5b Root-theme invert -> 5c Subtree-override invert */
   :where(:root:not(.sepia, .dark, .dim, [data-theme], [data-color-mode])) [data-color-mode="invert"]:not([data-color-scope]),
   :where(:root:not(.sepia, .dark, .dim, [data-theme], [data-color-mode])) [data-color-scope="app"][data-color-mode="invert"],
-  :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"], [data-color-mode="light"], [data-color-mode="sepia"]) [data-color-mode="invert"]:not([data-color-scope]),
-  :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"], [data-color-mode="light"], [data-color-mode="sepia"]) [data-color-scope="app"][data-color-mode="invert"] {
-    /* light / sepia -> invertTo: "dark" (app) */
+  :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"]) [data-color-mode="invert"]:not([data-color-scope]),
+  :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"]) [data-color-scope="app"][data-color-mode="invert"] {
+    /* default / root light / sepia -> invertTo: "dark" (app) */
     color-scheme: dark;
     --background: oklch(0.135 0 0);
     --foreground: oklch(0.965 0 0);
@@ -577,10 +720,10 @@ CSS
 
   :where(:root:not(.sepia, .dark, .dim, [data-theme], [data-color-mode])) [data-color-scope="landing"] [data-color-mode="invert"]:not([data-color-scope]),
   :where(:root:not(.sepia, .dark, .dim, [data-theme], [data-color-mode])) [data-color-scope="landing"][data-color-mode="invert"],
-  :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"], [data-color-mode="light"], [data-color-mode="sepia"]) [data-color-scope="landing"] [data-color-mode="invert"]:not([data-color-scope]),
-  [data-color-scope="landing"] :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"], [data-color-mode="light"], [data-color-mode="sepia"]) [data-color-mode="invert"]:not([data-color-scope]),
-  :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"], [data-color-mode="light"], [data-color-mode="sepia"]) [data-color-scope="landing"][data-color-mode="invert"] {
-    /* light / sepia -> invertTo: "dark" (landing — preserves --hero-glow & landing primary) */
+  :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"]) [data-color-scope="landing"] [data-color-mode="invert"]:not([data-color-scope]),
+  [data-color-scope="landing"] :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"]) [data-color-mode="invert"]:not([data-color-scope]),
+  :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"]) [data-color-scope="landing"][data-color-mode="invert"] {
+    /* default / root light / sepia -> invertTo: "dark" (landing — preserves --hero-glow & landing primary) */
     color-scheme: dark;
     --background: oklch(0.135 0 0);
     --foreground: oklch(0.965 0 0);
@@ -595,9 +738,9 @@ CSS
     --rail-bg: initial;
   }
 
-  :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"], [data-color-mode="dark"], [data-color-mode="dim"]) [data-color-mode="invert"]:not([data-color-scope]),
-  :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"], [data-color-mode="dark"], [data-color-mode="dim"]) [data-color-scope="app"][data-color-mode="invert"] {
-    /* dark / dim -> invertTo: "light" (app — also beats default-root invert for local double-inversion) */
+  :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"]) [data-color-mode="invert"]:not([data-color-scope]),
+  :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"]) [data-color-scope="app"][data-color-mode="invert"] {
+    /* root dark / dim -> invertTo: "light" (app — also beats default-root invert for local double-inversion) */
     color-scheme: light;
     --background: oklch(0.985 0 0);
     --foreground: oklch(0.145 0 0);
@@ -612,10 +755,81 @@ CSS
     --hero-glow: initial;
   }
 
-  :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"], [data-color-mode="dark"], [data-color-mode="dim"]) [data-color-scope="landing"] [data-color-mode="invert"]:not([data-color-scope]),
-  [data-color-scope="landing"] :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"], [data-color-mode="dark"], [data-color-mode="dim"]) [data-color-mode="invert"]:not([data-color-scope]),
-  :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"], [data-color-mode="dark"], [data-color-mode="dim"]) [data-color-scope="landing"][data-color-mode="invert"] {
-    /* dark / dim -> invertTo: "light" (landing — preserves --hero-glow & landing primary) */
+  :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"]) [data-color-scope="landing"] [data-color-mode="invert"]:not([data-color-scope]),
+  [data-color-scope="landing"] :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"]) [data-color-mode="invert"]:not([data-color-scope]),
+  :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"]) [data-color-scope="landing"][data-color-mode="invert"] {
+    /* root dark / dim -> invertTo: "light" (landing — preserves --hero-glow & landing primary) */
+    color-scheme: light;
+    --background: oklch(0.985 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1.000 0 0);
+    --primary: oklch(0.640 0.215 35.9);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.945 0 0);
+    --muted-foreground: oklch(0.460 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.895 0 0);
+    --hero-glow: oklch(0.640 0.215 35.9 / 0.14);
+    --rail-bg: initial;
+  }
+
+  /* Tier 5c — Subtree-Override Invert Always Follows Root-Theme Invert */
+  :is([data-color-mode="light"], [data-color-mode="sepia"]) [data-color-mode="invert"]:not([data-color-scope]),
+  :is([data-color-mode="light"], [data-color-mode="sepia"]) [data-color-scope="app"][data-color-mode="invert"] {
+    /* subtree light / sepia -> invertTo: "dark" (app — wins over root dark inside <html class="dark"><section data-color-mode="light"><div data-color-mode="invert">) */
+    color-scheme: dark;
+    --background: oklch(0.135 0 0);
+    --foreground: oklch(0.965 0 0);
+    --card: oklch(0.165 0 0);
+    --primary: oklch(0.965 0 0);
+    --primary-foreground: oklch(0.145 0 0);
+    --secondary: oklch(0.220 0 0);
+    --muted-foreground: oklch(0.680 0 0);
+    --destructive: oklch(0.637 0.237 25.331);
+    --border: oklch(0.265 0 0);
+    --rail-bg: oklch(0.115 0 0);
+    --hero-glow: initial;
+  }
+
+  :is([data-color-mode="light"], [data-color-mode="sepia"]) [data-color-scope="landing"] [data-color-mode="invert"]:not([data-color-scope]),
+  [data-color-scope="landing"] :is([data-color-mode="light"], [data-color-mode="sepia"]) [data-color-mode="invert"]:not([data-color-scope]),
+  :is([data-color-mode="light"], [data-color-mode="sepia"]) [data-color-scope="landing"][data-color-mode="invert"] {
+    /* subtree light / sepia -> invertTo: "dark" (landing) */
+    color-scheme: dark;
+    --background: oklch(0.135 0 0);
+    --foreground: oklch(0.965 0 0);
+    --card: oklch(0.165 0 0);
+    --primary: oklch(0.655 0.215 35.9);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.220 0 0);
+    --muted-foreground: oklch(0.680 0 0);
+    --destructive: oklch(0.637 0.237 25.331);
+    --border: oklch(0.265 0 0);
+    --hero-glow: oklch(0.655 0.215 35.9 / 0.24);
+    --rail-bg: initial;
+  }
+
+  :is([data-color-mode="dark"], [data-color-mode="dim"]) [data-color-mode="invert"]:not([data-color-scope]),
+  :is([data-color-mode="dark"], [data-color-mode="dim"]) [data-color-scope="app"][data-color-mode="invert"] {
+    /* subtree dark / dim -> invertTo: "light" (app) */
+    color-scheme: light;
+    --background: oklch(0.985 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1.000 0 0);
+    --primary: oklch(0.180 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.945 0 0);
+    --muted-foreground: oklch(0.460 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.895 0 0);
+    --rail-bg: oklch(0.965 0 0);
+    --hero-glow: initial;
+  }
+
+  :is([data-color-mode="dark"], [data-color-mode="dim"]) [data-color-scope="landing"] [data-color-mode="invert"]:not([data-color-scope]),
+  [data-color-scope="landing"] :is([data-color-mode="dark"], [data-color-mode="dim"]) [data-color-mode="invert"]:not([data-color-scope]),
+  :is([data-color-mode="dark"], [data-color-mode="dim"]) [data-color-scope="landing"][data-color-mode="invert"] {
+    /* subtree dark / dim -> invertTo: "light" (landing) */
     color-scheme: light;
     --background: oklch(0.985 0 0);
     --foreground: oklch(0.145 0 0);
@@ -631,39 +845,84 @@ CSS
   }
 }
 
-/* 6. Per-Cell Deterministic High-Contrast Safety (Zero !important, Zero var() Cycles, Deduplicated) */
+/* 6. Per-Cell Deterministic High-Contrast Safety (Zero !important, Zero var() Cycles, Deduplicated per Tier) */
 @layer color.safety {
   @media (prefers-contrast: more) {
-    /* Resolved cells sharing neutral light background (light + dark/dim -> invert) */
+    /* 6a. Root theme selectors emit BEFORE subtree override selectors */
     :root,
-    :is(.light, [data-theme="light"], [data-color-mode="light"]),
-    :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"], [data-color-mode="dark"], [data-color-mode="dim"]) [data-color-mode="invert"] {
+    :is(.light, [data-theme="light"]) {
       --muted-foreground: oklch(0.365 0 0);  /* >= 7.0:1 vs oklch(0.985 0 0) */
       --border: oklch(0.625 0 0);            /* >= 3.0:1 vs oklch(0.985 0 0) */
       --input: oklch(0.625 0 0);
     }
 
-    /* Hue-preserving sepia cell (warm background oklch(0.955 0.022 82)) */
-    :is(.sepia, [data-theme="sepia"], [data-color-mode="sepia"]) {
+    :is(.sepia, [data-theme="sepia"]) {
       --muted-foreground: oklch(0.340 0.024 72);
       --border: oklch(0.595 0.024 80);
       --input: oklch(0.595 0.024 80);
     }
 
-    /* Resolved cells sharing neutral dark background (dark + light/sepia -> invert) */
-    :is(.dark, [data-theme="dark"], [data-color-mode="dark"]),
-    :where(:root:not(.sepia, .dark, .dim, [data-theme], [data-color-mode])) [data-color-mode="invert"],
-    :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"], [data-color-mode="light"], [data-color-mode="sepia"]) [data-color-mode="invert"] {
+    :is(.dark, [data-theme="dark"]) {
       --muted-foreground: oklch(0.790 0 0);  /* >= 7.0:1 vs oklch(0.135 0 0) */
       --border: oklch(0.515 0 0);            /* >= 3.0:1 vs oklch(0.135 0 0) */
       --input: oklch(0.515 0 0);
     }
 
-    /* Hue-preserving dim cell (cool background oklch(0.205 0.015 260)) */
-    :is(.dim, [data-theme="dim"], [data-color-mode="dim"]) {
+    :is(.dim, [data-theme="dim"]) {
       --muted-foreground: oklch(0.835 0.012 260);
       --border: oklch(0.560 0.018 260);
       --input: oklch(0.560 0.018 260);
+    }
+
+    /* 6b. Subtree mode overrides ([data-color-mode="M"]) follow root theme selectors */
+    [data-color-mode="light"] {
+      --muted-foreground: oklch(0.365 0 0);
+      --border: oklch(0.625 0 0);
+      --input: oklch(0.625 0 0);
+    }
+
+    [data-color-mode="sepia"] {
+      --muted-foreground: oklch(0.340 0.024 72);
+      --border: oklch(0.595 0.024 80);
+      --input: oklch(0.595 0.024 80);
+    }
+
+    [data-color-mode="dark"] {
+      --muted-foreground: oklch(0.790 0 0);
+      --border: oklch(0.515 0 0);
+      --input: oklch(0.515 0 0);
+    }
+
+    [data-color-mode="dim"] {
+      --muted-foreground: oklch(0.835 0.012 260);
+      --border: oklch(0.560 0.018 260);
+      --input: oklch(0.560 0.018 260);
+    }
+
+    /* 6c. Root-theme invert -> 6d. Subtree-override invert */
+    :where(:root:not(.sepia, .dark, .dim, [data-theme], [data-color-mode])) [data-color-mode="invert"],
+    :is(.light, .sepia, [data-theme="light"], [data-theme="sepia"]) [data-color-mode="invert"] {
+      --muted-foreground: oklch(0.790 0 0);
+      --border: oklch(0.515 0 0);
+      --input: oklch(0.515 0 0);
+    }
+
+    :is(.dark, .dim, [data-theme="dark"], [data-theme="dim"]) [data-color-mode="invert"] {
+      --muted-foreground: oklch(0.365 0 0);
+      --border: oklch(0.625 0 0);
+      --input: oklch(0.625 0 0);
+    }
+
+    :is([data-color-mode="light"], [data-color-mode="sepia"]) [data-color-mode="invert"] {
+      --muted-foreground: oklch(0.790 0 0);
+      --border: oklch(0.515 0 0);
+      --input: oklch(0.515 0 0);
+    }
+
+    :is([data-color-mode="dark"], [data-color-mode="dim"]) [data-color-mode="invert"] {
+      --muted-foreground: oklch(0.365 0 0);
+      --border: oklch(0.625 0 0);
+      --input: oklch(0.625 0 0);
     }
   }
 
@@ -706,8 +965,9 @@ JSON
 
 ```
 {
+  "contractVersion": 1,
   "socket": "color",
-  "version": "1.6",
+  "specVersion": "1.6",
   "standard": "shadcn",
   "modes": ["light", "sepia", "dark", "dim"],
   "invertEnabled": true,
@@ -728,7 +988,9 @@ JSON
     "**/opengraph-image.*",
     "**/*.test.*",
     "design-system/**",
+    "styles/color/color.generated.*",
     "src/styles/color/color.generated.*",
+    "styles/surface.css",
     "src/styles/surface.css"
   ]
 }
@@ -805,7 +1067,7 @@ TypeScript
 
 ## 5. Deterministic AI Governance (Three-Ring Anti-Drift Loop)
 
-### 5.1 Ring 1 — Zero-Duplication Skill Rule (`.agents/skills/color/SKILL.md`)
+### 5.1 Ring 1 — Zero-Duplication Skill Rule (`~/.agents/skills/color/SKILL.md`)
 
 Markdown
 
@@ -818,7 +1080,7 @@ description: Always activate when styling backgrounds, text colors, borders, the
 ---
 
 Before adding or editing any color styling:
-1. Read lines 1-20 (the Color Contract Manifest) of `src/styles/color/color.generated.css`.
+1. Read lines 1-20 (the Color Contract Manifest) of `styles/color/color.generated.css` (or `src/styles/color/color.generated.css`).
 2. Use ONLY registered semantic CSS variables (`var(--card)`, `var(--muted-foreground)`) or their mapped Tailwind classes (`bg-card`, `text-muted-foreground`, `border-border`).
 3. Never write raw `#hex`, `rgb()`, `hsl()`, or `oklch()` literals, unregistered Tailwind color palettes (`bg-zinc-*`, `text-slate-*`), arbitrary brackets (`bg-[#...]`), bare opaque `bg-white`/`text-black`, or manual `dark:*` color overrides (e.g., `dark:bg-card`).
 4. To invert a surface or switch themes locally, apply `data-color-mode="invert"` or a registered mode from the Manifest (`data-color-mode="sepia" | "dark" | "dim"`). Never duplicate styles with `dark:*` modifiers.
@@ -826,33 +1088,15 @@ Before adding or editing any color styling:
 6. After editing UI files, run `npm run verify:design:fast` and fix every reported violation before finishing.
 ```
 
-### 5.2 Ring 2 — Target-Aware TypeScript Augmentation (`src/styles/color/color.generated.d.ts`)
+### 5.2 Ring 2 — Deferred `.d.ts` Augmentation (Dropped for v1)
 
-TypeScript
+**v1 drops generated `.d.ts` augmentation** (`color.generated.d.ts` is not emitted as a v1 artifact). TypeScript safety in v1 comes from strict config types in `packages/core` and `motion.generated.ts`, with `.d.ts` attribute augmentation deferred post-v1 if needed; Ring 1 Skills (`~/.agents/skills/color/SKILL.md`) and Ring 3 (`~/scripts/check-design-contract.mjs`) remain active.
 
-# 
+### 5.3 Ring 3 — Sub-Second Mechanical Enforcement (`~/scripts/check-design-contract.mjs`)
 
-```
-import "react";
+Executes inside the **single identical universal zero-dependency tokenizer script** (`~/scripts/check-design-contract.mjs`) shared across every `/ds/*` registry item (`https://r.satisium.com/ds/{guard,system,color,type,motion,surface,preset-neutral,preset-editorial}.json`, so adding Typography or Motion later never overwrites Color rules):
 
-export type ColorScope = "app" | "landing";
-export type ColorMode = "light" | "sepia" | "dark" | "dim" | "invert";
-
-declare module "react" {
-  interface HTMLAttributes<T> {
-    "data-color-scope"?: ColorScope;
-    "data-color-mode"?: ColorMode;
-  }
-}
-```
-
-*(Emitted per configured `target`: `react`, `vue`, `svelte`, `astro`, `solid`, or omitted for `html`. In a 1-mode config with no `invertTo`, `ColorMode` narrows cleanly to that single mode name and omits `"invert"`.)*
-
-### 5.3 Ring 3 — Sub-Second Mechanical Enforcement (`scripts/check-design-contract.mjs`)
-
-Executes inside the **single identical universal zero-dependency tokenizer script** (`scripts/check-design-contract.mjs`) shared across every socket registry item (so adding Typography or Motion later never overwrites Color rules):
-
-- **Dynamic Activation:** Reads `src/styles/color/color.contract.json` via `JSON.parse()` (`<2ms`). When installed standalone on an existing `shadcn` repo via `/guard.json` (no `color.contract.json`), it automatically activates default `shadcn` auto-detect rules against existing CSS.
+- **Dynamic Activation & Contract Version Guard:** Discovers `color.contract.json` automatically in both `styles/color/` and `src/styles/color/` and parses it via `JSON.parse()` (`<2ms`), requiring `"contractVersion": 1` (exiting `2` with `npx shadcn@latest add @satisium/guard` if an older checker encounters a higher `contractVersion`). When installed standalone on an existing `shadcn` repo via `https://r.satisium.com/ds/guard.json` (`@satisium/guard`, no `color.contract.json`), it automatically activates default `shadcn` auto-detect rules against existing CSS.
 - **Two Execution Speeds:**
     - `npm run verify:design:fast` — Runs `node scripts/check-design-contract.mjs` in **less than 300ms** (ideal for automated post-edit AI harness hooks such as `.claude/settings.json`).
     - `npm run verify:design` — Runs `tsc --noEmit && node scripts/check-design-contract.mjs` for CI and pre-commit verification.
@@ -875,12 +1119,12 @@ Executes inside the **single identical universal zero-dependency tokenizer scrip
 
 | **Dimension** | **v1.6 Production Guarantee** |
 | --- | --- |
-| **Unbranded Purity & Dual Delivery** | Universal public standard; 100% unbranded consumer files and zero runtime npm dependencies. Supports both **Static-Only Consumer Mode** (compiled files only) and **Local Authoring Mode** (`npx` CLI or copy-owned `scripts/design-build.mjs`). `color.generated.css` is 100% pure W3C CSS (`@layer color.base, color.safety;`). |
-| **Host Loader / Pure Compiler Split** | Host Loader resolves `preset` + `extends` chains (Node `>= 22.6` native TS stripping or Studio fetch) into plain objects; `compileColor(resolvedChain)` is 100% synchronous, zero-`fs`, and browser-isomorphic, producing byte-for-byte identical outputs across CLI and Studio runs. |
+| **Unbranded Purity & Dual Delivery** | Universal public standard; 100% unbranded consumer files and zero runtime npm dependencies. Supports both **Static-Only Consumer Mode** (compiled files only from `https://r.satisium.com/ds/{name}.json` with Split-Target `styles/*`, `~/scripts/*`, `~/.agents/skills/*`, zero `~/src/`, zero `~/AGENTS.md`) and **Local Authoring Mode** (`npx satisium build` via pure-JS `jiti`). `color.generated.css` is 100% pure W3C CSS (`@layer color.base, color.safety;`). |
+| **Host Loader / Pure Compiler Split** | Host Loader resolves `preset` + `extends` chains (pure-JS `jiti` via `npx satisium build` or Studio fetch) into plain objects; `compileColor(resolvedChain)` is 100% synchronous, zero-`fs`, and browser-isomorphic, producing byte-for-byte identical outputs across CLI and Studio runs. |
 | **Generalized `1..N` Modes & `next-themes`** | Supports **1 mode** (zero unused CSS), **2 modes** (`light` + `dark`), or **N runtime themes** (`sepia`, `dim`, `midnight`, etc.) via `modes` registry (`scheme`, `default`, `extendsMode`, `invertTo`, `prefersColorScheme`)—working natively with `next-themes` (`class` or `data-theme`). |
 | **Pluggable `standard` & `adapters`** | Built-in `standard` contracts (`"shadcn"`, `"minimal"`, `"none"`) live in compiler core (`standards/*`), plus inline custom org contracts; pure `ColorAdapter` emitters (`adapters/*`) keep Tailwind v4 opt-in and open to W3C DTCG, Material 3, Radix, Mantine, and native targets. |
 | **Three Authoring Gears & Audits** | Build-time OKLCH seed helpers, cycle-checked `var(--*)` semantic aliases, unconditional manual overrides, and non-blocking compile-time WCAG 2.2, APCA ($L^c$), and sRGB/Display P3 gamut diagnostics. |
-| **Safe Selector Default & Polarity Parity** | Defaults to universally compatible `scopeMode: "selectors"` (opt-in `scopeMode: "scope"` for arbitrary N-level alternating nesting), emitting `color-scheme: light | dark` on every block, Dead-Variable Elimination, Complete Scope Emission, sibling `initial` resets, forced-mode parent → scoped child parity, scoped descendant inversion, and local double-inversion. |
-| **Per-Cell Static High-Contrast Safety** | `@layer color.safety` computes hue-preserving static `oklch(...)` literals per `(Scope, Mode)` cell (`>= 7.0:1` muted ink, `>= 3.0:1` borders, deduplicated across matching cells, zero `var(--*)` cycles, zero `!important`) plus `forced-colors: active` guards; `color-scheme` syncs automatically with `surface.css` v1.3 `light-dark()` elevation shadows across all `1..N` modes. |
-| **Sidecar-Backed `<300ms` Governance** | At-most-20-line Manifest Header + thin `SKILL.md` + dynamic `ColorScope` / `ColorMode` `.d.ts` unions + `color.contract.json` sidecar + identical universal `scripts/check-design-contract.mjs` (`verify:design:fast` in `<300ms`, standalone `/guard.json` `shadcn` auto-detect, `--changed`/`--warn`, cross-scope `paths` checks, auditable escape hatch). |
+| **Safe Selector Default & Polarity Parity** | Defaults to universally compatible `scopeMode: "selectors"` (emitting root `.M, [data-theme="M"]` selectors before `[data-color-mode="M"]` subtree overrides across Tiers 3–5 and `@layer color.safety` so single-level subtree overrides win by source order; opt-in `scopeMode: "scope"` for arbitrary N-level nested subtree proximity), emitting `color-scheme: light \| dark` on every block, Dead-Variable Elimination, Complete Scope Emission, sibling `initial` resets, forced-mode parent → scoped child parity, scoped descendant inversion, and local double-inversion. |
+| **Per-Cell Static High-Contrast Safety** | `@layer color.safety` computes hue-preserving static `oklch(...)` literals per `(Scope, Mode)` cell (`>= 7.0:1` muted ink, `>= 3.0:1` borders, deduplicated within each selector tier, zero `var(--*)` cycles, zero `!important`) plus `forced-colors: active` guards; `color-scheme` syncs automatically with `surface.css` v1.3 `light-dark()` elevation shadows across all `1..N` modes. |
+| **Sidecar-Backed `<300ms` Governance** | At-most-20-line Manifest Header + thin `SKILL.md` + strict config types in `packages/core` (v1 drops `*.generated.d.ts`) + `color.contract.json` (`contractVersion: 1`, `specVersion: "1.6"`) + identical universal `~/scripts/check-design-contract.mjs` (`verify:design:fast` in `<300ms`, dual-path discovery, standalone `/ds/guard.json` `shadcn` auto-detect, `--changed`/`--warn`, cross-scope `paths` checks, auditable escape hatch). |
 

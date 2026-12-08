@@ -2,7 +2,7 @@
 
 **Document Type:** Master System Architecture, Cross-Socket Contract, UX/DX, Governance & Preset Conformance Specification
 
-**Version:** 1.5 (Final Locked Production Standard — Unifying **Color v1.6**, **UI Typography v1.9**, **Motion v1.6**, **Layered Static Surface Contract v1.3**, Native Spacing/Layout, Host Loader / Pure Compiler Split, `*.contract.json` Sidecar Governance, Standalone `/guard.json` Anti-Drift Wedge & 100% Unbranded Consumer Contract)
+**Version:** 1.5 (Final Locked Production Standard — Unifying **Color v1.6**, **UI Typography v1.9**, **Motion v1.6**, **Layered Static Surface Contract v1.3**, Native Spacing/Layout, Host Loader / Pure Compiler Split, `*.contract.json` (`contractVersion: 1`) Sidecar Governance, Standalone `/ds/guard.json` Anti-Drift Wedge & 100% Unbranded Consumer Contract)
 
 **Target Audience:** Design Engineers, Frontend Architects, Design Systems Leads, Platform Engineers, AI Coding Agents
 
@@ -29,26 +29,26 @@ This standard solves all three problems by compiling visual and kinetic craft in
 At its core, this architecture turns design system authoring into **directing a deterministic compiler to generate the exact variables, rules, types, and metadata you declare**—rather than hand-maintaining brittle stylesheets or locking into someone else's fixed token list.
 
 1. **Phase 1 — Authoring Time (Unrestricted Craft):** Design engineers express intent in declarative TypeScript configurations (`design-system/*.config.ts`) or optional browser authoring studios—choosing arbitrary kebab-case token names, **1, 2, or N runtime themes/modes** (`light`, `dark`, `sepia`, `dim`, `midnight`, etc.), custom `oklch()` palettes, self-hosted `.woff2` binaries or `next/font/google` / plain HTML Google Fonts, spring differential parameters (`stiffness`, `damping`, `mass`), pluggable ecosystem validation contracts (`standard`) and output emitters (`adapters`), fractal inheritance chains (`Global → Group → Sub-Group → App`), and multi-surface scopes (`app` vs. `landing`).
-2. **Phase 2 — Consumption Time (Sealed Determinism):** Pure, stateless, browser-isomorphic TypeScript compilers execute all perceptual math, SFNT font-table calibration, closed-form analytical ODE spring integration, and `Scope × Mode` matrix resolution once at compile time—freezing them into static W3C CSS, TypeScript attribute unions, pure-data physics exports, machine-readable `*.contract.json` sidecars, top-of-file Manifest Headers, thin AI skill rules, and a single universal sub-300ms tokenizer checker. Once compiled, developers and AI agents consume exclusively the sealed contract with **0 KB** of runtime compiler code shipped to end users.
+2. **Phase 2 — Consumption Time (Sealed Determinism):** Pure, stateless, browser-isomorphic TypeScript compilers execute all perceptual math, SFNT font-table calibration, closed-form analytical ODE spring integration, and `Scope × Mode` matrix resolution once at compile time—freezing them into static W3C CSS, pure-data TypeScript physics exports (`motion.generated.ts`; v1 drops `*.generated.d.ts`), machine-readable `*.contract.json` (`"contractVersion": 1`) sidecars, top-of-file Manifest Headers, thin AI skill rules, and a single universal sub-300ms tokenizer checker. Once compiled, developers and AI agents consume exclusively the sealed contract with **0 KB** of runtime compiler code shipped to end users.
 
 ### 1.3 Universal Public Standard, Product vs. Org Boundary & Detached Consumer Contract
 
 * **Universal Public Standard:** This specification defines an unopinionated public standard—schemas, pure-TypeScript compilers, compiled W3C CSS/TS contracts, static registry serialization, and a zero-dependency verification harness—built so *any* developer, team, or organization can adopt and ship it on any web stack.
-* **Product vs. Org Boundary:** `satisium/design-system` is an independent public and commercial product repository (just like `satisium/ui` and `satisium/ease`), **not** an internal Satisium org repository storing Satisium's brand tokens. Every consumer—including Satisium Org itself (`Org Base → Group Extensions → Repo Extensions`), the Specialist Studios (`color`, `type`, `motion`), and `satisium/design-system`'s own flagship web UI (`apps/web`)—consumes **detached, self-contained output files** (`*.generated.*`, `surface.css`, `*.contract.json`, `SKILL.md`, `scripts/check-design-contract.mjs`) with zero runtime or source tie back to the `satisium/design-system` repo.
-* **100% Unbranded Consumer Codebase:** Every file written into a consumer repository is completely brand-neutral (`design-system/*.config.ts`, `src/styles/*`, `scripts/check-design-contract.mjs`, optional `scripts/design-build.mjs`, `.agents/skills/{color,typography,motion,ui-port}/SKILL.md`, `preset: "neutral"` / `"editorial"`, neutral Manifest headers). External branding (such as `@satisium` / `https://r.satisium.com/...`) appears strictly as an optional registry or one-shot CLI origin—never as lock-in inside the consumer's source tree or `package.json`.
+* **Product vs. Org Boundary:** `satisium/design-system` is an independent public and commercial product repository (just like `satisium/ui` and `satisium/ease`), **not** an internal Satisium org repository storing Satisium's brand tokens. Every consumer—including Satisium Org itself (`Org Base → Group Extensions → Repo Extensions`), the Specialist Studios (`color`, `type`, `motion`), and `satisium/design-system`'s own flagship web UI (`apps/web`)—consumes **detached, self-contained output files** (`*.generated.*`, `surface.css`, `*.contract.json`, `SKILL.md`, `~/scripts/check-design-contract.mjs`) with zero runtime or source tie back to the `satisium/design-system` repo.
+* **100% Unbranded Consumer Codebase:** Every file written into a consumer repository is completely brand-neutral (`design-system/*.config.ts`, `styles/*`, `~/scripts/check-design-contract.mjs`, `~/.agents/skills/{design-contract,color,typography,motion,ui-port}/SKILL.md`, `preset: "neutral"` / `"editorial"`, neutral Manifest headers). External branding (such as `@satisium` / `https://r.satisium.com/ds/{name}.json`) appears strictly as an optional registry or one-shot CLI origin—never as lock-in inside the consumer's source tree or `package.json`, and the registry never ships `~/AGENTS.md` or hardcodes `~/src/`.
 * **Consumer #1 Boundary:** Organizations—including Satisium acting as Consumer #1—supply their own brand grammar, internal token floors, and stricter scrim policies strictly as authoring configurations and presets compiled into detached consumer files, never hardcoded into the universal compilers.
 
 ### 1.4 Foundational Architectural Invariants
 
 * **Pure Web Platform CSS Core:** Core `*.generated.css` files and `surface.css` emit strictly W3C standard CSS (`@layer`, `@font-face`, custom properties, `oklch()`, `color-scheme`, `light-dark()`, `linear()`, `clamp()`, `text-box-trim`). They contain zero Tailwind directives (`@theme inline`, `@utility`) and zero host-framework layer names—dropping natively into plain HTML, CSS Modules, Astro, Svelte, Vue, React, and Web Components.
 * **Safe Universal Compatibility Default:** Features that degrade gracefully (`linear()`, Baseline Widely Available; `light-dark()`, Baseline Widely Available with `@supports not` fallback; `text-box-trim`, Baseline 2026 Newly Available) emit progressively. Features that fail non-gracefully when unsupported (`@scope`) default to universally compatible standard selectors (`scopeMode: "selectors"`), keeping `@scope` as an explicit opt-in (`scopeMode: "scope"`) for modern-only targets.
-* **Host Loader / Pure Compiler Split:** All filesystem reads (`extends`, `.woff2` buffers), Node `>= 22.6` native TS type-stripping, network fetches, and Brotli decompression live strictly in the **Host Loader** (CLI, copy-owned build script, or browser Studio). Core compilers (`compileColor`, `compileType`, `compileMotion`) accept strictly plain objects (plus optional font buffers/decompressor)—guaranteeing 100% browser isomorphism and byte-for-byte determinism.
+* **Host Loader / Pure Compiler Split:** All filesystem reads (`extends`, `.woff2` buffers), pure-JS `jiti` TypeScript loading (invoked via `npx satisium build` / `packages/cli` + `packages/core` Host Loader across Node `22+` CJS and ESM repos), network fetches, and Brotli decompression live strictly in the **Host Loader** (CLI or browser Studio). Core compilers (`compileColor`, `compileType`, `compileMotion`) accept strictly plain objects (plus optional font buffers/decompressor)—guaranteeing 100% browser isomorphism and byte-for-byte determinism.
 * **Dual Zero-Runtime-Dependency Consumption Modes:**
-1. *Static-Only / Registry Consumer Mode:* Installs compiled outputs (`*.generated.*`, `*.contract.json`, `surface.css`, `SKILL.md`, `scripts/check-design-contract.mjs`) with zero local compiler, zero config files, and zero npm dependencies.
-2. *Local Authoring Mode:* Adds `design-system/*.config.ts` (strip-only TS, zero npm imports) compiled via one-shot `npx` CLI (`build` / `dev`) or a neutral, copy-owned `scripts/design-build.mjs` + `scripts/design-build.d.ts`. Production `package.json` holds **zero** runtime design-system dependencies in either mode.
+1. *Static-Only / Registry Consumer Mode:* Installs compiled outputs (`*.generated.*`, `*.contract.json`, `surface.css`, `SKILL.md`, `~/scripts/check-design-contract.mjs`) with zero local compiler, zero config files, and zero npm dependencies.
+2. *Local Authoring Mode:* Adds `design-system/*.config.ts` (typed optionally via `@satisium/design-core` in `devDependencies` or plain `satisfies` / JSDoc) compiled via one-shot `npx satisium build` / `dev` (pure-JS `jiti`). Production `package.json` holds **zero** runtime design-system dependencies in either mode.
 
 
-* **Opt-In Host Adapters With Zero Duplication:** Tailwind v4 integrations compile exclusively into separate `*.tailwind.css` adapter files with zero duplicated utility rules and cycle-free variable mappings. The host application owns its master `@layer` declaration on line 1 of `globals.css`.
+* **Opt-In Host Adapters With Clean Cascade Layering:** Tailwind v4 integrations compile into separate `*.tailwind.css` adapter files with cycle-free variable mappings; `motion.generated.css` always emits self-contained `.motion-*` rules in `@layer motion.base` for non-Tailwind consumers, cleanly overridden by `@utility motion-*` in `@layer utilities` when `motion.tailwind.css` is imported. The host application owns its master `@layer` declaration on line 1 of `globals.css`.
 * **Contract Determinism, Not Layout Rigidity:** The system governs color polarity, UI typography, motion physics, and surface elevation mechanically while keeping layout grids, component composition, and product architecture completely creative.
 
 ### 1.5 Explicit Non-Goals
@@ -68,10 +68,10 @@ A compiler socket earns its engineering footprint **only** when authoring intent
 
 | Layer | Type | Repository Location | Engineering Rationale |
 | --- | --- | --- | --- |
-| **1. Color (v1.6)** | Compiled Socket | `design-system/color.config.ts` → `src/styles/color/*` | Resolves `1..N` runtime modes across `Scope × Mode` matrices, emits native `color-scheme`, separates pluggable `standard` validators from `adapter` emitters, audits WCAG/APCA & P3 gamuts, computes per-cell hue-preserving static high-contrast literals, and emits `color.contract.json`. |
-| **2. UI Typography (v1.9)** | Compiled Socket | `design-system/type.config.ts` → `src/styles/type/*` | Parses `.woff2` SFNT tables into single-baseline CLS fallback metrics (or bridges `next/font`/Google Fonts via `hostVar` / external stacks), computes zoom-safe `svi`/`cqi` clamps, quarantines `.typeset` Markdown prose, enforces 16-property atomic role resets, and emits `type.contract.json`. |
-| **3. Motion (v1.6)** | Compiled Socket | `design-system/motion.config.ts` → `src/styles/motion/*` | Solves closed-form spring ODEs (locked settle, perceptual, RDP & Bézier constants) into synchronized CSS `linear()` + settled durations + pre-computed perceptual exits + exact `motion` JS spring tuples, composes `.motion-press` cleanly, swaps `120ms` reduced-motion tokens safely, and emits `motion.contract.json`. |
-| **4. Surface & Shape (v1.3)** | Layered Static CSS | `src/styles/surface.css` *(no compiler)* | Holds a single `--radius` anchor (`calc()` steps) and 4 elevation shadow levels inside `@layer surface`, automatically tracking all `1..N` light/dark/custom modes and arbitrary-depth inversions via `light-dark()` + `color-scheme` (with a `@supports not` 4-pass legacy fallback). |
+| **1. Color (v1.6)** | Compiled Socket | `design-system/color.config.ts` → `styles/color/*` | Resolves `1..N` runtime modes across `Scope × Mode` matrices, emits native `color-scheme`, separates pluggable `standard` validators from `adapter` emitters, audits WCAG/APCA & P3 gamuts, computes per-cell hue-preserving static high-contrast literals, and emits `color.contract.json` (`contractVersion: 1`, `specVersion: "1.6"`). |
+| **2. UI Typography (v1.9)** | Compiled Socket | `design-system/type.config.ts` → `styles/type/*` | Parses `.woff2` SFNT tables into single-baseline CLS fallback metrics (or bridges `next/font`/Google Fonts via `hostVar` / external stacks), computes zoom-safe `svi`/`cqi` clamps, quarantines `.typeset` Markdown prose, enforces 16-property atomic role resets, and emits `type.contract.json` (`contractVersion: 1`, `specVersion: "1.9"`). |
+| **3. Motion (v1.6)** | Compiled Socket | `design-system/motion.config.ts` → `styles/motion/*` | Solves closed-form spring ODEs (locked settle, perceptual, RDP & Bézier constants) into synchronized CSS `linear()` + settled durations + pre-computed perceptual exits + exact `motion` JS spring tuples, emits self-contained `.motion-*` rules in `@layer motion.base`, composes `.motion-press` cleanly, swaps `120ms` reduced-motion tokens safely, and emits `motion.contract.json` (`contractVersion: 1`, `specVersion: "1.6"`). |
+| **4. Surface & Shape (v1.3)** | Thin Static Template (`compileSurface`) | `styles/surface.css` *(optional `design-system/surface.config.ts` `--radius` anchor only; zero AST/token compiler)* | Holds a single `--radius` anchor (`calc()` steps) and 4 elevation shadow levels inside `@layer surface`, automatically tracking all `1..N` light/dark/custom modes and arbitrary-depth inversions via `light-dark()` + `color-scheme` (with a `@supports not` 4-pass legacy fallback). |
 | **5. Spacing & Layout** | Native Web Platform | Native CSS Grid / Flexbox + `0.25rem` (`4px`) grid | Preserves developer and LLM spatial intuition (`p-4`, `gap-6`); governed strictly by banning arbitrary pixel brackets (`p-[13px]`, `gap-[7px]`). |
 
 ---
@@ -83,9 +83,9 @@ A compiler socket earns its engineering footprint **only** when authoring intent
 * **Pure W3C Cascade Layers:** `@layer color.base, color.safety;`
 * **Generalized `1..N` Runtime Modes & Native `next-themes` Interop:**
 * Modes are registered explicitly in `modes: Record<ModeName, ModeDefinition>`, where each mode declares `scheme: "light" | "dark"`, `default?: boolean` (exactly one), optional `extendsMode?: ModeName` (cycle-checked compile-time inheritance so authors only override tokens that differ in `sepia` or `dim`), optional `invertTo?: ModeName` (enabling local subtree polarity flips via `data-color-mode="invert"`), and optional `prefersColorScheme?: "light" | "dark"`.
-* **1 Mode (Single-Theme):** Compiles only `:root` + `[data-color-scope]` blocks with `color-scheme`; emits zero unused mode selectors and omits `"invert"` from `.d.ts`.
+* **1 Mode (Single-Theme):** Compiles only `:root` + `[data-color-scope]` blocks with `color-scheme`; emits zero unused mode selectors and narrows strict mode types in `packages/core` without `"invert"`.
 * **2 Modes (`light` + `dark`):** Lean two-mode stylesheet supporting `.light`, `.dark`, `[data-theme]`, `[data-color-mode]`, `invert`, and `modeStrategy: "class" | "media" | "auto"`.
-* **3+ Modes (`light`, `sepia`, `dim`, `dark`, `midnight`, etc.):** Emits `:is(.{mode}, [data-theme="{mode}"], [data-color-mode="{mode}"])` across every scope—working natively out of the box with `next-themes` (`attribute="class"` or `attribute="data-theme"` with `themes={[...]}`) and subtree mode overrides with zero runtime compiler code.
+* **3+ Modes (`light`, `sepia`, `dim`, `dark`, `midnight`, etc.):** Emits root `:is(.{mode}, [data-theme="{mode}"])` selectors **before** subtree `[data-color-mode="{mode}"]` override selectors across every scope—working natively out of the box with `next-themes` (`attribute="class"` or `attribute="data-theme"` with `themes={[...]}`) and single-level subtree mode overrides by CSS source order (multi-level nested subtree proximity requires opt-in `scopeMode: "scope"`).
 
 
 * **Pluggable `standard` Contracts, Output `adapters` & Additive Packs:**
@@ -96,7 +96,7 @@ A compiler socket earns its engineering footprint **only** when authoring intent
 
 * **Three Gears of Authoring Authority + Perceptual Audits:** Build-time OKLCH seed helpers (`deriveNeutralScale`, `deriveActionStates`), cycle-checked `var(--*)` semantic aliases, and unconditional manual `oklch()` overrides—audited by non-blocking compile-time **WCAG 2.2**, **APCA ($L^c$)**, and **sRGB / Display P3 gamut** diagnostics across every `(Scope, Mode)` cell.
 * **Safe Selector Default (`scopeMode: "selectors"`), Opt-In `@scope` & Full `Scope × Mode × Invert` Parity:**
-* Uses a verified 5-tier selector specificity ladder by default (universally supported; opt-in `scopeMode: "scope"` unlocks native donut `@scope` for arbitrary N-level alternating nesting).
+* Uses a verified 5-tier selector specificity ladder by default (universally supported; emitting root `.M, [data-theme="M"]` before `[data-color-mode="M"]` across Tiers 3–5 and `@layer color.safety` so single-level subtree overrides win by source order, while opt-in `scopeMode: "scope"` unlocks native donut `@scope` for arbitrary N-level nested subtree proximity).
 * Emits explicit `color-scheme: light;` or `color-scheme: dark;` on **every** resolved `(Scope, Mode)` and inversion block—syncing native scrollbars, form pickers, and `surface.css` v1.3 elevation shadows automatically.
 * Preserves parent polarity on forced-mode parent → scoped child, preserves scope and exclusive tokens (`--hero-glow`) on descendant inversions, resolves local double-inversions via zero-specificity `:where(:root:not(...))` default-root guards, protects re-scoped children with `:not([data-color-scope])`, applies Dead-Variable Elimination on `:root`, enforces Complete Scope Emission per `(Scope, Mode)` block, and emits explicit sibling `initial` resets for exclusive tokens.
 
@@ -161,13 +161,13 @@ Application UI and long-form Markdown prose share fonts and colors, but obey **o
 
 
 * **Tier 1 Mandatory 6-Intent Floor + Open Scoped Intents:** Enforces 6 role-named intents (`instant`, `micro`, `surface`, `overlay`, `drawer`, `layout`), 3 springs (`snappy`, `smooth`, `drawer`), 2 curves (`out`, `inOut`), sub-300ms perceptual ceiling, `0.95`–`0.98` scale floor, deterministic faster exits (`exitRatio: 0.72`), and capped `staggerDelay`. Scope-exclusive marketing intents include CSS-only SSR-safe `[data-motion-hero]` keyframes (with nested foreign-scope reset) and viewport-safe `motionLandingPresets.reveal` (`viewport: { once: true, amount: "some" }`).
-* **Composable `.motion-press` & Single-Emitter Tailwind Routing:** `:where(.motion-press)` in `@layer motion.base` supplies a zero-specificity fallback transition for standalone press usage, while `.motion-press` / `@utility motion-press` declares only the disabled-guarded active scale rule (`:active:not(:disabled, [aria-disabled="true"], [data-disabled])`). Stacking `motion-micro motion-press` or `motion-spring-snappy motion-press` composes cleanly with zero clobbering. When `adapters.tailwindV4: true`, `.motion-*` classes emit exclusively in `motion.tailwind.css` (`@utility motion-*`).
+* **Composable `.motion-press` & Self-Contained Base Utilities:** `:where(.motion-press)` in `@layer motion.base` supplies a zero-specificity fallback transition for standalone press usage, while `.motion-press` / `@utility motion-press` declares only the disabled-guarded active scale rule (`:active:not(:disabled, [aria-disabled="true"], [data-disabled])`). Stacking `motion-micro motion-press` or `motion-spring-snappy motion-press` composes cleanly with zero clobbering. `motion.generated.css` always emits `.motion-instant`, `.motion-micro`, `.motion-press`, and `.motion-spring-*` inside `@layer motion.base` regardless of `adapters.tailwindV4` so static `/ds/*.json` packs work out of the box for non-Tailwind consumers; when `motion.tailwind.css` is imported, `@utility motion-*` in `@layer utilities` overrides `@layer motion.base` cleanly by CSS cascade layer order.
 * **Safe JS Preset Style Merging & Zero-Bloat Adapters:** Directional factories `motionPresets.surface(side, { style })` and `drawer(side, { style })` preserve computed `transformOrigin` when merging inline styles. Opt-in `adapters.overlays` (`radix`, `base-ui`, `react-aria`, `popover`), `viewTransitions`, and `waapi` emit zero bytes when disabled.
 * **Event-Safe Vestibular Safety (`@layer motion.safety`):** `@media (prefers-reduced-motion: reduce)` collapses travel distances to `0px`, scale offsets to `1`, and every single enter and exit timing token directly to `120ms` (`--motion-reduced-duration`, zero `!important`, zero `0ms` or `86.4ms` anomalies), preserving `transitionend` and headless `animationend` unmount callbacks and matching `<MotionConfig reducedMotion="user">` 1:1.
 
-### 3.4 Layered Static Surface Contract (`src/styles/surface.css` v1.3 — Zero Compiler)
+### 3.4 Layered Static Surface Contract (`styles/surface.css` v1.3 — Thin `compileSurface` Template)
 
-Shape and elevation live in one static, copy-owned CSS file separate from `globals.css` so presets swap corner geometry and elevation feel cleanly via registry updates with zero merge conflicts. Version 1.3 wraps all rules inside `@layer surface`, uses cycle-free `--surface-radius-*` / `--surface-shadow-*` tokens, and pairs Baseline Widely Available `light-dark()` with a `@supports not` 4-pass fallback—automatically tracking **all `1..N` runtime modes (`light`, `sepia`, `dim`, `dark`, `midnight`) and arbitrary-depth inversions** directly from Color v1.6's inherited `color-scheme` with zero hardcoded theme names:
+Shape and elevation live in one static, copy-owned CSS file separate from `globals.css` so presets swap corner geometry and elevation feel cleanly via registry updates with zero merge conflicts. `compileSurface` / `design-system/surface.config.ts` is strictly a **thin static template generator** (`--radius` anchor only—zero AST or token compiler). Version 1.3 wraps all rules inside `@layer surface`, uses cycle-free `--surface-radius-*` / `--surface-shadow-*` tokens, and pairs Baseline Widely Available `light-dark()` with a `@supports not` 4-pass fallback—automatically tracking **all `1..N` runtime modes (`light`, `sepia`, `dim`, `dark`, `midnight`) and arbitrary-depth inversions** directly from Color v1.6's inherited `color-scheme` with zero hardcoded theme names:
 
 ```css
 /* ============================================================================
@@ -271,7 +271,7 @@ Spacing relies on the universal `0.25rem` (`4px`) spatial multiplier (`--spacing
 
 All three compilers (`compileColor`, `compileType`, `compileMotion`) execute identical two-stage orchestration:
 
-1. **Host Loader (Node `>= 22.6` native TS stripping / CLI / Browser Studio):** Resolves `preset` and walks `extends` file paths into an ordered plain-object array (`[preset?, ...ancestors, local]`), injecting `.woff2` buffers and `decompressWoff2` for Typography.
+1. **Host Loader (Pure-JS `jiti` via `npx satisium build` / Browser Studio):** Resolves `preset` and walks `extends` file paths into an ordered plain-object array (`[preset?, ...ancestors, local]`), injecting `.woff2` buffers and `decompressWoff2` for Typography.
 2. **Pure Compiler 4-Pass Merge (Later Passes Win Per Leaf Key):**
 * **Pass 1 (`preset`):** Authoring-time base identity.
 * **Pass 2 (`extends` chain):** Ancestor-to-leaf inheritance (`Global → Group → Sub-Group`).
@@ -326,9 +326,9 @@ Core `*.generated.css` files and `surface.css` contain zero host framework direc
 
 | Socket | Reserved HTML Attributes | Valid Standard Values |
 | --- | --- | --- |
-| **Color v1.6** | `data-color-scope`, `data-color-mode` *(plus `.{mode}` & `[data-theme="{mode}"]` root interop)* | `<configured scopes>`, `<configured 1..N modes> | "invert"` |
+| **Color v1.6** | `data-color-scope`, `data-color-mode` *(plus `.{mode}` & `[data-theme="{mode}"]` root interop)* | `<configured scopes>`, `<configured 1..N modes>` \| `"invert"` |
 | **UI Typography v1.9** | `data-type-scope`, `data-type-role`, `data-type-container`, `data-type-ugc`, `data-type-ignore`, `data-type-resume`, `data-type-truncate` | `<configured scopes>`, `<configured roles>`, boolean attributes |
-| **Motion v1.6** | `data-motion-scope`, `data-motion-adapter`, `data-motion-discrete`, `data-motion-hero` | `<configured scopes>`, `"surface" | "overlay"`, boolean attributes |
+| **Motion v1.6** | `data-motion-scope`, `data-motion-adapter`, `data-motion-discrete`, `data-motion-hero` | `<configured scopes>`, `"surface"` \| `"overlay"`, boolean attributes |
 
 Attributes never collide across sockets or with headless UI libraries (`data-state`, `data-side`, `data-open`, `data-entering`, `data-placement`, `data-disabled`).
 
@@ -358,39 +358,39 @@ Developers never have to adopt the entire stack on Day 0:
 
 | Adoption Level / Lifecycle Stage | Command / Mechanism | Developer Experience |
 | --- | --- | --- |
-| **Level 1 — Drop-In `shadcn` Anti-Drift (`/guard.json`)** | `npx shadcn@latest add @satisium/guard` *(or direct URL)* | Installs **only** universal `scripts/check-design-contract.mjs` (in `shadcn` auto-detect mode), `AGENTS.md`, and neutral `.agents/skills/*/SKILL.md` onto an existing `shadcn` repo in 10 seconds—zero CSS migration required. |
-| **Level 2 — Single-Socket Upgrade** | `npx shadcn@latest add @satisium/color` *(or `type`, `motion`, `surface`)* | Installs strictly the requested socket (`*.generated.*`, `*.contract.json`, opt-in `*.tailwind.css`, `SKILL.md`) plus the identical universal checker script without overwriting previously installed sockets. |
-| **Level 3 — Full Compiled System (Greenfield / Non-`shadcn`)** | `npx satisium init` *(or `npx shadcn@latest add @satisium/system`)* | `init` auto-detects `src/` vs. root and framework (Next.js, Vite, Astro, SvelteKit, plain HTML), installs files, wires `globals.css` line-1 `@layer` order + `package.json` scripts, and optionally installs `.claude/settings.json` post-edit hook. *(Static `shadcn add` copies files cleanly and prints exact wiring instructions via `docs`.)* Adds **0** runtime dependencies. |
-| **Rapid 0→1 Exploration** | `npm run design:dev` + `--warn` | Debounced atomic recompiler watches `design-system/*.config.ts`; `--warn` makes the contract checker advisory during early exploration; `--changed` ratchets brownfield repos incrementally. |
-| **External Component Porting** | `npx satisium adopt <path>` + `.agents/skills/ui-port/SKILL.md` | Mechanically rewrites pasted `shadcn/ui`, Base UI, Magic UI, Origin UI, or Aceternity UI components onto semantic color tokens, bare tags / Compact App Micro-Scale roles, `motion-micro motion-press`, and `data-motion-adapter`, looping against `verify:design:fast` to hit 0 violations. |
-| **Year 2 — Non-Destructive Evolution** | Hot-swap preset via registry or edit `*.config.ts` → `npm run design:build` | Replaces `*.generated.*`, `*.contract.json`, and `surface.css` atomically. Component JSX remains completely untouched—zero merge conflicts. |
+| **Level 1 — Drop-In `shadcn` Anti-Drift (`/ds/guard.json`)** | `npx shadcn@latest add @satisium/guard` *(or `https://r.satisium.com/ds/guard.json`)* | Installs **only** universal `~/scripts/check-design-contract.mjs` (in `shadcn` auto-detect mode) and all 5 collision-free skills (`~/.agents/skills/{design-contract,color,typography,motion,ui-port}/SKILL.md`) onto an existing `shadcn` repo in 10 seconds—never shipping `~/AGENTS.md` and requiring zero CSS migration. |
+| **Level 2 — Single-Socket Upgrade** | `npx shadcn@latest add @satisium/color` *(or `type`, `motion`, `surface` via `/ds/{name}.json`)* | Installs strictly the requested socket (`styles/<socket>/*`, `*.contract.json`, opt-in `*.tailwind.css`, matching `~/.agents/skills/*/SKILL.md`) plus the identical universal `~/scripts/check-design-contract.mjs` without overwriting previously installed sockets or hardcoding `~/src/`. |
+| **Level 3 — Full Compiled System & Preset Swap Isolation** | `npx satisium init [preset]` *(or `npx shadcn@latest add @satisium/system` / `@satisium/preset-neutral` / `@satisium/preset-editorial`)* | `init` composes `/ds/guard.json` + `/ds/preset-<name>.json`, auto-detects `src/` vs. root and framework (Next.js, Vite, Astro, SvelteKit, plain HTML), wires `globals.css` line-1 `@layer` order + `package.json` scripts, and optionally installs `.claude/settings.json` post-edit hook. Hot-swapping `preset-neutral` ↔ `preset-editorial` replaces **only** `styles/*` outputs with zero script/skill clobbering and **0** runtime dependencies. |
+| **Rapid 0→1 Exploration** | `npx satisium dev` + `--warn` | Debounced atomic recompiler watches `design-system/*.config.ts`; `--warn` makes the contract checker advisory during early exploration; `--changed` ratchets brownfield repos incrementally. |
+| **External Component Porting** | `npx satisium adopt <path>` + `~/.agents/skills/ui-port/SKILL.md` | Mechanically rewrites pasted `shadcn/ui`, Base UI, Magic UI, Origin UI, or Aceternity UI components onto semantic color tokens, bare tags / Compact App Micro-Scale roles, `motion-micro motion-press`, and `data-motion-adapter`, looping against `verify:design:fast` to hit 0 violations. |
+| **Year 2 — Non-Destructive Evolution** | Hot-swap preset via `/ds/preset-*.json` or edit `*.config.ts` → `npx satisium build` | Replaces `*.generated.*`, `*.contract.json`, and `surface.css` atomically. Component JSX remains completely untouched—zero merge conflicts. |
 
 ---
 
 ## 6. Deterministic AI Governance (Three-Ring Anti-Drift Loop)
 
-Prompt instructions alone achieve roughly 85–90% compliance and degrade across long context windows. This standard closes the remaining gap with a **Three-Ring Anti-Drift Loop** built on open agent standards (`AGENTS.md` and `SKILL.md` progressive disclosure):
+Prompt instructions alone achieve roughly 85–90% compliance and degrade across long context windows. This standard closes the remaining gap with a **Three-Ring Anti-Drift Loop** built on open agent standards (`SKILL.md` progressive disclosure and optional sentinel-bounded `AGENTS.md` pointers):
 
-### 6.1 Ring 1 — Live Manifest Headers + Zero-Duplication Unbranded Skills
+### 6.1 Ring 1 — Live Manifest Headers + Five Collision-Free Unbranded Skills
 
 * **At-Most-20-Line Manifest Headers:** Lines 1–20 of `color.generated.css`, `type.generated.css`, and `motion.generated.css` serve as the compact live source of truth (~300 tokens)—listing all registered modes, tokens, micro-scale roles, utilities, `Scope "<name>" ONLY` boundaries, and rules.
-* **Root `AGENTS.md` + Thin `.agents/skills/{color,typography,motion,ui-port}/SKILL.md`:** Skills never copy token values or spring numbers (which drift out of date). They instruct the agent to read lines 1–20 of the generated CSS, follow craft and prose-separation rules, and execute `npm run verify:design:fast`.
+* **Five Collision-Free Skills (`~/.agents/skills/{design-contract,color,typography,motion,ui-port}/SKILL.md`):** Registry items never ship `~/AGENTS.md` (to avoid clobbering existing repo instructions); instead they ship 5 collision-free skills that instruct agents to read lines 1–20 of the generated CSS, follow craft and prose-separation rules, and execute `npm run verify:design:fast`. *(Optional `npx satisium init` safely appends a 3-line pointer block inside `<!-- design-contract:start -->` markers in `AGENTS.md`.)*
 
-### 6.2 Ring 2 — Target-Aware TypeScript Augmentation (`*.generated.d.ts`)
+### 6.2 Ring 2 — Deferred `.d.ts` Augmentation (Dropped for v1)
 
-Each compiler emits framework-targeted HTML attribute declarations (`react`, `vue`, `svelte`, `astro`, `solid`, `html`) restricting `data-color-scope`, `data-color-mode` (dynamically matching all registered `1..N` modes + optional `"invert"`), `data-type-*`, and `data-motion-*` attributes to exact union literals so hallucinated roles, modes, or scopes fail `tsc --noEmit` immediately.
+**v1 drops generated `.d.ts` augmentation** (`color.generated.d.ts`, `type.generated.d.ts`, and `motion.generated.d.ts` are not emitted in v1). TypeScript safety in v1 comes from strict config types in `packages/core` and `motion.generated.ts`, with `.d.ts` attribute augmentation deferred post-v1 if needed; Ring 1 Skills and Ring 3 `~/scripts/check-design-contract.mjs` remain active.
 
-### 6.3 Ring 3 — Universal Sidecar-Driven Sub-300ms Tokenizer (`scripts/check-design-contract.mjs`)
+### 6.3 Ring 3 — Universal Sidecar-Driven Sub-300ms Tokenizer (`~/scripts/check-design-contract.mjs`)
 
-All installed sockets execute through **one identical universal zero-dependency Node script** (`scripts/check-design-contract.mjs`) powered by a lightweight lexer/tokenizer (skipping comments, inline SVG attributes like `fill="#000"`, and non-class string literals) in a single filesystem pass:
+All installed sockets execute through **one identical universal zero-dependency Node script** (`~/scripts/check-design-contract.mjs`) powered by a lightweight lexer/tokenizer (skipping comments, inline SVG attributes like `fill="#000"`, and non-class string literals) in a single filesystem pass:
 
-* **Sidecar Auto-Discovery (`<2ms`):** Reads `src/styles/{color,type,motion}/*.contract.json` via `JSON.parse()` to activate exact rules for whichever sockets are installed—eliminating TypeScript config parsing and guaranteeing standalone socket installs never overwrite each other. When no `*.contract.json` exists (standalone `/guard.json` install), it activates default `shadcn` anti-drift auto-detect mode.
+* **Dual-Path Sidecar Auto-Discovery & `contractVersion` Guard (`<2ms`):** Discovers `*.contract.json` automatically in **both** `styles/{color,type,motion}/` and `src/styles/{color,type,motion}/` via `JSON.parse()` to activate exact rules for whichever sockets are installed—validating `"contractVersion": 1` (exiting `2` with `npx shadcn@latest add @satisium/guard` if an older checker encounters a higher `contractVersion`). Surface bracket checks (`rounded-[...]`, `shadow-[...]`) gate strictly on `styles/surface.css` or `src/styles/surface.css` presence on disk (zero coupling to `motion.contract.json`). When no `*.contract.json` exists (standalone `https://r.satisium.com/ds/guard.json` install), it activates default `shadcn` anti-drift auto-detect mode.
 * **Two Execution Speeds (`package.json`):**
 * `npm run verify:design:fast` → `node scripts/check-design-contract.mjs` — Runs in **less than 300ms** for automated post-edit AI harness hooks.
 * `npm run verify:design` → `tsc --noEmit && node scripts/check-design-contract.mjs` — Full compile-time + mechanical gate for CI and pre-commit.
 
 
-* **Flags & Built-In `ignorePaths`:** Supports `--changed` / `--staged` (git-diff ratchet) and `--warn` (non-blocking prototyping), ignoring `**/emails/**`, `**/opengraph-image.*`, `**/*.test.*`, `design-system/**`, `src/styles/*/*.generated.*`, `src/styles/surface.css`, and `src/styles/typeset.css` by default.
+* **Flags & Built-In `ignorePaths`:** Supports `--changed` / `--staged` (git-diff ratchet) and `--warn` (non-blocking prototyping), ignoring `**/emails/**`, `**/opengraph-image.*`, `**/*.test.*`, `design-system/**`, `styles/*/*.generated.*`, `src/styles/*/*.generated.*`, `styles/surface.css`, `src/styles/surface.css`, `styles/typeset.css`, and `src/styles/typeset.css` by default.
 * **Unified Enforcement Surface:**
 * **Color:** Raw `#hex`/`rgb()`/`hsl()`/`oklch()` literals, inline color styles, unregistered Tailwind palettes (`bg-zinc-*`), arbitrary color brackets (`bg-[#...]`), bare opaque `bg-white`/`text-black` (translucent scrims configurable via `allowBlackWhiteScrims`), manual `dark:*` color overrides, and cross-scope `paths` violations.
 * **UI Typography:** Raw `font-size`/`line-height`/`letter-spacing`/`font-family`, inline type styles, Tailwind `text-xs`..`text-9xl` / `text-[...]` / `leading-*` / `tracking-*` (color, alignment, wrapping, `truncate`, and `line-clamp-*` permitted), and cross-scope role `paths` violations.
@@ -412,74 +412,69 @@ A shareable or commercial **Full System Pack** is strictly **pure declarative JS
 3. **`motion.preset.json`** — Satisfies **Motion v1.6** (6 core intents, 3 core springs, 2 core curves, locked analytical ODE solver conformance, sub-300ms perceptual ceiling, `0.95`–`0.98` scale floor, pre-computed perceptual exits, compositor-only hygiene, `120ms` event-safe reduced motion).
 4. **`surface.css` (v1.3)** — Wrapped in `@layer surface`, defining `--radius`, derived `--surface-radius-*` steps, and `light-dark()` + legacy fallback `--surface-shadow-*` elevation tokens synced automatically to Color v1.6 `color-scheme`.
 
-*(See **Paper 5: `satisium/design-system` Platform Architecture Specification** for the complete monorepo layout (`packages/{core,checker,presets,registry,cli}`, `apps/web`, `fixtures/`), Two-Hat Isolation Rule, pure-function Virtual File Map → `shadcn` `registry-item.json` pipeline, `https://r.satisium.com` 4-tier static/edge/R2/D1 registry & marketplace architecture, Browser Authoring Studios, and ecosystem deployment model.)*
+*(See **Paper 5: `satisium/design-system` Platform Architecture Specification** for the complete monorepo layout (`packages/{core,checker,presets,registry,cli}`, `apps/web`, `fixtures/`), Two-Hat Isolation Rule, pure-function Virtual File Map → `shadcn` `registry-item.json` pipeline, `https://r.satisium.com/ds/{name}.json` Stage 1 static + Stage 2 Edge Gateway + Wave 2 Private KV/D1 → R2 + Wave 3 D1/R2 marketplace architecture, Browser Authoring Studios, and ecosystem deployment model.)*
 
 ### 7.2 Architectural Comparison Matrix
 
 | Capability | Master Design System Standard (v1.5) | `shadcn/create` (`init` / `apply`) | Traditional Token Pipelines (Style Dictionary / npm) |
 | --- | --- | --- | --- |
 | **Ownership & Brand Neutrality** | Copy-owned, 100% unbranded source via static `registry-item.json` (0 runtime deps). | Copy-owned components & CSS via CLI. | Versioned npm packages (`node_modules` lock-in). |
-| **Progressive Adoption** | 3-level ladder starting with 10-second `/guard.json` AI anti-drift on existing `shadcn` repos. | Project init / preset apply. | Requires full pipeline setup upfront. |
+| **Progressive Adoption** | 3-level ladder starting with 10-second `/ds/guard.json` AI anti-drift on existing `shadcn` repos. | Project init / preset apply. | Requires full pipeline setup upfront. |
 | **Runtime Themes (`1..N`)** | 1-mode (zero bloat), 2-mode, or N runtime themes (`sepia`, `dim`, `midnight`) with native `next-themes` interop & `surface.css` `light-dark()` sync. | Binary `:root` + `.dark` variables. | Manual theme files without inversion/scope parity. |
 | **Ecosystem Extensibility** | Pluggable `standard` validators (`shadcn` default, `minimal`, `none`, custom) + pure `adapter` emitters (Tailwind v4, DTCG, M3, etc.). | Tied to `shadcn` naming & JSX templates. | Unvalidated raw token dictionaries. |
-| **Non-Destructive Theme Swaps** | Replaces `*.generated.*`, `*.contract.json` & `surface.css` only; component JSX untouched. | Rewrites component Tailwind classes, risking custom edit collisions. | Package upgrades and breaking variable migrations. |
+| **Non-Destructive Theme Swaps** | Replaces `styles/*` (`*.generated.*`, `*.contract.json` & `surface.css`) only; scripts, skills & component JSX untouched. | Rewrites component Tailwind classes, risking custom edit collisions. | Package upgrades and breaking variable migrations. |
 | **UI vs. Markdown Prose Isolation** | Strict two-engine split: lean UI floor + `.typeset` quarantine across base & safety + real-specificity `[data-type-resume]`. | Manual `@tailwindcss/typography` plugin setup. | No built-in prose quarantine or widget restoration. |
 | **Multi-Surface Scoping (`app` vs. `landing`)** | Full `Scope × Mode` Complete Scope Emission + sibling resets + `color-scheme` + nested invert parity + sidecar `paths` checks. | Single global theme per repository. | Manual multi-build outputs without nested DOM isolation. |
 | **Typography & Motion Physics** | `.woff2` single-baseline SFNT calibration + `hostVar` (`next/font`), 7-role micro-scale, closed-form ODE `linear()` + pre-computed perceptual exits + `motion` JS parity. | Wires `--font-*` variables; no binary CLS parser or physics solver. | Raw size/duration tokens; no SFNT parser or ODE solver. |
-| **Framework Portability** | 100% pure W3C CSS core; Tailwind v4 is strictly an opt-in zero-duplication adapter. | Coupled to React + Tailwind CSS. | Multi-platform outputs requiring build pipeline setup. |
-| **Post-Edit AI Drift Control** | Manifest Headers + `AGENTS.md`/`SKILL.md` + `.d.ts` + `*.contract.json` sidecars + universal `<300ms` tokenizer (`--changed`/`--warn`). | Install-time CLI/MCP guidance; no post-edit verification gate. | None built-in. |
+| **Framework Portability** | 100% pure W3C CSS core; Tailwind v4 is strictly an opt-in adapter with clean cascade layering. | Coupled to React + Tailwind CSS. | Multi-platform outputs requiring build pipeline setup. |
+| **Post-Edit AI Drift Control** | Manifest Headers + 5 collision-free `SKILL.md` files + strict config types in `packages/core` (v1 drops `*.generated.d.ts`) + `*.contract.json` (`contractVersion: 1`) + universal `<300ms` tokenizer (`--changed`/`--warn`). | Install-time CLI/MCP guidance; no post-edit verification gate. | None built-in. |
 
 ---
 
 ## 8. Reference Consumer Repository, Consumption Blueprint & Master Conformance Gate
 
-### 8.1 Complete Unbranded Consumer Project Inventory (Full-Suite + Tailwind v4 Adapter)
+### 8.1 Complete Unbranded Consumer Project Inventory (Full-Suite + Tailwind v4 Adapter, Split-Target Layout)
 
 ```text
 consumer-app/
-├── package.json                            # 0 runtime design-system deps; design:build, design:dev, verify:design:fast, verify:design
-├── components.json                         # Optional external registry origin (@satisium) — removable after install
-├── AGENTS.md                               # Root AI index + external component porting mandate
-├── .claude/settings.json                   # Optional post-edit hook running `npm run verify:design:fast`
+├── package.json                            # 0 runtime design-system deps; verify:design:fast, verify:design (optional design:build / design:dev)
+├── components.json                         # Optional external registry origin (@satisium -> https://r.satisium.com/ds/{name}.json) — removable after install
+├── .claude/settings.json                   # Optional post-edit hook running `npm run verify:design:fast` (plus optional AGENTS.md sentinel pointer via `npx satisium init`; never shipped by registry)
 │
-├── design-system/                          # [LAYER 1: AUTHORING — Optional in Static-Only Mode]
-│   ├── color.config.ts                     # Strip-only TS; zero npm imports
+├── design-system/                          # [LAYER 1: AUTHORING — Optional in Static-Only Mode; compiled via `npx satisium build` (jiti)]
+│   ├── color.config.ts                     # Pure-JS jiti loaded; zero runtime deps
 │   ├── type.config.ts
-│   └── motion.config.ts
+│   ├── motion.config.ts
+│   └── surface.config.ts                   # Optional thin static template config (`--radius` anchor only; zero AST/token compiler)
 │
-├── src/styles/                             # [LAYER 2: RUNTIME CONTRACT — Read-Only Compiled & Static Files]
+├── styles/                                 # [LAYER 2: RUNTIME CONTRACT — Split-Target: omits `~/` so shadcn resolves to `src/styles/` or `styles/`]
 │   ├── globals.css                         # Host 12-layer order + @imports + cycle-free surface @theme inline
 │   ├── surface.css                         # Static v1.3 (@layer surface) --radius & light-dark() --surface-shadow-*
 │   ├── typeset.css                         # Optional dedicated Markdown prose stylesheet (layered in type.base)
 │   ├── color/
 │   │   ├── color.generated.css             # Pure W3C CSS + <=20-line Manifest
-│   │   ├── color.generated.d.ts            # ColorScope / ColorMode unions
-│   │   ├── color.contract.json             # Checker sidecar (<2ms JSON.parse)
+│   │   ├── color.contract.json             # Checker sidecar (`contractVersion: 1`, `specVersion: "1.6"`, <2ms JSON.parse)
 │   │   └── color.tailwind.css              # Opt-in Tailwind v4 adapter
 │   ├── type/
 │   │   ├── type.generated.css              # Pure W3C CSS + <=20-line Manifest
-│   │   ├── type.generated.d.ts             # TypeScope / TypeRole unions
 │   │   ├── type.preload.json               # Critical .woff2 preload descriptors
-│   │   ├── type.contract.json              # Checker sidecar (<2ms JSON.parse)
+│   │   ├── type.contract.json              # Checker sidecar (`contractVersion: 1`, `specVersion: "1.9"`, <2ms JSON.parse)
 │   │   └── type.tailwind.css               # Opt-in Tailwind v4 adapter
 │   └── motion/
-│       ├── motion.generated.css            # Pure W3C CSS + <=20-line Manifest
+│       ├── motion.generated.css            # Pure W3C CSS + <=20-line Manifest + self-contained .motion-* in @layer motion.base
 │       ├── motion.generated.ts             # ~1 KB zero-import pure-data physics for `motion`
-│       ├── motion.generated.d.ts           # MotionScope / MotionAdapter unions
-│       ├── motion.contract.json            # Checker sidecar (<2ms JSON.parse)
-│       └── motion.tailwind.css             # Opt-in sole .motion-* utility emitter
+│       ├── motion.contract.json            # Checker sidecar (`contractVersion: 1`, `specVersion: "1.6"`, <2ms JSON.parse)
+│       └── motion.tailwind.css             # Opt-in Tailwind v4 @utility overrides in @layer utilities
 │
-├── .agents/skills/                         # [LAYER 3: AI STEERING — 100% Unbranded, Zero Token Duplication]
+├── ~/.agents/skills/                       # [LAYER 3: AI STEERING — 5 Collision-Free Unbranded Skills (`~/` root target)]
+│   ├── design-contract/SKILL.md
 │   ├── color/SKILL.md
 │   ├── typography/SKILL.md
 │   ├── motion/SKILL.md
 │   └── ui-port/SKILL.md
 │
-└── scripts/
-    ├── check-design-contract.mjs           # [LAYER 4: MECHANICAL GATE] Universal <300ms tokenizer (--changed, --warn)
-    ├── design-build.mjs                    # [OPTIONAL] Copy-owned 0-npm local compiler bundle (or use one-shot `npx` CLI)
-    └── design-build.d.ts                   # [OPTIONAL] Local strip-only TS config types
-
+└── ~/scripts/
+    └── check-design-contract.mjs           # [LAYER 4: MECHANICAL GATE] Universal <300ms tokenizer (--changed, --warn; dual-path `styles/` + `src/styles/`)
 ```
 
 ### 8.2 End-to-End Consumption Blueprint (Multi-Mode `next-themes` + App UI + `motion` + `.typeset` Prose + Resumed Inverted Widget)
@@ -578,10 +573,10 @@ No downstream dogfood application, live product migration, or authoring Studio s
 4. **Verified Cross-Browser Invariants (Playwright Across Chromium, WebKit & Firefox):**
 * **Color v1.6 & Surface v1.3:** 1-mode config emits zero unused mode CSS; `1..N` modes (`light`, `sepia`, `dim`, `dark`) switch seamlessly via `next-themes` across both `app` and `landing` scopes; every block emits `color-scheme: light | dark`; `surface.css` `light-dark()` shadows and specular rims track all custom modes and nested inversions automatically; forced-mode parent → scoped child, scoped descendant inversion (preserving `--hero-glow`), and local double-inversions resolve cleanly; `@layer color.safety` emits per-cell hue-preserving static `oklch()` literals (`>= 7.0:1` muted ink, `>= 3.0:1` borders, deduplicated, zero cyclic aliases).
 * **UI Typography v1.9:** Tier 1 UI floor covers strictly `h1`–`h6`, `p`, `small`, `code`, and form controls (never `ul`/`ol`/`li`/`pre`/`blockquote`); single-baseline SFNT fallback calibration matches rendered advance width; `.typeset` quarantine applies across both `type.base` and `type.safety`; `[data-type-resume] tag` carries real `(0,1,1)` specificity; N-scope exclusive roles neutralize cleanly via generalized `revert-layer`; native `:lang(...)` respects inner `lang="en"` and applies unitless `max(var(--_type-leading, 1.5), var(--type-leading-min))` strictly to quarantined UI text tags and roles (never `*`, never `.typeset` prose); `.truncate`, `[class*="line-clamp-"]`, and `[data-type-truncate]` disable `text-box-trim`; coarse-pointer inputs compute at least `16px`.
-* **Motion v1.6:** Closed-form analytical ODE solver satisfies locked settling (`<= 0.001`), perceptual (`95%`), RDP ($\varepsilon = 0.002$, $\le 32$ points, strictly monotonic for $\zeta \ge 1$), and least-squares Bézier fallback constants; pre-computed perceptual exit tokens (`--motion-surface-exit`, `--motion-overlay-enter/exit`, `--motion-drawer-exit`) match `TRANSITIONS_BY_SCOPE` 1:1 with zero runtime `calc()` on $T_{\text{settle}}$; `.motion-micro` + `.motion-press` compose cleanly via `:where(.motion-press)` with disabled guards; `adapters.tailwindV4: true` eliminates duplicate `.motion-*` rules; `motionPresets.surface(side, { style })` preserves `transformOrigin`; nested foreign scopes neutralize `[data-motion-hero]`; and `prefers-reduced-motion: reduce` collapses every timing token cleanly to `120ms` preserving rapid toggle and unmount callbacks.
+* **Motion v1.6:** Closed-form analytical ODE solver satisfies locked settling (`<= 0.001`), perceptual (`95%`), RDP ($\varepsilon = 0.002$, $\le 32$ points, strictly monotonic for $\zeta \ge 1$), and least-squares Bézier fallback constants; pre-computed perceptual exit tokens (`--motion-surface-exit`, `--motion-overlay-enter/exit`, `--motion-drawer-exit`) match `TRANSITIONS_BY_SCOPE` 1:1 with zero runtime `calc()` on $T_{\text{settle}}$; `.motion-micro` + `.motion-press` compose cleanly via `:where(.motion-press)` with disabled guards; `motion.generated.css` always emits self-contained `.motion-*` rules in `@layer motion.base`, cleanly overridden by `@utility motion-*` in `@layer utilities` when `motion.tailwind.css` is imported; `motionPresets.surface(side, { style })` preserves `transformOrigin`; nested foreign scopes neutralize `[data-motion-hero]`; and `prefers-reduced-motion: reduce` collapses every timing token cleanly to `120ms` preserving rapid toggle and unmount callbacks.
 
 
-5. **Sidecar-Driven `<300ms` Governance & Zero Runtime Deps:** Zero runtime design-system packages in `package.json`; accurate up-to-20-line Manifest Headers; dynamic `.d.ts` attribute unions; valid `*.contract.json` sidecars; identical universal tokenizer `scripts/check-design-contract.mjs` supporting both sidecar mode and standalone `/guard.json` `shadcn` auto-detect mode, achieving 0 false positives on noisy corpora (SVGs, `emails/`, `opengraph-image.tsx`), 100% catch rate on planted violations, and less than 300ms runtime across 300 files.
-6. **30-Primitive Adoption, Preset Hot-Swap & Live AI Gate:** Running `npx satisium adopt` + `.agents/skills/ui-port/SKILL.md` across 30 external UI primitives passes `verify:design` with 0 violations and 0 visual regressions; swapping between two contrasting Full System Packs (`neutral` ↔ `editorial`) requires 0 JSX edits; and autonomous AI agent UI generation lands at 0 contract violations via Manifest Headers, `SKILL.md`, and the post-edit hook.
+5. **Sidecar-Driven `<300ms` Governance & Zero Runtime Deps:** Zero runtime design-system packages in `package.json`; accurate up-to-20-line Manifest Headers; valid `*.contract.json` (`"contractVersion": 1`) sidecars (v1 drops `*.generated.d.ts`); identical universal tokenizer `~/scripts/check-design-contract.mjs` supporting dual-path discovery (`styles/` and `src/styles/`), surface bracket checks gated on `surface.css` presence, and standalone `/ds/guard.json` `shadcn` auto-detect mode, achieving 0 false positives on noisy corpora (SVGs, `emails/`, `opengraph-image.tsx`), 100% catch rate on planted violations, and less than 300ms runtime across 300 files.
+6. **30-Primitive Adoption, Preset Hot-Swap & Live AI Gate:** Running `npx satisium adopt` + `~/.agents/skills/ui-port/SKILL.md` across 30 external UI primitives passes `verify:design` with 0 violations and 0 visual regressions; swapping between two contrasting Full System Packs (`preset-neutral` ↔ `preset-editorial`, styles-only) requires 0 JSX edits; and autonomous AI agent UI generation lands at 0 contract violations via Manifest Headers, the 5 collision-free skills, and the post-edit hook.
 
 ---
