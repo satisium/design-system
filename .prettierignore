@@ -1,0 +1,6 @@
+docs/
+dist/
+**/dist/
+pnpm-lock.yaml
+node_modules/
+**/node_modules/
