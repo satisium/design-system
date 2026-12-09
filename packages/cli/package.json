@@ -15,8 +15,12 @@
   "files": [
     "dist"
   ],
+  "dependencies": {
+    "@satisium/design-core": "workspace:*",
+    "jiti": "^2.7.0"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "pnpm --filter @satisium/design-core build && tsc -p tsconfig.json --noEmit"
   }
 }
