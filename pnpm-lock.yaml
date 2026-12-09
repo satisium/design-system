@@ -49,7 +49,14 @@ importers:
 
   packages/core: {}
 
-  packages/presets: {}
+  packages/presets:
+    dependencies:
+      '@satisium/design-core':
+        specifier: workspace:*
+        version: link:../core
+      satisium:
+        specifier: workspace:*
+        version: link:../cli
 
   packages/registry: {}
 
