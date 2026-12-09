@@ -10,6 +10,8 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
+    "test:browser": "playwright test",
+    "test:smoke": "node tests/smoke/shadcn-dual-layout.mjs",
     "build": "pnpm -r build",
     "registry:build": "pnpm --filter @satisium/design-registry registry:build",
     "registry:validate": "pnpm --filter @satisium/design-registry registry:validate",
@@ -17,6 +19,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.15.0",
     "esbuild": "^0.25.0",
     "eslint": "9.39.5",

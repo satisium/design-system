@@ -17,6 +17,8 @@ out/
 # Testing & Analysis
 coverage/
 .vitest/
+test-results/
+playwright-report/
 
 # OS & TypeScript
 .DS_Store

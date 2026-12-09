@@ -340,7 +340,7 @@ function renderManifest(ir: ResolvedMotionIR): string[] {
 
   lines.push(
     " * Rules:     Silence is default. Use registered .motion-* utilities or motionPresets.",
-    " *            NEVER write transition-all, layout animations, raw duration-*/ease-*, or 0ms resets.",
+    " *            NEVER write transition-all, layout animations, raw duration-* or ease-*, or 0ms resets.",
     " * ============================================================================ */",
   );
   return lines;
