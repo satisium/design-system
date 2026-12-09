@@ -1,0 +1,28 @@
+name: Deploy Stage 1 Registry
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  deployments: write
+
+jobs:
+  deploy:
+    uses: satisium/.github/.github/workflows/deploy-pages.yml@v1
+    with:
+      project-name: "r-ds-origin"
+      directory: "packages/registry/dist"
+      branch: ${{ github.ref_name }}
+      app-env: "production"
+      run-build: true
+      build-cmd: "pnpm build && pnpm registry:build"
+      pre-deploy-cmd: "pnpm registry:validate"
+      require-ga-id: false
+      create-release: false
+    secrets:
+      cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}

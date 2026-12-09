@@ -19,3 +19,37 @@ jobs:
       run-knip: false
       run-test: true
       run-build: true
+      extra-verify-cmd: "pnpm registry:build && pnpm registry:validate"
+
+  browser-and-smoke:
+    name: Browser & Dual-Layout Smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages & Stage 1 static registry
+        run: pnpm build && pnpm registry:build
+
+      - name: Layer 4 — Dual-layout shadcn CLI smoke install & preset hot-swap
+        run: pnpm test:smoke
+
+      - name: Install Playwright browsers & OS dependencies (Chromium, Firefox, WebKit)
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: Layer 2 — 3-browser Playwright computed-style suite
+        run: pnpm test:browser
