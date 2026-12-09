@@ -38,6 +38,7 @@ export { checkSurfaceRules } from "./rules/surface-spacing.js";
 export { checkTypographyRules, type TypographyRuleOptions } from "./rules/typography.js";
 export { runChecker, type RunCheckerOptions, type RunCheckerResult } from "./runner.js";
 export {
+  CANONICAL_VERIFY_CMD,
   getAllSkillTemplates,
   getSkillTemplate,
   SKILL_ORDER,

@@ -1,5 +1,6 @@
 import {
   buildStandaloneChecker,
+  CANONICAL_VERIFY_CMD,
   getAllSkillTemplates,
   getSkillTemplate,
   type DesignSkillName,
@@ -187,7 +188,7 @@ export async function serializeDsRegistry(): Promise<SerializedDsRegistry> {
       [CHECKER_REL_PATH]: checkerScript,
       ...allSkillsMap,
     },
-    docs: 'Add `"verify:design:fast": "node scripts/check-design-contract.mjs"` and `"verify:design": "tsc --noEmit && node scripts/check-design-contract.mjs"` to package.json, then run `npm run verify:design:fast`.',
+    docs: `Run \`${CANONICAL_VERIFY_CMD}\` immediately to verify design contract compliance across your repository (optionally wire it into package.json or CI).`,
   });
 
   const colorItem = createItemDocument({
