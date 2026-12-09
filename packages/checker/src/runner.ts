@@ -40,7 +40,7 @@ export interface RunCheckerResult {
   readonly filesChecked: number;
   readonly elapsedMs: number;
   readonly violations: readonly Violation[];
-  readonly exitCode: 0 | 1;
+  readonly exitCode: 0 | 2;
 }
 
 function matchesPrecompiled(relPath: string, patterns: readonly RegExp[]): boolean {
@@ -181,6 +181,6 @@ export function runChecker(options: RunCheckerOptions = {}): RunCheckerResult {
     filesChecked: targetFiles.length,
     elapsedMs,
     violations,
-    exitCode: hasErrors ? 1 : 0,
+    exitCode: hasErrors ? 2 : 0,
   };
 }
