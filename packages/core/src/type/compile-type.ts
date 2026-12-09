@@ -78,7 +78,24 @@ export const DEFAULT_TYPE_IGNORE_PATHS: readonly string[] = [
   "src/styles/typeset.css",
 ];
 
-const NON_LATIN_LANG_LIST = "ar, fa, he, hi, bn, ta, te, kn, ml, th, ja, zh, ko";
+const NON_LATIN_LANG_CODES = [
+  "ar",
+  "fa",
+  "he",
+  "hi",
+  "bn",
+  "ta",
+  "te",
+  "kn",
+  "ml",
+  "th",
+  "ja",
+  "zh",
+  "ko",
+] as const;
+const NON_LATIN_LANG_SELECTORS = NON_LATIN_LANG_CODES.map((code) => `:lang(${code})`).join(", ");
+const NON_LATIN_LANG_WHERE = `:where(${NON_LATIN_LANG_SELECTORS})`;
+const NON_LATIN_LANG_IS = `:is(${NON_LATIN_LANG_SELECTORS})`;
 const BLOCK_MARGIN_RESET_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6", "p"]);
 
 const KEBAB_ID_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
@@ -510,7 +527,7 @@ function renderManifest(ir: ResolvedTypeIR): string[] {
     ` * Scopes:    data-type-scope="${ir.scopeOrder.join(" | ")}"`,
     " * Controls:  data-type-container | data-type-ugc | data-type-ignore | data-type-resume | data-type-truncate",
     " * Rules:     Use semantic UI tags or data-type-role. Wrap Markdown prose in .typeset.",
-    " *            Never write raw font-size/line-height/letter-spacing or text-xs..9xl/leading-*/tracking-*.",
+    " *            Never write raw font-size/line-height/letter-spacing or text-xs..9xl, leading-*, or tracking-*.",
     " * ============================================================================ */",
   );
 
@@ -1263,7 +1280,7 @@ export function compileType(
   }
 
   cssLines.push(
-    `  :where(:lang(${NON_LATIN_LANG_LIST})),`,
+    `  ${NON_LATIN_LANG_WHERE},`,
     "  [data-type-ugc],",
     "  [data-type-ugc] *,",
     '  :where(.truncate, [class*="line-clamp-"], [data-type-truncate]) {',
@@ -1275,41 +1292,41 @@ export function compileType(
 
   if (scopeMode === "selectors") {
     cssLines.push(
-      `  :where(${uiTextTagList}):not(${quarantineDescendants}):lang(${NON_LATIN_LANG_LIST}),`,
-      `  [data-type-resume] :is(${uiTextTagList}):lang(${NON_LATIN_LANG_LIST}),`,
-      `  [data-type-role]:lang(${NON_LATIN_LANG_LIST}),`,
+      `  :where(${uiTextTagList}):not(${quarantineDescendants})${NON_LATIN_LANG_IS},`,
+      `  [data-type-resume] :is(${uiTextTagList})${NON_LATIN_LANG_IS},`,
+      `  [data-type-role]${NON_LATIN_LANG_IS},`,
       `  [data-type-ugc] :is(${uiTextTagList}, [data-type-role]):not(${quarantineDescendants}),`,
       `  :is(${uiTextTagList}, [data-type-role])[data-type-ugc] {`,
       "    line-height: max(var(--_type-leading, 1.5), var(--type-leading-min));",
       "  }",
       "",
-      `  :where(${uiTextTagList}):not(${quarantineDescendants}):lang(${NON_LATIN_LANG_LIST}),`,
-      `  [data-type-resume] :is(${uiTextTagList}):lang(${NON_LATIN_LANG_LIST}),`,
-      `  [data-type-role]:lang(${NON_LATIN_LANG_LIST}) {`,
+      `  :where(${uiTextTagList}):not(${quarantineDescendants})${NON_LATIN_LANG_IS},`,
+      `  [data-type-resume] :is(${uiTextTagList})${NON_LATIN_LANG_IS},`,
+      `  [data-type-role]${NON_LATIN_LANG_IS} {`,
       "    text-transform: none;",
       "  }",
     );
   } else {
     cssLines.push(
       `  @scope (:root, [data-type-resume]) to (${quarantineStops}) {`,
-      `    :is(${uiTextTagList}):lang(${NON_LATIN_LANG_LIST}),`,
+      `    :is(${uiTextTagList})${NON_LATIN_LANG_IS},`,
       `    [data-type-ugc] :is(${uiTextTagList}),`,
       `    :is(${uiTextTagList})[data-type-ugc] {`,
       "      line-height: max(var(--_type-leading, 1.5), var(--type-leading-min));",
       "    }",
       "",
-      `    :is(${uiTextTagList}):lang(${NON_LATIN_LANG_LIST}) {`,
+      `    :is(${uiTextTagList})${NON_LATIN_LANG_IS} {`,
       "      text-transform: none;",
       "    }",
       "  }",
       "",
-      `  [data-type-role]:lang(${NON_LATIN_LANG_LIST}),`,
+      `  [data-type-role]${NON_LATIN_LANG_IS},`,
       "  [data-type-ugc] [data-type-role],",
       "  [data-type-role][data-type-ugc] {",
       "    line-height: max(var(--_type-leading, 1.5), var(--type-leading-min));",
       "  }",
       "",
-      `  [data-type-role]:lang(${NON_LATIN_LANG_LIST}) {`,
+      `  [data-type-role]${NON_LATIN_LANG_IS} {`,
       "    text-transform: none;",
       "  }",
     );
