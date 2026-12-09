@@ -4,8 +4,24 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "import": "./build/index.js"
+    }
+  },
+  "dependencies": {
+    "@satisium/design-checker": "workspace:*",
+    "@satisium/design-core": "workspace:*",
+    "@satisium/design-presets": "workspace:*"
+  },
+  "devDependencies": {
+    "shadcn": "^4.24.1"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "pnpm --filter @satisium/design-core --filter @satisium/design-checker --filter satisium --filter @satisium/design-presets build && tsc -p tsconfig.json --noEmit",
+    "registry:build": "pnpm --filter @satisium/design-registry... build && node ./build/build-registry.js",
+    "registry:validate": "pnpm --filter @satisium/design-registry... build && node ./build/validate-registry.js"
   }
 }

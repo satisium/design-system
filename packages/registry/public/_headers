@@ -1,0 +1,15 @@
+/ds/registry.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=3600
+
+/ds/*
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+/
+  X-Robots-Tag: noindex, nofollow

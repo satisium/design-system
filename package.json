@@ -11,6 +11,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "build": "pnpm -r build",
+    "registry:build": "pnpm --filter @satisium/design-registry registry:build",
+    "registry:validate": "pnpm --filter @satisium/design-registry registry:validate",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
