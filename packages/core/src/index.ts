@@ -185,3 +185,14 @@ export type {
   SpringDampingRegime,
   TailwindV4MotionAdapterOptions,
 } from "./motion/types.js";
+export {
+  validateColorPreset,
+  validateMotionPreset,
+  validateSurfacePreset,
+  validateSystemPresetPack,
+  validateTypePreset,
+  type PresetValidationOptions,
+  type PresetValidationResult,
+  type SystemPresetPackInput,
+  type SystemPresetPackValidationResult,
+} from "./preset/validate-preset.js";
