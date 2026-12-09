@@ -1,5 +1,20 @@
-export const CLI_PACKAGE_STATUS = "host-loader-ready" as const;
+export const CLI_PACKAGE_STATUS = "ready-s2" as const;
 
+export {
+  resolveOutputRoot,
+  runBuildCommand,
+  type BuildCommandOptions,
+  type BuildCommandResult,
+  type BuildFileStatus,
+} from "./commands/ds/build.js";
+export {
+  DEV_DEBOUNCE_MS,
+  isGeneratedArtifactPath,
+  startDevWatcher,
+  type DevCommandOptions,
+  type DevWatcherHandle,
+} from "./commands/ds/dev.js";
+export { PLATFORM_COMMANDS_STATUS } from "./commands/platform/index.js";
 export { atomicWriteFile } from "./lib/atomic-write.js";
 export {
   discoverSocketConfigs,
