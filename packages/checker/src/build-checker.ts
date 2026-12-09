@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 
@@ -6,7 +7,17 @@ import * as esbuild from "esbuild";
  * script using esbuild (Node 22 ESM, zero external npm imports).
  */
 export async function buildStandaloneChecker(): Promise<string> {
-  const entryPoint = fileURLToPath(new URL("./cli-entry.ts", import.meta.url));
+  const candidates = [
+    fileURLToPath(new URL("./cli-entry.ts", import.meta.url)),
+    fileURLToPath(new URL("./cli-entry.js", import.meta.url)),
+    fileURLToPath(new URL("../src/cli-entry.ts", import.meta.url)),
+  ];
+  const entryPoint = candidates.find((p) => existsSync(p));
+  if (!entryPoint) {
+    throw new Error(
+      `Could not locate checker CLI entry point (checked: ${candidates.join(", ")}).`,
+    );
+  }
 
   const result = await esbuild.build({
     entryPoints: [entryPoint],

@@ -1,6 +1,8 @@
 docs/
 dist/
 **/dist/
+build/
+**/build/
 pnpm-lock.yaml
 node_modules/
 **/node_modules/
