@@ -1,6 +1,40 @@
-export const CHECKER_PACKAGE_STATUS = "lexer-ready" as const;
+export const CHECKER_PACKAGE_STATUS = "rules-ready" as const;
 
+export {
+  ContractVersionMismatchError,
+  DEFAULT_CHECKER_IGNORE_PATHS,
+  globToRegExp,
+  loadWorkspaceContracts,
+  matchesAnyGlob,
+  normalizePosixPath,
+  resolveMatchedScopes,
+  SUPPORTED_CONTRACT_VERSION,
+  type ColorScopeContract,
+  type ColorSidecarContract,
+  type LoadedSocketContract,
+  type MotionScopeContract,
+  type MotionSidecarContract,
+  type TypeScopeContract,
+  type TypeSidecarContract,
+  type WorkspaceContracts,
+} from "./contracts.js";
+export {
+  checkSourceFile,
+  evaluateLexedFile,
+  shouldIgnoreFile,
+  type EvaluateOptions,
+} from "./evaluate.js";
 export { classifyFileKind, isIgnoredLine, lexCss, lexFile, lexMarkupScript } from "./lexer.js";
+export { checkColorRules, isTailwindColorUtility, type ColorRuleOptions } from "./rules/color.js";
+export {
+  findIdentifierLines,
+  parseTailwindToken,
+  type ParsedTailwindToken,
+} from "./rules/helpers.js";
+export { checkMotionRules, type MotionRuleOptions } from "./rules/motion.js";
+export { checkShadcnGuardRules } from "./rules/shadcn-guard.js";
+export { checkSurfaceRules } from "./rules/surface-spacing.js";
+export { checkTypographyRules, type TypographyRuleOptions } from "./rules/typography.js";
 export type {
   CheckerSocket,
   ClassToken,
