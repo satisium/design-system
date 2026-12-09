@@ -199,7 +199,7 @@ describe("packages/checker skills, standalone bundler & 300-file E2E benchmark",
       const dirtyRun = spawnSync(process.execPath, [scriptPath, "--json", "--cwd", dir], {
         encoding: "utf8",
       });
-      expect(dirtyRun.status).toBe(1);
+      expect(dirtyRun.status).toBe(2);
       const dirtyReport = JSON.parse(dirtyRun.stdout) as RunCheckerResult;
       expect(dirtyReport.violations).toHaveLength(40);
       const ruleSet = new Set(dirtyReport.violations.map((v) => v.rule));
@@ -267,7 +267,7 @@ describe("packages/checker skills, standalone bundler & 300-file E2E benchmark",
       const fullGuard = spawnSync(process.execPath, [scriptPath, "--json", "--cwd", dir], {
         encoding: "utf8",
       });
-      expect(fullGuard.status).toBe(1);
+      expect(fullGuard.status).toBe(2);
       expect((JSON.parse(fullGuard.stdout) as RunCheckerResult).violations).toHaveLength(1);
 
       // Write contractVersion: 2 sidecar -> must exit 2 with upgrade command
