@@ -147,7 +147,13 @@ describe("packages/checker skills, standalone bundler & 300-file E2E benchmark",
       expect(skill.targetPath).not.toContain("AGENTS.md");
       expect(skill.content).toMatch(/^---\nname: [a-z-]+\ndescription: .+\n---/);
       expect(skill.content).not.toMatch(/satisium/i);
+      expect(skill.content).toContain("node scripts/check-design-contract.mjs");
+      expect(skill.content).not.toContain("verify:design:fast");
     }
+
+    const contractSkill = skills.find((s) => s.name === "design-contract");
+    expect(contractSkill?.content).toContain("*.contract.json");
+    expect(contractSkill?.content).toContain("Never hand-edit compiled");
   });
 
   it("bundles standalone zero-dep check-design-contract.mjs, achieves 0 false positives in <300ms across 300 noisy files, and catches 100% of 40 planted violations", async () => {

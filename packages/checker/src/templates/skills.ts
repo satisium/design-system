@@ -1,5 +1,7 @@
 export type DesignSkillName = "design-contract" | "color" | "typography" | "motion" | "ui-port";
 
+export const CANONICAL_VERIFY_CMD = "node scripts/check-design-contract.mjs" as const;
+
 export interface DesignSkillTemplate {
   readonly name: DesignSkillName;
   readonly targetPath: string;
@@ -12,15 +14,17 @@ description: Always activate before building, editing, or reviewing UI styles, c
 ---
 
 Before editing any UI code in this repository:
-1. Check which sockets are installed by reading lines 1-20 (the Contract Manifest) of any present generated CSS file under \`styles/\` or \`src/styles/\`:
-   - \`color/color.generated.css\`
-   - \`type/type.generated.css\`
-   - \`motion/motion.generated.css\`
+
+1. Check which sockets are installed by reading lines 1-20 (the Contract Manifest) of any present generated CSS file and its companion machine-readable sidecar (\`*.contract.json\`) under \`styles/\` or \`src/styles/\`:
+   - \`color/color.generated.css\` & \`color/color.contract.json\`
+   - \`type/type.generated.css\` & \`type/type.contract.json\`
+   - \`motion/motion.generated.css\` & \`motion/motion.contract.json\`
    - \`surface.css\`
-2. Follow the installed socket skills (\`color\`, \`typography\`, \`motion\`, \`ui-port\`) strictly. Never invent raw color literals, unregistered Tailwind palettes, arbitrary size/spacing/surface brackets, raw timing utilities, or inline magic spring numbers.
-3. Keep long-form Markdown/MDX prose quarantined inside \`.typeset\` and wrap interactive UI islands inside prose with \`data-type-resume\`.
-4. Respect scope boundaries (\`data-color-scope\`, \`data-type-scope\`, \`data-motion-scope\`) and never import or apply foreign-scope exclusive tokens, roles, attributes, or presets.
-5. After editing UI files, run \`npm run verify:design:fast\` and resolve every reported violation before finishing.
+2. Never hand-edit compiled \`*.generated.*\` or \`*.contract.json\` files directly; change tokens by editing source \`*.config.ts\` files and recompiling, or by swapping a preset pack through the registry.
+3. Follow the installed socket skills (\`color\`, \`typography\`, \`motion\`, \`ui-port\`) strictly. Never invent raw color literals, unregistered Tailwind palettes, arbitrary size/spacing/surface brackets, raw timing utilities, or inline magic spring numbers.
+4. Keep long-form Markdown/MDX prose quarantined inside \`.typeset\` and wrap interactive UI islands inside prose with \`data-type-resume\`.
+5. Respect scope boundaries (\`data-color-scope\`, \`data-type-scope\`, \`data-motion-scope\`) and never import or apply foreign-scope exclusive tokens, roles, attributes, or presets.
+6. After editing UI files, run \`${CANONICAL_VERIFY_CMD}\` and resolve every reported violation before finishing.
 `;
 
 const COLOR_SKILL = `---
@@ -29,12 +33,13 @@ description: Always activate when styling backgrounds, text colors, borders, the
 ---
 
 Before adding or editing any color styling:
-1. Read lines 1-20 (the Color Contract Manifest) of \`styles/color/color.generated.css\` (or \`src/styles/color/color.generated.css\`).
+
+1. Read lines 1-20 (the Color Contract Manifest) of \`styles/color/color.generated.css\` (or \`src/styles/color/color.generated.css\`) and \`color.contract.json\` for registered tokens, modes, and scopes.
 2. Use ONLY registered semantic CSS variables (\`var(--card)\`, \`var(--muted-foreground)\`) or their mapped Tailwind classes (\`bg-card\`, \`text-muted-foreground\`, \`border-border\`).
 3. Never write raw \`#hex\`, \`rgb()\`, \`hsl()\`, or \`oklch()\` literals, unregistered Tailwind color palettes (\`bg-zinc-*\`, \`text-slate-*\`), arbitrary brackets (\`bg-[#...]\`), bare opaque \`bg-white\`/\`text-black\`, or manual \`dark:*\` color overrides (e.g., \`dark:bg-card\`).
 4. To invert a surface or switch themes locally, apply \`data-color-mode="invert"\` or a registered mode from the Manifest (\`data-color-mode="sepia" | "dark" | "dim"\`). Never duplicate styles with \`dark:*\` modifiers.
 5. Respect scope boundaries strictly: never use \`Scope "landing" ONLY\` tokens (\`hero-glow\`) inside App UI (\`src/app/(app)/**\`, \`src/components/app/**\`) or \`Scope "app" ONLY\` tokens (\`rail-bg\`) inside Marketing pages.
-6. After editing UI files, run \`npm run verify:design:fast\` and fix every reported violation before finishing.
+6. After editing UI files, run \`${CANONICAL_VERIFY_CMD}\` and fix every reported violation before finishing.
 `;
 
 const TYPOGRAPHY_SKILL = `---
@@ -43,13 +48,14 @@ description: Always activate when authoring UI headings, body copy, labels, font
 ---
 
 Before adding or editing any typography styling:
-1. Read lines 1-20 (the UI Typography Contract Manifest) of \`styles/type/type.generated.css\` (or \`src/styles/type/type.generated.css\`).
+
+1. Read lines 1-20 (the UI Typography Contract Manifest) of \`styles/type/type.generated.css\` (or \`src/styles/type/type.generated.css\`) and \`type.contract.json\` for registered roles and scopes.
 2. Semantic UI HTML first: use bare \`<h1>\`–\`<h6>\`, \`<p>\`, \`<small>\`, and \`<code>\` without size, leading, or tracking utilities.
 3. For compact UI chrome or when visual hierarchy differs from HTML outline (e.g., an \`<h2>\` styled as an eyebrow), apply a registered \`data-type-role\` from the Manifest (\`title-sm\`, \`body-sm\`, \`body-xs\`, \`mono-sm\`, \`label\`, \`caption\`, \`eyebrow\`).
 4. Keep Markdown prose strictly separate: wrap long-form articles, docs, and MDX output in \`.typeset\` (handled by the dedicated prose stylesheet; never annotate Markdown prose with UI \`data-type-role\` attributes). When slotting an interactive UI component inside \`.typeset\`, wrap that component in \`data-type-resume\`.
 5. Never write raw \`font-size\`, \`line-height\`, \`letter-spacing\`, or Tailwind sizing classes (\`text-xs\`..\`text-9xl\`, \`text-[...]\`, \`leading-*\`, \`tracking-*\`). Color, alignment, wrapping, and truncation utilities (\`text-muted-foreground\`, \`text-center\`, \`text-balance\`, \`truncate\`, \`line-clamp-*\`) are permitted.
 6. Wrap untrusted user-generated text in \`data-type-ugc\`, and never use \`Scope "landing" ONLY\` roles (\`heroDisplay\`) inside App UI or \`Scope "app" ONLY\` roles (\`kpi\`) inside Marketing pages.
-7. After editing UI files, run \`npm run verify:design:fast\` and fix every reported violation before finishing.
+7. After editing UI files, run \`${CANONICAL_VERIFY_CMD}\` and fix every reported violation before finishing.
 `;
 
 const MOTION_SKILL = `---
@@ -58,13 +64,14 @@ description: Always activate when adding transitions, hover/press interactions, 
 ---
 
 Before adding or editing any motion or animation:
-1. Read lines 1-20 (the Motion Contract Manifest) of \`styles/motion/motion.generated.css\` (or \`src/styles/motion/motion.generated.css\`).
+
+1. Read lines 1-20 (the Motion Contract Manifest) of \`styles/motion/motion.generated.css\` (or \`src/styles/motion/motion.generated.css\`) and \`motion.contract.json\` for registered utilities, adapters, and presets.
 2. Silence is default: do not animate static layouts, headings, or containers without functional purpose.
 3. CSS first (~80% of UI): use registered atomic utilities (\`motion-instant\`, \`motion-micro\`, \`motion-press\`, \`motion-spring-snappy\`) or \`data-motion-adapter="surface | overlay"\` for Radix/Popover overlays. \`motion-press\` composes cleanly with \`motion-micro\` and \`motion-spring-*\`.
 4. JS physics (interruptible gestures, unmount choreography, \`layoutId\`): import from \`styles/motion/motion.generated.ts\` (or \`src/styles/motion/motion.generated.ts\`: \`motionPresets.surface("bottom", { style })\`, \`motionPresets.drawer("right")\`, \`motionPresets.overlay\`, \`getMotionPresets("landing")\`, \`motionSprings.snappy\`, \`staggerDelay\`). Ensure root wraps \`<MotionConfig reducedMotion="user">\`.
 5. Never write \`transition-all\`, \`transition: all\`, raw \`duration-*\` / \`ease-*\`, arbitrary timing brackets (\`duration-[...]\`), layout animations (\`width\`, \`height\`, \`top\`, \`left\`, \`margin\`, \`padding\`), inline magic spring numbers (\`stiffness: 350\`), or \`0.001ms !important\` resets.
 6. Respect scope boundaries strictly: never use \`data-motion-hero\` or \`motionLandingPresets.reveal\` inside App UI (\`src/app/(app)/**\`, \`src/components/app/**\`). Above-the-fold hero entries must use CSS-only \`data-motion-hero\` (never JS \`opacity: 0\` initial state).
-7. After editing UI files, run \`npm run verify:design:fast\` and fix every reported violation before finishing.
+7. After editing UI files, run \`${CANONICAL_VERIFY_CMD}\` and fix every reported violation before finishing.
 `;
 
 const UI_PORT_SKILL = `---
@@ -73,11 +80,12 @@ description: Always activate when pasting or adapting external UI components (sh
 ---
 
 When porting any external UI component into this repository:
+
 1. Replace raw color literals, default Tailwind palettes (\`bg-zinc-*\`, \`text-neutral-*\`), bare opaque \`bg-white\`/\`text-black\`, and manual \`dark:*\` color overrides with semantic color tokens from \`color.generated.css\`.
 2. Replace raw typography utilities (\`text-xs\`..\`text-9xl\`, \`text-[...]\`, \`leading-*\`, \`tracking-*\`, \`font-mono\`) with bare semantic UI tags or Compact App Micro-Scale \`data-type-role\` attributes from \`type.generated.css\`. Keep alignment, color, wrapping, and truncation utilities intact.
 3. Replace \`transition-all\`, raw \`duration-*\`/\`ease-*\`, and layout transitions with composable \`.motion-instant\`, \`.motion-micro\`, \`.motion-press\`, \`.motion-spring-*\`, or \`data-motion-adapter="surface | overlay"\`. Replace inline Framer Motion spring tuples with imports from \`motion.generated.ts\`.
 4. Replace arbitrary spacing and surface brackets (\`p-[...]\`, \`gap-[...]\`, \`rounded-[...]\`, \`shadow-[...]\`) with standard scale and \`surface.css\` tokens.
-5. Run \`npm run verify:design:fast\` in a loop and fix every reported violation until it exits with 0 violations.
+5. Run \`${CANONICAL_VERIFY_CMD}\` in a loop and fix every reported violation until it exits with 0 violations.
 `;
 
 export const SKILL_ORDER: readonly DesignSkillName[] = [

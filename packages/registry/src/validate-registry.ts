@@ -12,6 +12,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { CANONICAL_VERIFY_CMD } from "@satisium/design-checker";
 import { DEFAULT_REGISTRY_DIST_DIR } from "./build-registry.js";
 import {
   DS_ITEM_ORDER,
@@ -139,6 +140,84 @@ function listAllFilesRecursive(dir: string, prefix = ""): string[] {
   return out.sort();
 }
 
+interface ParsedHeaderRule {
+  readonly pattern: string;
+  readonly host: string;
+  readonly pathPattern: string;
+  readonly headerNames: ReadonlySet<string>;
+}
+
+function parseHeaderRules(headersText: string): ParsedHeaderRule[] {
+  const rules: ParsedHeaderRule[] = [];
+  let current: {
+    pattern: string;
+    host: string;
+    pathPattern: string;
+    headerNames: Set<string>;
+  } | null = null;
+
+  for (const rawLine of headersText.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+
+    if (!/^\s/.test(rawLine)) {
+      const urlMatch = /^(https?:\/\/[^/]+)(\/.*)$/.exec(trimmed);
+      const host = urlMatch?.[1] ?? "";
+      const pathPattern = urlMatch?.[2] ?? trimmed;
+      current = { pattern: trimmed, host, pathPattern, headerNames: new Set() };
+      rules.push(current);
+    } else if (current) {
+      const colonIdx = trimmed.indexOf(":");
+      if (colonIdx > 0) {
+        const name = trimmed.slice(0, colonIdx).trim().toLowerCase();
+        if (name && !name.startsWith("!")) {
+          current.headerNames.add(name);
+        }
+      }
+    }
+  }
+  return rules;
+}
+
+function pathPatternsOverlap(a: string, b: string): boolean {
+  if (a === b) return true;
+  const aPrefix = a.endsWith("*") ? a.slice(0, -1) : null;
+  const bPrefix = b.endsWith("*") ? b.slice(0, -1) : null;
+  if (aPrefix !== null && b.startsWith(aPrefix)) return true;
+  if (bPrefix !== null && a.startsWith(bPrefix)) return true;
+  if (
+    aPrefix !== null &&
+    bPrefix !== null &&
+    (aPrefix.startsWith(bPrefix) || bPrefix.startsWith(aPrefix))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function findOverlappingHeaderRules(headersText: string): string[] {
+  const rules = parseHeaderRules(headersText);
+  const conflicts: string[] = [];
+  for (let i = 0; i < rules.length; i += 1) {
+    const r1 = rules[i];
+    if (!r1) continue;
+    for (let j = i + 1; j < rules.length; j += 1) {
+      const r2 = rules[j];
+      if (!r2) continue;
+      if (r1.host !== r2.host) continue;
+      if (!pathPatternsOverlap(r1.pathPattern, r2.pathPattern)) continue;
+      for (const h of r1.headerNames) {
+        if (r2.headerNames.has(h)) {
+          conflicts.push(
+            `dist/_headers overlapping rules "${r1.pattern}" and "${r2.pattern}" both set header "${h}" (Cloudflare Pages appends duplicates).`,
+          );
+        }
+      }
+    }
+  }
+  return conflicts;
+}
+
 /**
  * Validates all 7 Stage 1 conformance gates (`registry-strategy.md` v1.1 §9 & `state-2.md` §5.2–5.3)
  * plus live `shadcn registry validate` execution against `dist/ds/registry.json`.
@@ -193,6 +272,7 @@ export function validateStaticRegistry(
     if (!headersText.includes("https://:project.pages.dev/*")) {
       errors.push("dist/_headers missing https://:project.pages.dev/* noindex rule.");
     }
+    errors.push(...findOverlappingHeaderRules(headersText));
   }
 
   const robotsPath = join(absDist, "robots.txt");
@@ -322,9 +402,34 @@ export function validateStaticRegistry(
       if (file.path === "scripts/check-design-contract.mjs") {
         checkerContents.add(file.content);
       }
+      if (file.path.endsWith("/SKILL.md")) {
+        if (!file.content.includes(CANONICAL_VERIFY_CMD)) {
+          errors.push(
+            `ds/${name}.json skill "${file.path}" must reference "${CANONICAL_VERIFY_CMD}".`,
+          );
+        }
+        if (file.content.includes("verify:design:fast")) {
+          errors.push(
+            `ds/${name}.json skill "${file.path}" must not reference non-existent "verify:design:fast".`,
+          );
+        }
+        if (/satisium/i.test(file.content)) {
+          errors.push(`ds/${name}.json skill "${file.path}" must remain 100% unbranded.`);
+        }
+      }
       if (!stagedFiles.has(file.path)) {
         stagedFiles.set(file.path, file.content);
       }
+    }
+
+    if (doc.docs.includes("verify:design:fast")) {
+      errors.push(`ds/${name}.json docs must not reference non-existent "verify:design:fast".`);
+    }
+    if (
+      doc.files.some((f) => f.path === "scripts/check-design-contract.mjs") &&
+      !doc.docs.includes(CANONICAL_VERIFY_CMD)
+    ) {
+      errors.push(`ds/${name}.json docs must reference "${CANONICAL_VERIFY_CMD}".`);
     }
   }
 
