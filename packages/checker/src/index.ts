@@ -1,5 +1,6 @@
-export const CHECKER_PACKAGE_STATUS = "rules-ready" as const;
+export const CHECKER_PACKAGE_STATUS = "ready" as const;
 
+export { buildStandaloneChecker } from "./build-checker.js";
 export {
   ContractVersionMismatchError,
   DEFAULT_CHECKER_IGNORE_PATHS,
@@ -35,6 +36,15 @@ export { checkMotionRules, type MotionRuleOptions } from "./rules/motion.js";
 export { checkShadcnGuardRules } from "./rules/shadcn-guard.js";
 export { checkSurfaceRules } from "./rules/surface-spacing.js";
 export { checkTypographyRules, type TypographyRuleOptions } from "./rules/typography.js";
+export { runChecker, type RunCheckerOptions, type RunCheckerResult } from "./runner.js";
+export {
+  getAllSkillTemplates,
+  getSkillTemplate,
+  SKILL_ORDER,
+  SKILL_TEMPLATES,
+  type DesignSkillName,
+  type DesignSkillTemplate,
+} from "./templates/skills.js";
 export type {
   CheckerSocket,
   ClassToken,
