@@ -135,6 +135,15 @@ export type {
   TypeTarget,
   Woff2Decompressor,
 } from "./type/types.js";
+export { tailwindV4MotionAdapter } from "./motion/adapters/tailwind-v4.js";
+export {
+  compileMotion,
+  DEFAULT_MOTION_IGNORE_PATHS,
+  TIER1_REQUIRED_CURVES,
+  TIER1_REQUIRED_INTENTS,
+  TIER1_REQUIRED_SPRINGS,
+  type CompileMotionOptions,
+} from "./motion/compile-motion.js";
 export {
   decimateLinearPoints,
   evaluateSpringAnalytical,
