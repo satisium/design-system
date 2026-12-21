@@ -26,7 +26,10 @@ function validateSurfaceRadius(raw: unknown): string {
   return trimmed;
 }
 
-/** Thin static template generator for Surface v1.3 (`styles/surface.css`). */
+/**
+ * @deprecated Use `compileSurfaceV2` (Surface Compiler v2.0) for new projects.
+ * Thin static template generator for Surface v1.3 (`styles/surface.css`).
+ */
 export function compileSurface(
   resolvedChain: ReadonlyArray<SurfaceConfig | undefined | null> = [],
 ): CompileResult<{ readonly radius: string; readonly specVersion: typeof SURFACE_SPEC_VERSION }> {

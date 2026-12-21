@@ -78,6 +78,13 @@ export interface MotionScopeConfig {
   readonly exclusiveIntents?: Readonly<Record<string, MotionIntentConfig>>;
 }
 
+export interface MotionPanelIntentConfig {
+  readonly flankMs?: number;
+  readonly collapseMs?: number;
+  readonly stageMs?: number;
+  readonly curve?: string;
+}
+
 export interface MotionConfig {
   readonly preset?: string;
   readonly extends?: string | readonly string[];
@@ -91,6 +98,7 @@ export interface MotionConfig {
   readonly springs: Readonly<Record<string, SpringConfig>>;
   readonly curves: Readonly<Record<string, MotionCurveInput>>;
   readonly intents: Readonly<Record<string, MotionIntentConfig>>;
+  readonly panel?: MotionPanelIntentConfig;
   readonly scopes?: Readonly<Record<string, MotionScopeConfig>>;
   readonly ignorePaths?: readonly string[];
 }
@@ -106,7 +114,7 @@ export interface MotionScopeSidecar {
 
 export interface MotionContractSidecar extends ContractSidecarBase {
   readonly socket: "motion";
-  readonly specVersion: "1.6";
+  readonly specVersion: "1.7";
   readonly tailwindV4Enabled: boolean;
   readonly scopes: Readonly<Record<string, MotionScopeSidecar>>;
   readonly ignorePaths: readonly string[];
@@ -118,7 +126,7 @@ export interface ResolvedMotionCurve {
 }
 
 export interface ResolvedMotionIR {
-  readonly specVersion: "1.6";
+  readonly specVersion: "1.7";
   readonly presetName: string;
   readonly baseScope: string;
   readonly exitRatio: number;

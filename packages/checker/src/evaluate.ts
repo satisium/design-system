@@ -61,7 +61,11 @@ export function evaluateLexedFile(
       );
     }
     if (contracts.surfaceCssPresent) {
-      raw.push(...checkSurfaceRules(lexed, normPath));
+      raw.push(
+        ...checkSurfaceRules(lexed, normPath, {
+          contract: contracts.surface?.contract,
+        }),
+      );
     }
   }
 

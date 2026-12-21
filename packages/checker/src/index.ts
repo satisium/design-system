@@ -15,6 +15,7 @@ export {
   type LoadedSocketContract,
   type MotionScopeContract,
   type MotionSidecarContract,
+  type SurfaceSidecarContract,
   type TypeScopeContract,
   type TypeSidecarContract,
   type WorkspaceContracts,
@@ -34,7 +35,7 @@ export {
 } from "./rules/helpers.js";
 export { checkMotionRules, type MotionRuleOptions } from "./rules/motion.js";
 export { checkShadcnGuardRules } from "./rules/shadcn-guard.js";
-export { checkSurfaceRules } from "./rules/surface-spacing.js";
+export { checkSurfaceRules, type SurfaceRuleOptions } from "./rules/surface-spacing.js";
 export { checkTypographyRules, type TypographyRuleOptions } from "./rules/typography.js";
 export { runChecker, type RunCheckerOptions, type RunCheckerResult } from "./runner.js";
 export {

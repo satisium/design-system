@@ -118,6 +118,68 @@ export interface TypeAdaptersConfig {
   readonly tailwindV4?: boolean | TailwindV4TypeAdapterOptions;
 }
 
+export interface TypesetHeadingScaleEntry {
+  readonly size?: number;
+  readonly leading?: number;
+  readonly weight?: number;
+  readonly tracking?: string;
+  readonly textWrap?: string;
+  readonly muted?: boolean;
+  readonly marginTop?: string;
+  readonly marginBottom?: string;
+  readonly paddingBottom?: string;
+}
+
+export interface TypesetConfig {
+  readonly selector?: string;
+  readonly fonts?: {
+    readonly body?: string;
+    readonly heading?: string;
+    readonly mono?: string;
+  };
+  readonly scale?: {
+    readonly body?: { readonly size?: number; readonly leading?: number };
+    readonly h1?: TypesetHeadingScaleEntry;
+    readonly h2?: TypesetHeadingScaleEntry;
+    readonly h3?: TypesetHeadingScaleEntry;
+    readonly h4?: TypesetHeadingScaleEntry;
+    readonly h5?: TypesetHeadingScaleEntry;
+    readonly h6?: TypesetHeadingScaleEntry;
+  };
+  readonly rhythm?: {
+    readonly paragraphGap?: string;
+    readonly listGap?: string;
+    readonly listItemGap?: string;
+    readonly listIndent?: string;
+    readonly hrGap?: string;
+    readonly scrollMarginTop?: string;
+  };
+  readonly blockquote?: {
+    readonly italic?: boolean;
+    readonly markerWidth?: string;
+    readonly paddingLeft?: string;
+    readonly marginTop?: string;
+  };
+  readonly code?: {
+    readonly inlineScale?: string;
+    readonly inlineRadius?: string;
+    readonly blockSize?: number;
+    readonly blockLeading?: number;
+    readonly blockRadius?: string;
+    readonly blockPadding?: string;
+  };
+  readonly links?: { readonly underlineOffset?: string };
+  readonly table?: {
+    readonly fontSize?: number;
+    readonly padding?: string;
+    readonly outerRadius?: string;
+    readonly innerRadius?: string;
+    readonly cellPadding?: string;
+    readonly headerPadding?: string;
+    readonly cellLeading?: number;
+  };
+}
+
 export interface TypeConfig {
   readonly preset?: string;
   readonly extends?: string | readonly string[];
@@ -132,6 +194,7 @@ export interface TypeConfig {
   readonly tags: Readonly<Record<string, TypeTagStyleConfig>>;
   readonly roles: Readonly<Record<string, TypeRoleStyleConfig>>;
   readonly scopes?: Readonly<Record<string, TypeScopeConfig>>;
+  readonly typeset?: TypesetConfig;
   readonly ignorePaths?: readonly string[];
 }
 

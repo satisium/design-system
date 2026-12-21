@@ -17,7 +17,7 @@ const SCRIPT_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]
 const MARKUP_EXTENSIONS = new Set([".vue", ".svelte", ".astro", ".html", ".htm"]);
 
 const IGNORE_DIRECTIVE_RE =
-  /\b(color|type|motion)-engine-ignore\s*:\s*([^\r\n*]+?)(?:\*\/|-->|$)/gi;
+  /\b(color|type|motion|surface)-engine-ignore\s*:\s*([^\r\n*]+?)(?:\*\/|-->|$)/gi;
 const CSS_PROP_RE = /^(?:--[a-zA-Z0-9_-]+|[a-z][a-z0-9-]*)$/;
 const CSS_VAR_REF_RE = /\bvar\(\s*(--[a-zA-Z0-9_-]+)/g;
 const IMPORTANT_SUFFIX_RE = /\s*!important\s*$/i;

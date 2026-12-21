@@ -56,7 +56,7 @@ function buildSpecReferenceMotionConfig(): MotionConfig {
   };
 }
 
-describe("compileMotion (Motion Engine v1.6)", () => {
+describe("compileMotion (Motion Engine v1.7)", () => {
   it("compiles docs/03 §4.1 reference config with pure W3C CSS, linear() springs, composable .motion-press, radix/popover adapters, pure-data TS, sidecar, and tailwind adapter", () => {
     const result = compileMotion([buildSpecReferenceMotionConfig()]);
 
@@ -132,7 +132,7 @@ describe("compileMotion (Motion Engine v1.6)", () => {
     // Sidecar contract JSON matches docs/03 §4.4
     expect(sidecar.contractVersion).toBe(1);
     expect(sidecar.socket).toBe("motion");
-    expect(sidecar.specVersion).toBe("1.6");
+    expect(sidecar.specVersion).toBe("1.7");
     expect(sidecar.tailwindV4Enabled).toBe(true);
     expect(sidecar.scopes["app"]).toEqual({
       paths: ["src/app/(app)/**", "src/components/app/**"],
@@ -215,5 +215,37 @@ describe("compileMotion (Motion Engine v1.6)", () => {
         },
       ]),
     ).toThrowError(DesignSystemError);
+  });
+
+  it("emits built-in panel intent, withReducedBlur(), and avoids -0 when surface.distancePx is 0", () => {
+    const base = buildSpecReferenceMotionConfig();
+    const res = compileMotion([
+      {
+        ...base,
+        curves: {
+          ...base.curves,
+          sheet: [0.32, 0.72, 0, 1],
+        },
+        intents: {
+          ...base.intents,
+          surface: { spring: "snappy", scale: 0.96, distancePx: 0 },
+        },
+        panel: { flankMs: 360, collapseMs: 400, stageMs: 440, curve: "sheet" },
+      },
+    ]);
+
+    const css = res.files["styles/motion/motion.generated.css"]!;
+    const ts = res.files["styles/motion/motion.generated.ts"]!;
+
+    expect(css).toContain("--motion-panel-flank: 360ms;");
+    expect(css).toContain("--motion-panel-collapse: 400ms;");
+    expect(css).toContain("--motion-panel-stage: 440ms;");
+    expect(css).toContain("--motion-panel-ease: var(--motion-curve-sheet);");
+    expect(ts).toContain("export const motionPanelTransitions = {");
+    expect(ts).toContain('flank: { duration: 0.36, ease: motionCurves["sheet"] }');
+    expect(ts).toContain("export function withReducedBlur<");
+    expect(ts).not.toContain("-0,");
+    expect(ts).toContain('bottom: { x: 0, y: 0, origin: "top center" },');
+    expect(ts).toContain('right: { x: 0, y: 0, origin: "left center" },');
   });
 });

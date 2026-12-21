@@ -1,13 +1,18 @@
 
 **Document Type:** Production System Architecture, Compiler & Preset Conformance Specification
 
-**Version:** 1.9 (Final Locked Production Specification — Strict UI-vs-Prose Separation + Pure Web Platform Core + Host Loader / Pure Compiler Split + Single-Baseline `.woff2` SFNT Metric Calibration & `hostVar` / Google Fonts Provisioning + Safe Selector Quarantine Default / Opt-In `@scope` + Compact App Micro-Scale + N-Scope Role Isolation + Quarantined Unitless Script Safety + `type.contract.json` Sidecar + 100% Unbranded Consumer Contract)
+**Version:** 1.9 + Typeset Compiler v1.0 (Production Specification — Strict UI-vs-Prose Separation + Pure Web Platform Core + Host Loader / Pure Compiler Split + Single-Baseline `.woff2` SFNT Metric Calibration & `hostVar` / Google Fonts Provisioning + Safe Selector Quarantine Default / Opt-In `@scope` + Compact App Micro-Scale + N-Scope Role Isolation + Optional `typeset` Prose Compiler + Quarantined Unitless Script Safety + `type.contract.json` Sidecar + 100% Unbranded Consumer Contract)
 
 **Target Audience:** Design Engineers, Frontend Architects, Design Systems Leads, Platform Engineers, AI Coding Agents
 
 **Runtime Footprint:** 0 KB JavaScript (100% Pure W3C CSS Core Contract + Static `type.preload.json` Manifest)
 
 **Distribution Model:** Strict Copy-Owned, 100% Unbranded Source Files via Open Static JSON Registry (`shadcn` `registry-item.json` Schema — Zero Runtime `node_modules` Dependencies)
+
+> [!NOTE]
+> **Typeset Compiler v1.0 Addendum:** `type.config.ts` now accepts an optional `typeset` block compiled by `compileTypeset()` into quarantined `styles/typeset.css` (imported in `@layer type.base`, before `type.generated.css`). It replaces `@tailwindcss/typography`, consumes `--type-font-*`, semantic color tokens, `--surface-radius-*`, and `--motion-*` timings, and isolates embedded interactive UI islands via `:not([data-type-resume], [data-type-resume] *)`. When `typeset` is omitted, zero bytes are emitted.
+>
+> **Authoring Convention (`eyebrow`):** Use normal-case `sans` (`transform: "none"`) for `eyebrow` / section labels rather than forced uppercase monospace so UI rhythm stays calm across app, docs, and landing scopes.
 
 ## 0. Project Context, Architectural Boundaries & Explicit Non-Goals
 

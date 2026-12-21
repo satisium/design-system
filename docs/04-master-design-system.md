@@ -2,13 +2,20 @@
 
 **Document Type:** Master System Architecture, Cross-Socket Contract, UX/DX, Governance & Preset Conformance Specification
 
-**Version:** 1.5 (Final Locked Production Standard — Unifying **Color v1.6**, **UI Typography v1.9**, **Motion v1.6**, **Layered Static Surface Contract v1.3**, Native Spacing/Layout, Host Loader / Pure Compiler Split, `*.contract.json` (`contractVersion: 1`) Sidecar Governance, Standalone `/ds/guard.json` Anti-Drift Wedge & 100% Unbranded Consumer Contract)
+**Version:** 2.0 (Production Standard — Unifying **Color v1.6**, **UI Typography v1.9 + Typeset v1.0**, **Motion v1.7**, **Surface Compiler v2.0** (with v1.3 fallback), Native Spacing/Layout, 3 Canonical Scopes (`app | docs | landing`), Host Loader / Pure Compiler Split, `*.contract.json` (`contractVersion: 1`) Sidecar Governance, Standalone `/ds/guard.json` Anti-Drift Wedge, **6 AI Skills**, & 100% Unbranded Consumer Contract)
 
 **Target Audience:** Design Engineers, Frontend Architects, Design Systems Leads, Platform Engineers, AI Coding Agents
 
 **Runtime Footprint:** 0 KB JavaScript Default (100% Pure W3C CSS Core) + ~1 KB Opt-In Pure-Data TypeScript Physics Module (`motion.generated.ts`, Zero Imports)
 
 **Distribution Model:** Strict Copy-Owned, 100% Unbranded Source Files via Open Static JSON Registry (`shadcn` `registry-item.json` Schema — Zero Runtime `node_modules` Dependencies)
+
+> [!NOTE]
+> **v2.0 Architecture Summary:**
+> - **4 Compiled Sockets + Optional Typeset:** `color` (`color.generated.css`, `color.contract.json`, `color.tailwind.css`), `type` (`type.generated.css`, `type.preload.json`, `type.contract.json`, `type.tailwind.css` + optional quarantined `styles/typeset.css` in `@layer type.base`), `motion` (`motion.generated.css`, `motion.generated.ts`, `motion.contract.json`, `motion.tailwind.css`), and `surface` v2.0 (`surface.generated.css`, `surface.contract.json`, `surface.tailwind.css`). Legacy flat `surface.css` v1.3 remains supported when a minimal `{ radius }` config is supplied.
+> - **3 Canonical Scopes:** `app`, `docs`, and `landing` (`data-color-scope`, `data-type-scope`, `data-motion-scope`).
+> - **6 AI Skills:** `design-contract`, `color`, `typography`, `motion`, `surface`, and `ui-port`.
+> - **Surface Spec:** See [docs/07-surface-spec.md](./07-surface-spec.md) for full Surface v2.0 configuration, elevation modes, border policy, glass/layers/roles, and checker rules.
 
 ---
 

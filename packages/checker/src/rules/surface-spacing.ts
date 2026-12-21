@@ -1,35 +1,133 @@
+import type { SurfaceSidecarContract } from "../contracts.js";
 import { isIgnoredLine } from "../lexer.js";
 import type { LexedFile, Violation } from "../types.js";
 import { parseTailwindToken } from "./helpers.js";
 
 export const TW_ARBITRARY_SURFACE_RE =
   /^(?:rounded(?:-(?:t|r|b|l|tl|tr|br|bl|s|e|ss|se|es|ee))?|shadow)-\[.+\]$/;
+export const TW_DEAD_BOX_SHADOW_RE = /^shadow-(?:2xs|xs|sm|md|lg|xl|2xl|inner)$/;
+export const TW_RAW_DROP_SHADOW_RE = /^drop-shadow-(?:xs|sm|md|lg|xl|2xl)$/;
+export const TW_ARBITRARY_Z_RE = /^z-\[.+\]$/;
+export const TW_RAW_BACKDROP_BLUR_RE = /^backdrop-blur-(?:xs|sm|md|lg|xl|2xl|3xl)$/;
+export const TW_BORDER_CLASS_RE = /^border(?:-(?:t|r|b|l|x|y|s|e|2|4))?$/;
+
+export interface SurfaceRuleOptions {
+  readonly contract?: SurfaceSidecarContract;
+}
 
 /**
- * Evaluates static `surface.css` v1.3 bracket hygiene (`rounded-[...]`, `shadow-[...]`).
- * Gated strictly on `styles/surface.css` or `src/styles/surface.css` presence on disk
- * (zero coupling to `motion.contract.json`).
+ * Evaluates Surface v1.3 (`surface.css`) and Surface v2.0 (`surface.contract.json`) rules:
+ * - Always enforces `surface/arbitrary-bracket` (`rounded-[...]`, `shadow-[...]`).
+ * - When a v2.0 sidecar is present, enforces `dead-box-shadow`, `manual-dark-drop-shadow`,
+ *   `raw-drop-shadow`, `arbitrary-z-index`, `raw-backdrop-blur`, and `border-policy`.
  */
-export function checkSurfaceRules(lexed: LexedFile, relPath: string): Violation[] {
+export function checkSurfaceRules(
+  lexed: LexedFile,
+  relPath: string,
+  options: SurfaceRuleOptions = {},
+): Violation[] {
   const violations: Violation[] = [];
+  const contract = options.contract;
+
+  const isSuppressed = (line: number): boolean =>
+    isIgnoredLine(lexed.ignoreDirectives, "surface", line) ||
+    isIgnoredLine(lexed.ignoreDirectives, "color", line) ||
+    isIgnoredLine(lexed.ignoreDirectives, "motion", line);
+
+  const push = (
+    line: number,
+    rule: string,
+    message: string,
+    severity: "error" | "warning" = "error",
+  ): void => {
+    if (isSuppressed(line)) return;
+    violations.push({
+      filePath: relPath,
+      line,
+      socket: "surface",
+      rule,
+      severity,
+      message,
+    });
+  };
+
+  const hasLayers = Boolean(contract?.layers && Object.keys(contract.layers).length > 0);
+  const hasGlassBlur = Boolean(contract?.glass?.blurSteps?.length);
+  const deadBoxShadows =
+    contract !== undefined &&
+    (contract.elevation?.zeroDefaultShadows === true || contract.elevation?.mode !== "box");
+  const isDropMode = contract?.elevation?.mode === "drop";
+  const isDropDarkNone = isDropMode && contract?.elevation?.darkMode === "none";
+  const borderDefaultNone = contract?.borders?.default === "none";
+  const borderSeverity = contract?.borders?.severity ?? "warning";
 
   for (const cls of lexed.classTokens) {
     const parsed = parseTailwindToken(cls.token);
-    if (!TW_ARBITRARY_SURFACE_RE.test(parsed.base)) continue;
-    if (
-      isIgnoredLine(lexed.ignoreDirectives, "color", cls.line) ||
-      isIgnoredLine(lexed.ignoreDirectives, "motion", cls.line)
-    ) {
+
+    if (TW_ARBITRARY_SURFACE_RE.test(parsed.base)) {
+      push(
+        cls.line,
+        "surface/arbitrary-bracket",
+        `Arbitrary surface bracket "${cls.token}". Use derived surface radius/shadow tokens instead.`,
+      );
       continue;
     }
-    violations.push({
-      filePath: relPath,
-      line: cls.line,
-      socket: "surface",
-      rule: "surface/arbitrary-bracket",
-      severity: "error",
-      message: `Arbitrary surface bracket "${cls.token}". Use surface.css radius/shadow tokens instead.`,
-    });
+
+    if (!contract) continue;
+
+    if (deadBoxShadows && TW_DEAD_BOX_SHADOW_RE.test(parsed.base)) {
+      push(
+        cls.line,
+        "surface/dead-box-shadow",
+        `Box-shadow "${cls.token}" is disabled by surface.config.ts (zeroDefaultShadows/mode).`,
+      );
+      continue;
+    }
+
+    if (isDropDarkNone && cls.token === "dark:drop-shadow-none") {
+      push(
+        cls.line,
+        "surface/manual-dark-drop-shadow",
+        'Manual "dark:drop-shadow-none" override. Use surface-drop-* tokens instead.',
+      );
+      continue;
+    }
+
+    if (isDropMode && TW_RAW_DROP_SHADOW_RE.test(parsed.base)) {
+      push(
+        cls.line,
+        "surface/raw-drop-shadow",
+        `Raw "${cls.token}". Use registered surface-drop-* tokens instead.`,
+      );
+      continue;
+    }
+
+    if (hasLayers && TW_ARBITRARY_Z_RE.test(parsed.base)) {
+      push(
+        cls.line,
+        "surface/arbitrary-z-index",
+        `Arbitrary z-index "${cls.token}". Use a registered surface-z-* layer token.`,
+      );
+      continue;
+    }
+
+    if (hasGlassBlur && TW_RAW_BACKDROP_BLUR_RE.test(parsed.base)) {
+      push(
+        cls.line,
+        "surface/raw-backdrop-blur",
+        `Raw "${cls.token}". Use a registered surface-glass-* token instead.`,
+      );
+      continue;
+    }
+
+    if (borderDefaultNone && TW_BORDER_CLASS_RE.test(parsed.base)) {
+      push(
+        cls.line,
+        "surface/border-policy",
+        `Border utility "${cls.token}" violates borders.default="none" (annotate with // surface-engine-ignore: <reason> if intentional).`,
+        borderSeverity,
+      );
+    }
   }
 
   return violations;
