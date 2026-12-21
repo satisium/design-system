@@ -1,7 +1,12 @@
 import { resolveMatchedScopes, type ColorSidecarContract } from "../contracts.js";
 import { isIgnoredLine } from "../lexer.js";
 import type { LexedFile, Violation } from "../types.js";
-import { parseTailwindToken } from "./helpers.js";
+import {
+  isBrandMarkPath,
+  isModulesShowcasePath,
+  isPrimitiveUiPath,
+  parseTailwindToken,
+} from "./helpers.js";
 
 export const RAW_COLOR_LITERAL_RE = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\s*\(/i;
 
@@ -13,6 +18,9 @@ export const TW_ARBITRARY_COLOR_RE =
 
 export const TW_BARE_BW_OPAQUE_RE = /^(?:bg|text|border|ring|fill|stroke)-(?:white|black)$/;
 export const TW_BARE_BW_SCRIM_RE = /^(?:bg|text|border|ring|fill|stroke)-(?:white|black)\/\d+$/;
+export const TW_BRAND_COLOR_RE = /^(?:text|bg|border|ring|fill|stroke)-brand(?:\/.+)?$/;
+const INTERACTIVE_VARIANT_RE =
+  /^(?:hover|focus|focus-visible|focus-within|active|group-hover|group-focus|data-.+|aria-.+)$/;
 
 const CSS_COLOR_PROPERTIES = new Set([
   "color",
@@ -188,6 +196,10 @@ export function checkColorRules(
 
   // 4. Opt-in Tailwind v4 color rules
   if (tailwindActive) {
+    const isPrimitiveUi = isPrimitiveUiPath(relPath);
+    const isModulesShowcase = isModulesShowcasePath(relPath);
+    const isBrandMark = isBrandMarkPath(relPath);
+
     for (const cls of lexed.classTokens) {
       const parsed = parseTailwindToken(cls.token);
       if (TW_DEFAULT_PALETTE_RE.test(parsed.base)) {
@@ -222,11 +234,79 @@ export function checkColorRules(
         );
         continue;
       }
+      if (
+        !isPrimitiveUi &&
+        !isModulesShowcase &&
+        !isBrandMark &&
+        TW_BRAND_COLOR_RE.test(parsed.base)
+      ) {
+        push(
+          cls.line,
+          "color/no-brand-on-generic-ui",
+          `Avoid "${cls.token}" on generic UI controls; reserve "brand" tokens for logos/brand marks and use "primary" or "foreground" — see .agents/skills/color/SKILL.md §5.`,
+        );
+        continue;
+      }
       if (parsed.variants.includes("dark") && isTailwindColorUtility(parsed.base)) {
         push(
           cls.line,
           "color/manual-dark-override",
           `Manual dark:* color override "${cls.token}". Semantic tokens adapt automatically across modes; use data-color-mode="invert" for local inversion.`,
+        );
+      }
+    }
+
+    for (const group of lexed.classGroups) {
+      if (!isPrimitiveUi && !isModulesShowcase) {
+        const fgByVariant = new Map<string, number>();
+        const bgByVariant = new Map<string, number>();
+        for (const tok of group.tokens) {
+          const parsed = parseTailwindToken(tok.token);
+          const vKey = parsed.variants.join(":");
+          if (parsed.base === "bg-foreground" && !fgByVariant.has(vKey)) {
+            fgByVariant.set(vKey, tok.line);
+          } else if (parsed.base === "text-background" && !bgByVariant.has(vKey)) {
+            bgByVariant.set(vKey, tok.line);
+          }
+        }
+        for (const [vKey, fgLine] of fgByVariant.entries()) {
+          if (bgByVariant.has(vKey)) {
+            push(
+              fgLine,
+              "color/no-foreground-cta-swap",
+              'Do not pair "bg-foreground text-background" on interactive controls/CTAs; use "bg-primary text-primary-foreground" or "data-color-mode=\\"invert\\"" — see .agents/rules/design.md §3.',
+            );
+            break;
+          }
+        }
+      }
+
+      const bgSurfaceTokens: Array<{
+        base: "bg-background" | "bg-card";
+        line: number;
+        raw: string;
+        interactive: boolean;
+      }> = [];
+      for (const tok of group.tokens) {
+        const parsed = parseTailwindToken(tok.token);
+        if (parsed.base === "bg-background" || parsed.base === "bg-card") {
+          bgSurfaceTokens.push({
+            base: parsed.base,
+            line: tok.line,
+            raw: tok.token,
+            interactive: parsed.variants.some((v) => INTERACTIVE_VARIANT_RE.test(v)),
+          });
+        }
+      }
+      const bgBase = bgSurfaceTokens.find((t) => t.base === "bg-background");
+      const cardBase = bgSurfaceTokens.find((t) => t.base === "bg-card");
+      if (bgBase && cardBase && (bgBase.interactive || cardBase.interactive)) {
+        const flagged = cardBase.interactive ? cardBase : bgBase;
+        const resting = flagged === cardBase ? bgBase : cardBase;
+        push(
+          flagged.line,
+          "color/no-equal-luminance-nest",
+          `Equal-luminance surface shift "${flagged.raw}" over "${resting.raw}" lacks visual step contrast; use "bg-muted" or "bg-secondary" — see .agents/skills/color/SKILL.md §2.`,
         );
       }
     }

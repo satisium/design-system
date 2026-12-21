@@ -28,6 +28,18 @@ export interface ClassToken {
   readonly line: number;
 }
 
+export interface ClassGroup {
+  readonly tokens: readonly ClassToken[];
+  readonly line: number;
+  readonly jsxTag?: string;
+}
+
+export interface MotionConfigUsage {
+  readonly line: number;
+  readonly hasReducedMotionUser: boolean;
+  readonly isExplicitInvalid: boolean;
+}
+
 export interface InlineStyleToken {
   readonly property: string;
   readonly value: string;
@@ -61,6 +73,9 @@ export interface LexedFile {
   readonly cssLayers: readonly CssLayerStatement[];
   readonly cssDeclarations: readonly CssDeclarationToken[];
   readonly classTokens: readonly ClassToken[];
+  readonly classGroups: readonly ClassGroup[];
+  readonly rawSelectLines: readonly number[];
+  readonly motionConfigs: readonly MotionConfigUsage[];
   readonly inlineStyles: readonly InlineStyleToken[];
   readonly dataAttributes: readonly DataAttributeToken[];
   readonly cssVarRefs: readonly CssVarRefToken[];

@@ -1,15 +1,20 @@
 import type { SurfaceSidecarContract } from "../contracts.js";
 import { isIgnoredLine } from "../lexer.js";
 import type { LexedFile, Violation } from "../types.js";
-import { parseTailwindToken } from "./helpers.js";
+import { isModulesShowcasePath, isPrimitiveUiPath, parseTailwindToken } from "./helpers.js";
 
 export const TW_ARBITRARY_SURFACE_RE =
   /^(?:rounded(?:-(?:t|r|b|l|tl|tr|br|bl|s|e|ss|se|es|ee))?|shadow)-\[.+\]$/;
 export const TW_DEAD_BOX_SHADOW_RE = /^shadow-(?:2xs|xs|sm|md|lg|xl|2xl|inner)$/;
 export const TW_RAW_DROP_SHADOW_RE = /^drop-shadow-(?:xs|sm|md|lg|xl|2xl)$/;
 export const TW_ARBITRARY_Z_RE = /^z-\[.+\]$/;
+export const TW_RAW_Z_INDEX_RE = /^z-(?:10|20|30|40|50)$/;
+export const TW_ARBITRARY_LAYOUT_BRACKET_RE = /^(?:h|w|min-h|max-h|min-w|max-w|size)-\[.+\]$/;
 export const TW_RAW_BACKDROP_BLUR_RE = /^backdrop-blur-(?:xs|sm|md|lg|xl|2xl|3xl)$/;
 export const TW_BORDER_CLASS_RE = /^border(?:-(?:t|r|b|l|x|y|s|e|2|4))?$/;
+
+const PILL_BLOCKED_COMPONENTS = new Set(["Button", "Badge", "Card"]);
+const LINK_BUTTON_STYLE_RE = /^(?:h-\d+|px-[3-9]|px-1\d|py-[1-9]|bg-|motion-press$|inline-flex$)/;
 
 export interface SurfaceRuleOptions {
   readonly contract?: SurfaceSidecarContract;
@@ -61,6 +66,38 @@ export function checkSurfaceRules(
   const borderDefaultNone = contract?.borders?.default === "none";
   const borderSeverity = contract?.borders?.severity ?? "warning";
 
+  const isPrimitiveUi = isPrimitiveUiPath(relPath);
+  const isModulesShowcase = isModulesShowcasePath(relPath);
+
+  if (!isPrimitiveUi) {
+    for (const line of lexed.rawSelectLines) {
+      push(
+        line,
+        "surface/no-raw-select",
+        'Raw <select> element is forbidden in app UI. Use "@/components/ui/select" (@base-ui/react) — see .agents/rules/design.md §3.',
+      );
+    }
+
+    for (const group of lexed.classGroups) {
+      if (!group.jsxTag) continue;
+      const isDirectBlocked = PILL_BLOCKED_COMPONENTS.has(group.jsxTag);
+      const isButtonLink =
+        group.jsxTag === "Link" &&
+        group.tokens.some((tok) => LINK_BUTTON_STYLE_RE.test(parseTailwindToken(tok.token).base));
+      if (!isDirectBlocked && !isButtonLink) continue;
+
+      for (const tok of group.tokens) {
+        if (parseTailwindToken(tok.token).base === "rounded-full") {
+          push(
+            tok.line,
+            "surface/no-pill-on-ui-primitives",
+            `Avoid "rounded-full" pill shape on <${group.jsxTag}> UI primitives; use derived rounded-lg/rounded-xl radius tokens — see .agents/skills/surface/SKILL.md §4.`,
+          );
+        }
+      }
+    }
+  }
+
   for (const cls of lexed.classTokens) {
     const parsed = parseTailwindToken(cls.token);
 
@@ -73,7 +110,25 @@ export function checkSurfaceRules(
       continue;
     }
 
+    if (!isPrimitiveUi && !isModulesShowcase && TW_ARBITRARY_LAYOUT_BRACKET_RE.test(parsed.base)) {
+      push(
+        cls.line,
+        "surface/no-arbitrary-layout-brackets",
+        `Arbitrary layout/sizing bracket "${cls.token}". Use derived scale utilities or document "// surface-engine-ignore: <reason>" — see .agents/skills/surface/SKILL.md §5.`,
+      );
+      continue;
+    }
+
     if (!contract) continue;
+
+    if (hasLayers && !isPrimitiveUi && !isModulesShowcase && TW_RAW_Z_INDEX_RE.test(parsed.base)) {
+      push(
+        cls.line,
+        "surface/no-raw-z-index",
+        `Raw Tailwind z-index "${cls.token}". Use registered surface layers (.surface-z-base, .surface-z-raised, .surface-z-sticky, .surface-z-overlay, .surface-z-popover, .surface-z-modal, .surface-z-toast, .surface-z-tooltip, .surface-z-skip) — see .agents/skills/surface/SKILL.md §5.`,
+      );
+      continue;
+    }
 
     if (deadBoxShadows && TW_DEAD_BOX_SHADOW_RE.test(parsed.base)) {
       push(

@@ -36,6 +36,21 @@ export function parseTailwindToken(raw: string): ParsedTailwindToken {
   return { raw, variants, base, unsignedBase };
 }
 
+/** Returns true for primitive wrapper directories (e.g. `src/components/ui/`, `components/ui/`). */
+export function isPrimitiveUiPath(relPath: string): boolean {
+  return /(?:^|\/)components\/ui\//.test(relPath);
+}
+
+/** Returns true for standalone showcase module directories (`modules/...`). */
+export function isModulesShowcasePath(relPath: string): boolean {
+  return /^modules\//.test(relPath);
+}
+
+/** Returns true for explicit logo, brand-mark, or attribution files allowed to render `brand` tokens. */
+export function isBrandMarkPath(relPath: string): boolean {
+  return /(?:logo|brand[-_]?mark|brand[-_]?slab|attribution)/i.test(relPath);
+}
+
 /** Finds all 1-based line numbers where an exact identifier word occurs in bare code. */
 export function findIdentifierLines(bareCode: string, identifier: string): number[] {
   if (!bareCode || !identifier) return [];

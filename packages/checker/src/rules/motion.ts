@@ -158,6 +158,17 @@ export function checkMotionRules(
     );
   }
 
+  // 4b. MotionConfig reducedMotion="user" check
+  for (const mc of lexed.motionConfigs) {
+    if (mc.isExplicitInvalid) {
+      push(
+        mc.line,
+        "motion/require-motion-config",
+        '<MotionConfig> must specify reducedMotion="user" — see .agents/skills/motion/SKILL.md §4.',
+      );
+    }
+  }
+
   // 5. Opt-in Tailwind v4 motion & spacing rules
   if (tailwindActive) {
     for (const cls of lexed.classTokens) {
