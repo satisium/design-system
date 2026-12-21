@@ -1,4 +1,5 @@
 import type {
+  ClassGroup,
   ClassToken,
   CssDeclarationToken,
   CssLayerStatement,
@@ -10,6 +11,7 @@ import type {
   InlineSpringToken,
   InlineStyleToken,
   LexedFile,
+  MotionConfigUsage,
 } from "./types.js";
 
 const CSS_EXTENSIONS = new Set([".css", ".pcss", ".postcss", ".scss"]);
@@ -714,6 +716,108 @@ function parseHtmlStyleString(
   }
 }
 
+interface JsxTagSpan {
+  readonly tagName: string;
+  readonly start: number;
+  readonly end: number;
+}
+
+const JSX_OPEN_TAG_RE = /<([A-Za-z][A-Za-z0-9.]*)(?=[\s>/])/g;
+const MOTION_CONFIG_REDUCED_USER_RE =
+  /\breducedMotion\s*=\s*(?:"user"|'user'|\{\s*(?:"user"|'user')\s*\})/;
+const MOTION_CONFIG_PROP_RE = /\breducedMotion\s*=/;
+const MOTION_CONFIG_NEVER_RE =
+  /\breducedMotion\s*=\s*(?:"never"|'never'|\{\s*(?:"never"|'never')\s*\})/;
+
+function findJsxTagClose(masked: string, nameEnd: number): number {
+  let braceDepth = 0;
+  for (let i = nameEnd; i < masked.length; i++) {
+    const ch = masked[i]!;
+    if (ch === '"' || ch === "'" || ch === "`") {
+      const q = ch;
+      i += 1;
+      while (i < masked.length) {
+        if (masked[i] === "\\" && i + 1 < masked.length) {
+          i += 2;
+          continue;
+        }
+        if (masked[i] === q) break;
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === "{") {
+      braceDepth += 1;
+    } else if (ch === "}") {
+      if (braceDepth > 0) braceDepth -= 1;
+    } else if (ch === ">" && braceDepth === 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function extractJsxTagMetadata(
+  bareCode: string,
+  masked: string,
+  lineStarts: readonly number[],
+): {
+  readonly tagSpans: JsxTagSpan[];
+  readonly rawSelectLines: number[];
+  readonly motionConfigs: MotionConfigUsage[];
+} {
+  const tagSpans: JsxTagSpan[] = [];
+  const rawSelectLines: number[] = [];
+  const motionConfigs: MotionConfigUsage[] = [];
+
+  JSX_OPEN_TAG_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = JSX_OPEN_TAG_RE.exec(bareCode)) !== null) {
+    const start = match.index;
+    const prevCh = start > 0 ? bareCode[start - 1]! : "";
+    if (start > 0 && !/[\s({[?:,;=>!&|]/.test(prevCh)) continue;
+
+    const tagName = match[1]!;
+    const end = findJsxTagClose(masked, start + 1 + tagName.length);
+    if (end === -1) continue;
+
+    tagSpans.push({ tagName, start, end });
+    const line = offsetToLine(lineStarts, start);
+
+    if (tagName === "select") {
+      rawSelectLines.push(line);
+    } else if (tagName === "MotionConfig" || tagName.endsWith(".MotionConfig")) {
+      const openSlice = masked.slice(start, end + 1);
+      const hasProp = MOTION_CONFIG_PROP_RE.test(openSlice);
+      const isNever = MOTION_CONFIG_NEVER_RE.test(openSlice);
+      motionConfigs.push({
+        line,
+        hasReducedMotionUser: MOTION_CONFIG_REDUCED_USER_RE.test(openSlice),
+        isExplicitInvalid: !hasProp || isNever,
+      });
+    }
+  }
+
+  return { tagSpans, rawSelectLines, motionConfigs };
+}
+
+function findEnclosingJsxTag(tagSpans: readonly JsxTagSpan[], offset: number): string | undefined {
+  let lo = 0;
+  let hi = tagSpans.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const span = tagSpans[mid]!;
+    if (offset < span.start) {
+      hi = mid - 1;
+    } else if (offset > span.end) {
+      lo = mid + 1;
+    } else {
+      return span.tagName;
+    }
+  }
+  return undefined;
+}
+
 /** Single-pass lexer for TSX/JS/Vue/Svelte/Astro/HTML files. */
 export function lexMarkupScript(
   filePath: string,
@@ -724,6 +828,7 @@ export function lexMarkupScript(
   const cssLayers: CssLayerStatement[] = [];
   const cssDeclarations: CssDeclarationToken[] = [];
   const classTokens: ClassToken[] = [];
+  const classGroups: ClassGroup[] = [];
   const inlineStyles: InlineStyleToken[] = [];
   const dataAttributes: DataAttributeToken[] = [];
   const cssVarRefs: CssVarRefToken[] = [];
@@ -760,6 +865,13 @@ export function lexMarkupScript(
     .replace(CANVAS_COLOR_STOP_RE, preserveNewlines)
     .replace(SVG_PAINT_ATTR_RE, preserveNewlines);
 
+  // 3b. Extract JSX opening tag spans, raw <select> tags, and <MotionConfig> usages
+  const { tagSpans, rawSelectLines, motionConfigs } = extractJsxTagMetadata(
+    bareCode,
+    masked,
+    lineStarts,
+  );
+
   // 4. Extract className / class / :class attributes
   const extractedRanges: Array<[number, number]> = [];
   const overlapsExtracted = (s: number, e: number): boolean =>
@@ -770,6 +882,9 @@ export function lexMarkupScript(
   while ((match = CLASS_ATTR_START_RE.exec(masked)) !== null) {
     const valIdx = match.index + match[0].length;
     const ch = masked[valIdx];
+    const groupTokens: ClassToken[] = [];
+    const jsxTag = findEnclosingJsxTag(tagSpans, match.index);
+    const groupLine = offsetToLine(lineStarts, match.index);
     if (ch === '"' || ch === "'") {
       const q = ch;
       let end = valIdx + 1;
@@ -785,7 +900,7 @@ export function lexMarkupScript(
         masked.slice(valIdx + 1, end),
         valIdx + 1,
         lineStarts,
-        classTokens,
+        groupTokens,
         cssVarRefs,
       );
       extractedRanges.push([valIdx, end + 1]);
@@ -797,11 +912,15 @@ export function lexMarkupScript(
           valIdx + 1,
           closeIdx,
           lineStarts,
-          classTokens,
+          groupTokens,
           cssVarRefs,
         );
         extractedRanges.push([valIdx, closeIdx + 1]);
       }
+    }
+    if (groupTokens.length > 0) {
+      classTokens.push(...groupTokens);
+      classGroups.push({ tokens: groupTokens, line: groupLine, jsxTag });
     }
   }
 
@@ -811,14 +930,23 @@ export function lexMarkupScript(
     const openParen = match.index + match[0].length - 1;
     const closeParen = findMatchingDelimiter(masked, openParen, "(", ")");
     if (closeParen !== -1 && !overlapsExtracted(openParen, closeParen + 1)) {
+      const groupTokens: ClassToken[] = [];
       extractStringChunksFromExpr(
         masked,
         openParen + 1,
         closeParen,
         lineStarts,
-        classTokens,
+        groupTokens,
         cssVarRefs,
       );
+      if (groupTokens.length > 0) {
+        classTokens.push(...groupTokens);
+        classGroups.push({
+          tokens: groupTokens,
+          line: offsetToLine(lineStarts, match.index),
+          jsxTag: findEnclosingJsxTag(tagSpans, match.index),
+        });
+      }
       extractedRanges.push([openParen, closeParen + 1]);
     }
   }
@@ -905,6 +1033,9 @@ export function lexMarkupScript(
     cssLayers,
     cssDeclarations,
     classTokens,
+    classGroups,
+    rawSelectLines,
+    motionConfigs,
     inlineStyles,
     dataAttributes,
     cssVarRefs,
@@ -925,6 +1056,9 @@ export function lexFile(filePath: string, source: string): LexedFile {
       cssLayers: css.cssLayers,
       cssDeclarations: css.cssDeclarations,
       classTokens: [],
+      classGroups: [],
+      rawSelectLines: [],
+      motionConfigs: [],
       inlineStyles: [],
       dataAttributes: [],
       cssVarRefs: css.cssVarRefs,
@@ -942,6 +1076,9 @@ export function lexFile(filePath: string, source: string): LexedFile {
     cssLayers: [],
     cssDeclarations: [],
     classTokens: [],
+    classGroups: [],
+    rawSelectLines: [],
+    motionConfigs: [],
     inlineStyles: [],
     dataAttributes: [],
     cssVarRefs: [],

@@ -9,7 +9,7 @@ import {
   type WorkspaceContracts,
 } from "./contracts.js";
 import { evaluateLexedFile } from "./evaluate.js";
-import { classifyFileKind, lexFile } from "./lexer.js";
+import { classifyFileKind, isIgnoredLine, lexFile } from "./lexer.js";
 import type { Violation } from "./types.js";
 
 const PRUNED_DIRS = new Set([
@@ -137,6 +137,35 @@ function walkWorkspaceFiles(rootDir: string, ignoreRegexes: readonly RegExp[]): 
   return files;
 }
 
+function workspaceUsesMotionJs(rootDir: string): boolean {
+  const pkgPath = join(rootDir, "package.json");
+  if (!existsSync(pkgPath)) return false;
+  try {
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    return Boolean(
+      pkg.dependencies?.motion ||
+      pkg.dependencies?.["framer-motion"] ||
+      pkg.devDependencies?.motion ||
+      pkg.devDependencies?.["framer-motion"],
+    );
+  } catch {
+    return false;
+  }
+}
+
+function findRootLayoutPath(rootDir: string): string | undefined {
+  const candidates = [
+    "src/app/layout.tsx",
+    "src/app/layout.jsx",
+    "app/layout.tsx",
+    "app/layout.jsx",
+  ];
+  return candidates.find((rel) => existsSync(join(rootDir, rel)));
+}
+
 /**
  * Executes the universal design-contract checker across a workspace directory.
  * Throws `ContractVersionMismatchError` (exitCode 2) if any sidecar declares an unsupported `contractVersion`.
@@ -160,16 +189,65 @@ export function runChecker(options: RunCheckerOptions = {}): RunCheckerResult {
   // Pass empty ignorePaths into evaluateLexedFile since targetFiles are already pre-filtered with precompiled regexes
   const fastContracts: WorkspaceContracts = { ...contracts, ignorePaths: [] };
   const violations: Violation[] = [];
+  let foundReducedMotionProvider = false;
+  const touchesRootLayoutOrProvider = targetFiles.some((rel) =>
+    /(?:layout|provider)s?\.(?:tsx|jsx)$/i.test(rel),
+  );
 
   for (let i = 0; i < targetFiles.length; i++) {
     const relPath = targetFiles[i]!;
     const source = readFileSync(join(rootDir, relPath), "utf8");
     const lexed = lexFile(relPath, source);
+    if (lexed.motionConfigs.some((mc) => mc.hasReducedMotionUser)) {
+      foundReducedMotionProvider = true;
+    }
     const fileViolations = evaluateLexedFile(lexed, relPath, fastContracts, {
       warn: options.warn,
     });
     if (fileViolations.length > 0) {
       violations.push(...fileViolations);
+    }
+  }
+
+  if (
+    contracts.mode === "sidecar" &&
+    contracts.motion &&
+    !foundReducedMotionProvider &&
+    ((!options.changed && !options.staged) || touchesRootLayoutOrProvider) &&
+    workspaceUsesMotionJs(rootDir)
+  ) {
+    const rootLayoutRel = findRootLayoutPath(rootDir);
+    if (rootLayoutRel && !matchesPrecompiled(rootLayoutRel, ignoreRegexes)) {
+      // If running incrementally on --changed, also check other app/provider files on disk before flagging
+      let providerFoundOnDisk = false;
+      if (options.changed || options.staged) {
+        const allFiles = walkWorkspaceFiles(rootDir, ignoreRegexes);
+        for (const rel of allFiles) {
+          if (!/(?:layout|provider)s?\.(?:tsx|jsx)$/i.test(rel)) continue;
+          const lexed = lexFile(rel, readFileSync(join(rootDir, rel), "utf8"));
+          if (lexed.motionConfigs.some((mc) => mc.hasReducedMotionUser)) {
+            providerFoundOnDisk = true;
+            break;
+          }
+        }
+      }
+      if (!providerFoundOnDisk) {
+        const layoutLexed = lexFile(
+          rootLayoutRel,
+          readFileSync(join(rootDir, rootLayoutRel), "utf8"),
+        );
+        if (!isIgnoredLine(layoutLexed.ignoreDirectives, "motion", 1)) {
+          violations.push({
+            filePath: rootLayoutRel,
+            line: 1,
+            socket: "motion",
+            rule: "motion/require-motion-config",
+            severity: options.warn ? "warning" : "error",
+            message:
+              'Workspace uses "motion" without <MotionConfig reducedMotion="user">. Wrap root app layout/providers in <MotionConfig reducedMotion="user"> — see .agents/skills/motion/SKILL.md §4.',
+          });
+        }
+      }
     }
   }
 
