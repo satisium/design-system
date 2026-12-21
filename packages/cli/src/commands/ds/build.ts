@@ -5,8 +5,12 @@ import {
   compileColor,
   compileMotion,
   compileSurface,
+  compileSurfaceV2,
   compileType,
+  compileTypeset,
   DesignSystemError,
+  isSurfaceV2Config,
+  mergeConfigChain,
   type CompileResult,
   type Diagnostic,
   type ResolvedColorChain,
@@ -14,6 +18,8 @@ import {
   type ResolvedTypeChain,
   type SocketName,
   type SurfaceConfig,
+  type SurfaceV2Config,
+  type TypeConfig,
 } from "@satisium/design-core";
 import { atomicWriteFile } from "../../lib/atomic-write.js";
 import {
@@ -107,9 +113,17 @@ export async function runBuildCommand(
     }
 
     let compiled: CompileResult<unknown>;
+    let extraFiles: Readonly<Record<string, string>> | undefined;
     try {
       if (entry.socket === "surface") {
-        compiled = compileSurface(loaded.chain as ReadonlyArray<SurfaceConfig>);
+        const mergedSurface = mergeConfigChain<Record<string, unknown>>(
+          loaded.chain as ReadonlyArray<Record<string, unknown>>,
+        );
+        if (isSurfaceV2Config(mergedSurface)) {
+          compiled = compileSurfaceV2(mergedSurface as SurfaceV2Config);
+        } else {
+          compiled = compileSurface(loaded.chain as ReadonlyArray<SurfaceConfig>);
+        }
       } else if (entry.socket === "color") {
         compiled = compileColor(loaded.chain as ResolvedColorChain);
       } else if (entry.socket === "type") {
@@ -118,6 +132,13 @@ export async function runBuildCommand(
           loaded.fontBuffers,
           nodeWoff2Decompressor,
         );
+        const mergedType = mergeConfigChain<Record<string, unknown>>(
+          loaded.chain as ReadonlyArray<Record<string, unknown>>,
+        );
+        const typesetCompiled = compileTypeset(mergedType as Partial<TypeConfig>);
+        if (Object.keys(typesetCompiled.files).length > 0) {
+          extraFiles = typesetCompiled.files;
+        }
       } else {
         compiled = compileMotion(loaded.chain as ResolvedMotionChain);
       }
@@ -131,6 +152,11 @@ export async function runBuildCommand(
     diagnostics.push(...compiled.diagnostics);
     for (const [relPath, content] of Object.entries(compiled.files)) {
       virtualOutputs.set(relPath, content);
+    }
+    if (extraFiles) {
+      for (const [relPath, content] of Object.entries(extraFiles)) {
+        virtualOutputs.set(relPath, content);
+      }
     }
   }
 

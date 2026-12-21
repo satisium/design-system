@@ -1,5 +1,5 @@
 export type CheckerSocket = "color" | "type" | "motion" | "surface" | "guard";
-export type IgnoreSocket = "color" | "type" | "motion";
+export type IgnoreSocket = "color" | "type" | "motion" | "surface";
 export type FileKind = "css" | "script" | "markup" | "unknown";
 export type ViolationSeverity = "error" | "warning";
 

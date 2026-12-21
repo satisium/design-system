@@ -11,7 +11,7 @@ export interface Diagnostic {
 
 export interface ContractSidecarBase {
   readonly contractVersion: 1;
-  readonly socket: Exclude<SocketName, "surface">;
+  readonly socket: SocketName;
   readonly specVersion: string;
 }
 

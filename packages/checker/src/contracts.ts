@@ -85,11 +85,38 @@ export interface LoadedSocketContract<T> {
   readonly tailwindCssPresent: boolean;
 }
 
+export interface SurfaceSidecarContract {
+  readonly contractVersion: number;
+  readonly socket: "surface";
+  readonly specVersion: string;
+  readonly radius: string;
+  readonly elevation?: {
+    readonly mode?: "box" | "drop" | "none";
+    readonly darkMode?: "specular" | "none";
+    readonly zeroDefaultShadows?: boolean;
+    readonly scaleSteps?: readonly string[];
+    readonly custom?: readonly string[];
+  };
+  readonly borders?: {
+    readonly default?: "hairline" | "none";
+    readonly severity?: "warning" | "error";
+    readonly width?: string;
+  };
+  readonly glass?: {
+    readonly blurSteps?: readonly string[];
+    readonly edgeFadeVariants?: readonly string[];
+  } | null;
+  readonly layers?: Readonly<Record<string, number>> | null;
+  readonly tailwindV4Enabled?: boolean;
+  readonly ignorePaths?: readonly string[];
+}
+
 export interface WorkspaceContracts {
   readonly mode: "sidecar" | "guard";
   readonly color?: LoadedSocketContract<ColorSidecarContract>;
   readonly type?: LoadedSocketContract<TypeSidecarContract>;
   readonly motion?: LoadedSocketContract<MotionSidecarContract>;
+  readonly surface?: LoadedSocketContract<SurfaceSidecarContract>;
   readonly surfaceCssPresent: boolean;
   readonly ignorePaths: readonly string[];
 }
@@ -181,7 +208,7 @@ export function resolveMatchedScopes(
 
 function readSocketSidecar<T extends { readonly contractVersion: number; readonly socket: string }>(
   rootDir: string,
-  socket: "color" | "type" | "motion",
+  socket: "color" | "type" | "motion" | "surface",
 ): LoadedSocketContract<T> | undefined {
   const candidates = [
     { dir: join("src", "styles", socket), relPrefix: `src/styles/${socket}` },
@@ -224,23 +251,27 @@ export function loadWorkspaceContracts(rootDir: string): WorkspaceContracts {
   const color = readSocketSidecar<ColorSidecarContract>(rootDir, "color");
   const type = readSocketSidecar<TypeSidecarContract>(rootDir, "type");
   const motion = readSocketSidecar<MotionSidecarContract>(rootDir, "motion");
+  const surface = readSocketSidecar<SurfaceSidecarContract>(rootDir, "surface");
 
   const surfaceCssPresent =
+    Boolean(surface) ||
     existsSync(join(rootDir, "src", "styles", "surface.css")) ||
     existsSync(join(rootDir, "styles", "surface.css"));
 
-  const mode: "sidecar" | "guard" = color || type || motion ? "sidecar" : "guard";
+  const mode: "sidecar" | "guard" = color || type || motion || surface ? "sidecar" : "guard";
 
   const mergedIgnore = new Set<string>(DEFAULT_CHECKER_IGNORE_PATHS);
   for (const p of color?.contract.ignorePaths ?? []) mergedIgnore.add(p);
   for (const p of type?.contract.ignorePaths ?? []) mergedIgnore.add(p);
   for (const p of motion?.contract.ignorePaths ?? []) mergedIgnore.add(p);
+  for (const p of surface?.contract.ignorePaths ?? []) mergedIgnore.add(p);
 
   return {
     mode,
     color,
     type,
     motion,
+    surface,
     surfaceCssPresent,
     ignorePaths: Array.from(mergedIgnore),
   };

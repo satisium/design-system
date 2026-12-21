@@ -133,6 +133,7 @@ interface MergedRawMotionConfig {
   springs: Record<string, SpringConfig>;
   curves: Record<string, MotionCurveInput>;
   intents: Record<string, MotionIntentConfig>;
+  panel?: MotionConfig["panel"];
   scopes: Record<
     string,
     {
@@ -160,6 +161,7 @@ function mergeMotionChain(chain: ResolvedMotionChain): MergedRawMotionConfig {
   const springs: Record<string, SpringConfig> = {};
   const curves: Record<string, MotionCurveInput> = {};
   const intents: Record<string, MotionIntentConfig> = {};
+  let panel: MotionConfig["panel"];
   const scopes: MergedRawMotionConfig["scopes"] = {};
 
   for (const rawLayer of chain) {
@@ -180,6 +182,7 @@ function mergeMotionChain(chain: ResolvedMotionChain): MergedRawMotionConfig {
     if (layer.staggerStepMs !== undefined) staggerStepMs = layer.staggerStepMs;
     if (layer.staggerCap !== undefined) staggerCap = layer.staggerCap;
     if (layer.ignorePaths !== undefined) ignorePaths = [...layer.ignorePaths];
+    if (layer.panel !== undefined) panel = { ...panel, ...layer.panel };
     if (layer.adapters !== undefined) {
       adapters = {
         ...adapters,
@@ -285,9 +288,17 @@ function mergeMotionChain(chain: ResolvedMotionChain): MergedRawMotionConfig {
     springs,
     curves,
     intents,
+    panel,
     scopes,
     ignorePaths,
   };
+}
+
+interface ResolvedPanelTimings {
+  readonly flankMs: number;
+  readonly collapseMs: number;
+  readonly stageMs: number;
+  readonly curve: string;
 }
 
 interface ResolvedScopeTimings {
@@ -314,11 +325,11 @@ function renderManifest(ir: ResolvedMotionIR): string[] {
   const adaptersDesc = ir.overlays.length > 0 ? ir.overlays.join(", ") : "none";
   const lines: string[] = [
     "/* ============================================================================",
-    " * MOTION CONTRACT MANIFEST (Motion Engine v1.6 — Do Not Edit)",
+    " * MOTION CONTRACT MANIFEST (Motion Engine v1.7 — Do Not Edit)",
     " * Layers:    @layer motion.base, motion.safety (Pure W3C CSS — zero host coupling)",
     ` * Preset:    ${ir.presetName} (exitRatio: ${ir.exitRatio} | reduced: ${ir.reducedDurationMs}ms | tailwindV4: ${ir.tailwindV4Enabled})`,
     ` * CSS Utils: motion-instant, motion-micro, motion-press (composable), ${springUtils}`,
-    " * JS Module: styles/motion/motion.generated.ts (motionSprings, motionTransitions, motionPresets, staggerDelay)",
+    " * JS Module: styles/motion/motion.generated.ts (motionSprings, motionTransitions, motionPanelTransitions, motionPresets, withReducedBlur, staggerDelay)",
     ` * Adapters:  data-motion-adapter="surface | overlay" (${adaptersDesc})`,
     ` * Scopes:    data-motion-scope="${ir.scopeOrder.join(" | ")}"`,
   ];
@@ -349,6 +360,7 @@ function renderManifest(ir: ResolvedMotionIR): string[] {
 function renderMotionCss(
   ir: ResolvedMotionIR,
   timingsByScope: Readonly<Record<string, ResolvedScopeTimings>>,
+  panel: ResolvedPanelTimings,
 ): string {
   const baseScope = ir.baseScope;
   const baseT = timingsByScope[baseScope]!;
@@ -417,6 +429,10 @@ function renderMotionCss(
     `    --motion-instant-exit: ${baseT.instantExitMs}ms;`,
     `    --motion-micro-enter: ${baseT.microEnterMs}ms;`,
     `    --motion-micro-exit: ${baseT.microExitMs}ms;`,
+    `    --motion-panel-flank: ${panel.flankMs}ms;`,
+    `    --motion-panel-collapse: ${panel.collapseMs}ms;`,
+    `    --motion-panel-stage: ${panel.stageMs}ms;`,
+    `    --motion-panel-ease: var(--motion-curve-${toKebabCase(panel.curve)});`,
   );
 
   if (!surfaceExitVaries) {
@@ -768,6 +784,10 @@ function renderMotionCss(
     "      --motion-instant-exit: var(--motion-reduced-duration);",
     "      --motion-micro-enter: var(--motion-reduced-duration);",
     "      --motion-micro-exit: var(--motion-reduced-duration);",
+    "      --motion-panel-flank: var(--motion-reduced-duration);",
+    "      --motion-panel-collapse: var(--motion-reduced-duration);",
+    "      --motion-panel-stage: var(--motion-reduced-duration);",
+    "      --motion-panel-ease: ease-out;",
     "      --motion-surface-exit: var(--motion-reduced-duration);",
     "      --motion-overlay-enter: var(--motion-reduced-duration);",
     "      --motion-overlay-exit: var(--motion-reduced-duration);",
@@ -809,6 +829,7 @@ function renderMotionCss(
 function renderMotionTs(
   ir: ResolvedMotionIR,
   timingsByScope: Readonly<Record<string, ResolvedScopeTimings>>,
+  panel: ResolvedPanelTimings,
 ): string {
   const baseScope = ir.baseScope;
   const baseT = timingsByScope[baseScope]!;
@@ -816,7 +837,7 @@ function renderMotionTs(
 
   const lines: string[] = [
     "/* ============================================================================",
-    " * MOTION PHYSICS MODULE (Motion Engine v1.6 — Do Not Edit)",
+    " * MOTION PHYSICS MODULE (Motion Engine v1.7 — Do Not Edit)",
     " * Zero Imports | Pure Data | 1:1 Per-Scope Parity With motion.generated.css",
     " * ============================================================================ */",
     "",
@@ -885,6 +906,7 @@ function renderMotionTs(
   }
 
   const dist = baseT.surfaceDistancePx;
+  const negDist = dist === 0 ? 0 : -dist;
   lines.push(
     "} as const;",
     "",
@@ -894,11 +916,17 @@ function renderMotionTs(
     "",
     `export const motionTransitions = TRANSITIONS_BY_SCOPE[${JSON.stringify(baseScope)}];`,
     "",
+    "export const motionPanelTransitions = {",
+    `  flank: { duration: ${msToSecLiteral(panel.flankMs)}, ease: motionCurves[${JSON.stringify(panel.curve)}] },`,
+    `  collapse: { duration: ${msToSecLiteral(panel.collapseMs)}, ease: motionCurves[${JSON.stringify(panel.curve)}] },`,
+    `  stage: { duration: ${msToSecLiteral(panel.stageMs)}, ease: motionCurves[${JSON.stringify(panel.curve)}] },`,
+    "} as const;",
+    "",
     "const SURFACE_DIRECTION: Record<MotionSide, { x: number; y: number; origin: string }> = {",
     `  top: { x: 0, y: ${dist}, origin: "bottom center" },`,
-    `  bottom: { x: 0, y: -${dist}, origin: "top center" },`,
+    `  bottom: { x: 0, y: ${negDist}, origin: "top center" },`,
     `  left: { x: ${dist}, y: 0, origin: "right center" },`,
-    `  right: { x: -${dist}, y: 0, origin: "left center" },`,
+    `  right: { x: ${negDist}, y: 0, origin: "left center" },`,
     "};",
     "",
     "const DRAWER_OFFSET: Record<MotionSide, { x: string | number; y: string | number }> = {",
@@ -978,6 +1006,22 @@ function renderMotionTs(
 
   lines.push(
     "",
+    "/**",
+    " * Strips animated `filter: blur(...)` transitions when reduced motion is active,",
+    " * preserving opacity, scale, and transform cues.",
+    " */",
+    "export function withReducedBlur<T extends Record<string, Record<string, unknown>>>(",
+    "  variants: T,",
+    "  reduced: boolean | null | undefined,",
+    "): T {",
+    "  if (!reduced) return variants;",
+    "  const out: Record<string, Record<string, unknown>> = {};",
+    "  for (const [key, state] of Object.entries(variants)) {",
+    '    out[key] = "filter" in state ? { ...state, filter: "blur(0px)" } : state;',
+    "  }",
+    "  return out as T;",
+    "}",
+    "",
     `export function staggerDelay(index: number, cap = ${ir.staggerCap}): number {`,
     `  return Math.min(Math.max(index, 0), cap) * ${msToSecLiteral(ir.staggerStepMs)};`,
     "}",
@@ -1017,7 +1061,7 @@ function buildContractSidecar(ir: ResolvedMotionIR): MotionContractSidecar {
 }
 
 /**
- * Pure, synchronous, browser-isomorphic Motion Engine v1.6 compiler.
+ * Pure, synchronous, browser-isomorphic Motion Engine v1.7 compiler.
  * Solves springs analytically via closed-form ODEs and emits pure W3C CSS,
  * zero-import TypeScript physics, motion.contract.json, and optional adapters.
  */
@@ -1294,9 +1338,25 @@ export function compileMotion(
     ignorePaths: merged.ignorePaths ?? DEFAULT_MOTION_IGNORE_PATHS,
   };
 
+  const defaultPanelCurve = "sheet" in merged.curves ? "sheet" : "inOut";
+  const panelCurve = merged.panel?.curve ?? defaultPanelCurve;
+  if (!(panelCurve in merged.curves)) {
+    throw new DesignSystemError(
+      "UNKNOWN_CURVE_REF",
+      `Panel intent references unknown curve "${panelCurve}".`,
+      "panel.curve",
+    );
+  }
+  const panel: ResolvedPanelTimings = {
+    flankMs: Math.round(merged.panel?.flankMs ?? 380),
+    collapseMs: Math.round(merged.panel?.collapseMs ?? 420),
+    stageMs: Math.round(merged.panel?.stageMs ?? 460),
+    curve: panelCurve,
+  };
+
   const outFiles: Record<string, string> = {
-    "styles/motion/motion.generated.css": renderMotionCss(ir, timingsByScope),
-    "styles/motion/motion.generated.ts": renderMotionTs(ir, timingsByScope),
+    "styles/motion/motion.generated.css": renderMotionCss(ir, timingsByScope, panel),
+    "styles/motion/motion.generated.ts": renderMotionTs(ir, timingsByScope, panel),
     "styles/motion/motion.contract.json": stableJsonStringify(buildContractSidecar(ir)),
   };
 

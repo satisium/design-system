@@ -51,7 +51,7 @@ npx shadcn@latest add https://r.satisium.com/ds/preset-editorial.json --overwrit
 
 ## Workspace Packages
 
-- `packages/core` — Isomorphic pure-TypeScript compilers for Color (OKLCH/WCAG/APCA), Typography (SFNT/WOFF2/fluid clamp + `.typeset` quarantine), Motion (analytical ODE springs), and Surface. Zero `node:*` imports in browser builds.
+- `packages/core` — Isomorphic pure-TypeScript compilers for Color (OKLCH/WCAG/APCA), Typography (SFNT/WOFF2/fluid clamp + optional Typeset v1.0 prose compiler), Motion v1.7 (analytical ODE springs + built-in `panel` intent + `withReducedBlur`), and Surface v2.0 (lean floor + opt-in superellipse, elevation modes, glass, layers, roles). Zero `node:*` imports in browser builds.
 - `packages/checker` — Single-pass zero-dependency tokenizer, rule engines, standalone `check-design-contract.mjs` bundler, and 5 unbranded AI skill templates.
 - `packages/cli` — Host loader (`jiti`) and atomic compiler CLI (`build`, `build --check`, `dev`) for authoring custom `*.config.ts` token systems.
 - `packages/presets` — Contrasting MIT reference presets (`preset-neutral` and `preset-editorial`).
@@ -60,11 +60,12 @@ npx shadcn@latest add https://r.satisium.com/ds/preset-editorial.json --overwrit
 ## Architecture Specifications
 
 - [docs/01-color-spec.md](./docs/01-color-spec.md) — Color Compiler Specification (v1.6)
-- [docs/02-typography-spec.md](./docs/02-typography-spec.md) — UI Typography Compiler Specification (v1.9)
-- [docs/03-motion-spec.md](./docs/03-motion-spec.md) — Motion & Choreography Specification (v1.6)
-- [docs/04-master-design-system.md](./docs/04-master-design-system.md) — Master Design System & Surface Contract (v1.5)
+- [docs/02-typography-spec.md](./docs/02-typography-spec.md) — UI Typography Compiler (v1.9) & Typeset Compiler (v1.0)
+- [docs/03-motion-spec.md](./docs/03-motion-spec.md) — Motion & Choreography Specification (v1.7)
+- [docs/04-master-design-system.md](./docs/04-master-design-system.md) — Master Design System Architecture (v2.0)
 - [docs/05-platform-architecture.md](./docs/05-platform-architecture.md) — Platform, Registry & Two-Hat Architecture
 - [docs/06-execution-roadmap.md](./docs/06-execution-roadmap.md) — Execution Plan & Verification Layers
+- [docs/07-surface-spec.md](./docs/07-surface-spec.md) — Surface Compiler Specification (v2.0)
 
 ## Local Development & Verification
 

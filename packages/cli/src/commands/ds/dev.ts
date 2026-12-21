@@ -5,7 +5,7 @@ import { runBuildCommand, type BuildCommandOptions, type BuildCommandResult } fr
 export const DEV_DEBOUNCE_MS = 120 as const;
 
 const GENERATED_OUTPUT_RE =
-  /(?:\.generated\.[^/]+|\.contract\.json|\.tailwind\.css|type\.preload\.json|\/surface\.css|^surface\.css)$/i;
+  /(?:\.generated\.[^/]+|\.contract\.json|\.tailwind\.css|type\.preload\.json|\/surface\.css|^surface\.css|\/typeset\.css|^typeset\.css)$/i;
 
 /** Returns true if a path is a generated build artifact and must be ignored by `dev` to prevent rebuild loops. */
 export function isGeneratedArtifactPath(filePath: string): boolean {

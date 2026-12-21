@@ -1,13 +1,19 @@
 
 **Document Type:** Production System Architecture, Compiler & Preset Conformance Specification
 
-**Version:** 1.6 (Final Locked Production Specification — Pure Web Platform Core + Host Loader / Pure Compiler Split + Closed-Form Analytical ODE Solver With Locked Numerical Constants + Pre-Computed Perceptual Exit Parity + Composable `.motion-press` + Self-Contained Base Utilities & Clean Tailwind v4 Override + Safe `style` Preset Merging + `motion.contract.json` Sidecar + 100% Unbranded Consumer Contract)
+**Version:** 1.7 (Production Specification — Pure Web Platform Core + Host Loader / Pure Compiler Split + Closed-Form Analytical ODE Solver With Locked Numerical Constants + Pre-Computed Perceptual Exit Parity + Composable `.motion-press` + Built-In `panel` Intent (`flank`, `collapse`, `stage`) + `withReducedBlur()` Helper + Centered-Dialog `distancePx: 0` Clean Sign Parity + Self-Contained Base Utilities & Clean Tailwind v4 Override + Safe `style` Preset Merging + `motion.contract.json` Sidecar + 100% Unbranded Consumer Contract)
 
 **Target Audience:** Design Engineers, Frontend Architects, Design Systems Leads, Platform Engineers, AI Coding Agents
 
 **Runtime Footprint:** 0 KB JavaScript Default (Pure W3C CSS Core) + ~1 KB Opt-In Pure-Data TypeScript Physics Module (`motion.generated.ts`, Zero Imports)
 
 **Distribution Model:** Strict Copy-Owned, 100% Unbranded Source Files via Open Static JSON Registry (`shadcn` `registry-item.json` Schema — Zero Runtime `node_modules` Dependencies)
+
+> [!NOTE]
+> **Motion Engine v1.7 Updates:**
+> - **Built-in `panel` intent (CSS + JS parity):** Emits `--motion-panel-flank`, `--motion-panel-collapse`, `--motion-panel-stage`, and `--motion-panel-ease` in `motion.generated.css` (collapsed to `--motion-reduced-duration` in `@layer motion.safety`) alongside `motionPanelTransitions` in `motion.generated.ts`. Configurable via optional `panel: { flankMs, collapseMs, stageMs, curve }`. Defaults to `sheet` curve if present, else `inOut`.
+> - **`withReducedBlur(variants, reduced)`:** Emitted directly from `motion.generated.ts` to strip animated `filter: blur(...)` transitions while keeping opacity, scale, and transform cues intact when `prefers-reduced-motion` is active.
+> - **Centered-dialog `distancePx: 0` fix:** `SURFACE_DIRECTION` normalizes `-0` to `0` so centered overlays (`surface.distancePx: 0`) emit clean zero offsets in JS and CSS.
 
 ## 0. Project Context, Architectural Boundaries & Explicit Non-Goals
 

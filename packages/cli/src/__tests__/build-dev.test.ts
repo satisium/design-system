@@ -120,4 +120,65 @@ describe("packages/cli commands/ds/build & commands/ds/dev", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("compiles Surface v2.0 and Typeset v1.0 outputs automatically when declared", async () => {
+    expect(isGeneratedArtifactPath("styles/typeset.css")).toBe(true);
+
+    const dir = mkdtempSync(join(tmpdir(), "satisium-build-v2-"));
+    try {
+      mkdirSync(join(dir, "src"), { recursive: true });
+      mkdirSync(join(dir, "design-system"), { recursive: true });
+      writeFileSync(
+        join(dir, "design-system", "surface.config.ts"),
+        `export default { radius: "0.625rem", cornerShape: "superellipse(1.35)", elevation: { mode: "drop", darkMode: "none", zeroDefaultShadows: true } };\n`,
+      );
+      writeFileSync(
+        join(dir, "design-system", "type.config.ts"),
+        `export default {
+  fonts: {
+    sans: { hostVar: "--font-inter", fallback: "system-ui, sans-serif" },
+    heading: { hostVar: "--font-inter", fallback: "system-ui, sans-serif" },
+    mono: { hostVar: "--font-mono", fallback: "ui-monospace, monospace" },
+  },
+  tags: {
+    h1: { font: "heading", size: 1.5, leading: 1.15 },
+    h2: { font: "heading", size: 1.25, leading: 1.2 },
+    h3: { font: "heading", size: 1.1, leading: 1.25 },
+    h4: { font: "heading", size: 1.0, leading: 1.3 },
+    h5: { font: "heading", size: 0.9375, leading: 1.35 },
+    h6: { font: "heading", size: 0.875, leading: 1.4 },
+    p: { font: "sans", size: 0.875, leading: 1.5 },
+    small: { font: "sans", size: 0.75, leading: 1.4 },
+    code: { font: "mono", size: 0.8125, leading: 1.4 },
+    label: { font: "sans", size: 0.8125, leading: 1.3 },
+    button: { font: "sans", size: 0.875, leading: 1.2 },
+    input: { font: "sans", size: 1, leading: 1.4 },
+  },
+  roles: {
+    "title-sm": { font: "heading", size: 0.875, leading: 1.3 },
+    "body-sm": { font: "sans", size: 0.8125, leading: 1.45 },
+    "body-xs": { font: "sans", size: 0.75, leading: 1.4 },
+    "mono-sm": { font: "mono", size: 0.75, leading: 1.4 },
+    label: { font: "sans", size: 0.75, leading: 1.3 },
+    caption: { font: "sans", size: 0.6875, leading: 1.3 },
+    eyebrow: { font: "sans", size: 0.75, leading: 1.3 },
+  },
+  typeset: { selector: ".typeset", blockquote: { italic: false } },
+};\n`,
+      );
+
+      const built = await runBuildCommand({ cwd: dir });
+      expect(built.exitCode).toBe(0);
+      expect(existsSync(join(dir, "src", "styles", "surface", "surface.generated.css"))).toBe(true);
+      expect(existsSync(join(dir, "src", "styles", "surface", "surface.contract.json"))).toBe(true);
+      expect(existsSync(join(dir, "src", "styles", "surface", "surface.tailwind.css"))).toBe(true);
+      expect(existsSync(join(dir, "src", "styles", "typeset.css"))).toBe(true);
+
+      const check = await runBuildCommand({ cwd: dir, check: true });
+      expect(check.exitCode).toBe(0);
+      expect(check.driftedFiles).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

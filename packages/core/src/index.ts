@@ -6,7 +6,9 @@ export {
   MOTION_SPEC_VERSION,
   RESERVED_HTML_ATTRIBUTES,
   SURFACE_SPEC_VERSION,
+  SURFACE_V2_SPEC_VERSION,
   TYPE_SPEC_VERSION,
+  TYPESET_SPEC_VERSION,
 } from "./shared/constants.js";
 export { isPlainObject, mergeConfigChain, resolveScopedConfig } from "./shared/merge.js";
 export {
@@ -20,6 +22,30 @@ export {
 } from "./shared/types.js";
 export { createVirtualFileMap, stableJsonStringify } from "./shared/virtual-fs.js";
 export { compileSurface, DEFAULT_SURFACE_RADIUS } from "./surface/generate-surface.js";
+export {
+  compileSurfaceV2,
+  DEFAULT_DROP_SCALE,
+  DEFAULT_RADIUS_STEPS,
+  DEFAULT_SURFACE_V2_IGNORE_PATHS,
+  DEFAULT_SURFACE_V2_RADIUS,
+  isSurfaceV2Config,
+  type DropShadowStepConfig,
+  type ResolvedSurfaceV2IR,
+  type SurfaceAdaptersConfig,
+  type SurfaceBorderDefault,
+  type SurfaceBordersConfig,
+  type SurfaceBorderSeverity,
+  type SurfaceContractSidecar,
+  type SurfaceCustomShadowPair,
+  type SurfaceDarkMode,
+  type SurfaceElevationConfig,
+  type SurfaceElevationMode,
+  type SurfaceGlassConfig,
+  type SurfaceRoleConfig,
+  type SurfaceScopeConfig,
+  type SurfaceScrollbarConfig,
+  type SurfaceV2Config,
+} from "./surface/compile-surface.js";
 export { tailwindV4ColorAdapter } from "./color/adapters/tailwind-v4.js";
 export {
   compileColor,
@@ -90,6 +116,10 @@ export {
   type FontBufferSource,
 } from "./type/compile-type.js";
 export {
+  compileTypeset,
+  type ResolvedTypesetIR,
+} from "./type/compile-typeset.js";
+export {
   compileFluidClamp,
   compileTypeSize,
   DEFAULT_FLUID_RANGE_PX,
@@ -130,6 +160,8 @@ export type {
   TypeScopeConfig,
   TypeScopeMode,
   TypeScopeSidecar,
+  TypesetConfig,
+  TypesetHeadingScaleEntry,
   TypeSizeSpec,
   TypeTagStyleConfig,
   TypeTarget,
@@ -171,6 +203,7 @@ export type {
   MotionCurveInput,
   MotionIntentConfig,
   MotionOverlayAdapterName,
+  MotionPanelIntentConfig,
   MotionScopeConfig,
   MotionScopeSidecar,
   MotionTarget,
