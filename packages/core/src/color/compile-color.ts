@@ -487,19 +487,64 @@ function aliasesToTarget(cell: ResolvedColorCell, tokenName: string, targetName:
   return false;
 }
 
+function getScopeVaryingSharedTokens(
+  ir: ResolvedColorIR,
+  mode: string,
+  varyingSharedTokens: readonly string[],
+  gamutFallback: GamutFallbackMode,
+): {
+  readonly scopeVarying: string[];
+  readonly colorSchemeVaries: boolean;
+} {
+  if (ir.scopeOrder.length <= 1) {
+    return { scopeVarying: [], colorSchemeVaries: false };
+  }
+
+  const schemes = new Set<string>();
+  for (const scope of ir.scopeOrder) {
+    schemes.add(ir.cells[scope]![mode]!.scheme);
+  }
+
+  const scopeVarying: string[] = [];
+  for (const tokenName of varyingSharedTokens) {
+    let firstVal: string | undefined;
+    let differs = false;
+    for (const scope of ir.scopeOrder) {
+      const entry = ir.cells[scope]![mode]!.tokens[tokenName];
+      const val = entry
+        ? gamutFallback === "srgb" && entry.aliasOf === undefined && !isInSrgbGamut(entry.resolved)
+          ? `srgb:${formatOklch(clampOklchToSrgb(entry.resolved))}|p3:${entry.cssValue}`
+          : entry.cssValue
+        : "";
+      if (firstVal === undefined) {
+        firstVal = val;
+      } else if (val !== firstVal) {
+        differs = true;
+        break;
+      }
+    }
+    if (differs) {
+      scopeVarying.push(tokenName);
+    }
+  }
+
+  return { scopeVarying, colorSchemeVaries: schemes.size > 1 };
+}
+
 function renderCellDeclarations(
   ir: ResolvedColorIR,
   scope: string,
   mode: string,
-  varyingSharedTokens: readonly string[],
+  sharedTokensToEmit: readonly string[],
   gamutFallback: GamutFallbackMode,
   indent: string,
+  includeColorScheme = true,
 ): string[] {
   const cell = ir.cells[scope]![mode]!;
-  const lines: string[] = [`${indent}color-scheme: ${cell.scheme};`];
+  const lines: string[] = includeColorScheme ? [`${indent}color-scheme: ${cell.scheme};`] : [];
   const p3Overrides: string[] = [];
 
-  for (const tokenName of varyingSharedTokens) {
+  for (const tokenName of sharedTokensToEmit) {
     const entry = cell.tokens[tokenName];
     if (!entry) continue;
     if (gamutFallback === "srgb" && entry.aliasOf === undefined && !isInSrgbGamut(entry.resolved)) {
@@ -536,6 +581,33 @@ function renderCellDeclarations(
   }
 
   return lines;
+}
+
+function pushGroupedBaseRules(
+  out: string[],
+  entries: ReadonlyArray<{ selectors: readonly string[]; declarations: readonly string[] }>,
+  indent: string,
+): void {
+  const grouped = new Map<string, { selectors: string[]; declarations: readonly string[] }>();
+  for (const entry of entries) {
+    if (entry.declarations.length === 0) continue;
+    const key = entry.declarations.join("\n");
+    const existing = grouped.get(key);
+    if (existing) {
+      existing.selectors.push(...entry.selectors);
+    } else {
+      grouped.set(key, {
+        selectors: [...entry.selectors],
+        declarations: entry.declarations,
+      });
+    }
+  }
+  for (const group of grouped.values()) {
+    out.push(`${indent}${group.selectors.join(`,\n${indent}`)} {`);
+    out.push(...group.declarations);
+    out.push(`${indent}}`);
+    out.push("");
+  }
 }
 
 function renderManifest(ir: ResolvedColorIR): string[] {
@@ -927,38 +999,67 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
   const defaultMode = ir.defaultMode;
   const secondaryScopes = ir.scopeOrder.filter((s) => s !== baseScope);
 
-  // Tier 1 — Base Scope + Default Mode
-  lines.push(
-    `  /* 1. Tier 1 — Base Scope ("${baseScope}") + Default Mode ("${defaultMode}") [Specificity: 0,1,0] */`,
-  );
-  lines.push(`  :root,\n  [data-color-scope="${baseScope}"] {`);
-  lines.push(
-    ...renderCellDeclarations(
-      ir,
-      baseScope,
-      defaultMode,
-      varyingSharedTokens,
-      gamutFallback,
-      "    ",
-    ),
-  );
-  lines.push("  }");
-
-  // Tier 2 — Secondary Scopes + Default Mode
-  for (const scope of secondaryScopes) {
-    lines.push("");
-    lines.push(
-      `  /* 2. Tier 2 — Secondary Scope ("${scope}") + Default Mode ("${defaultMode}") [Specificity: 0,1,0] */`,
+  const scopeVaryingByMode = new Map<
+    string,
+    { readonly scopeVarying: string[]; readonly colorSchemeVaries: boolean }
+  >();
+  for (const mode of ir.modeOrder) {
+    scopeVaryingByMode.set(
+      mode,
+      getScopeVaryingSharedTokens(ir, mode, varyingSharedTokens, gamutFallback),
     );
-    lines.push(`  [data-color-scope="${scope}"] {`);
+  }
+
+  const hasMediaStrategy =
+    ir.modeOrder.length > 1 && (ir.modeStrategy === "media" || ir.modeStrategy === "auto");
+  const foldDefaultBaseIntoTier3 =
+    ir.modeOrder.length > 1 && !hasMediaStrategy && ir.scopeMode === "selectors";
+
+  // Tier 1 — Base Scope + Default Mode
+  if (!foldDefaultBaseIntoTier3) {
     lines.push(
-      ...renderCellDeclarations(ir, scope, defaultMode, varyingSharedTokens, gamutFallback, "    "),
+      `  /* 1. Tier 1 — Base Scope ("${baseScope}") + Default Mode ("${defaultMode}") [Specificity: 0,1,0] */`,
+    );
+    lines.push(`  :root,\n  [data-color-scope="${baseScope}"] {`);
+    lines.push(
+      ...renderCellDeclarations(
+        ir,
+        baseScope,
+        defaultMode,
+        varyingSharedTokens,
+        gamutFallback,
+        "    ",
+      ),
     );
     lines.push("  }");
   }
 
+  // Tier 2 — Secondary Scopes + Default Mode (scope-varying delta + exclusives only)
+  if (secondaryScopes.length > 0) {
+    const defMeta = scopeVaryingByMode.get(defaultMode)!;
+    const tier2Entries: Array<{ selectors: string[]; declarations: string[] }> = [];
+    for (const scope of secondaryScopes) {
+      tier2Entries.push({
+        selectors: [`[data-color-scope="${scope}"]`],
+        declarations: renderCellDeclarations(
+          ir,
+          scope,
+          defaultMode,
+          defMeta.scopeVarying,
+          gamutFallback,
+          "    ",
+          defMeta.colorSchemeVaries,
+        ),
+      });
+    }
+    if (!foldDefaultBaseIntoTier3) lines.push("");
+    lines.push(`  /* 2. Tier 2 — Secondary Scopes + Default Mode ("${defaultMode}") */`);
+    pushGroupedBaseRules(lines, tier2Entries, "  ");
+    if (lines[lines.length - 1] === "") lines.pop();
+  }
+
   // Optional OS Media Strategy (media / auto) directly after Tier 2
-  if (ir.modeOrder.length > 1 && (ir.modeStrategy === "media" || ir.modeStrategy === "auto")) {
+  if (hasMediaStrategy) {
     for (const mode of ir.modeOrder) {
       if (mode === defaultMode) continue;
       const pref = ir.modes[mode]!.prefersColorScheme;
@@ -968,6 +1069,7 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
         .map((m) => `.${m}`)
         .join(", ");
       const guard = `:root:where(:not(${otherClasses}, [data-theme], [data-color-mode]))`;
+      const meta = scopeVaryingByMode.get(mode)!;
       lines.push("");
       lines.push(`  @media (prefers-color-scheme: ${pref}) {`);
       lines.push(`    ${guard},\n    ${guard} [data-color-scope="${baseScope}"] {`);
@@ -983,12 +1085,21 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
       );
       lines.push("    }");
       for (const scope of secondaryScopes) {
-        lines.push("");
-        lines.push(`    ${guard} [data-color-scope="${scope}"] {`);
-        lines.push(
-          ...renderCellDeclarations(ir, scope, mode, varyingSharedTokens, gamutFallback, "      "),
+        const decls = renderCellDeclarations(
+          ir,
+          scope,
+          mode,
+          meta.scopeVarying,
+          gamutFallback,
+          "      ",
+          meta.colorSchemeVaries,
         );
-        lines.push("    }");
+        if (decls.length > 0) {
+          lines.push("");
+          lines.push(`    ${guard} [data-color-scope="${scope}"] {`);
+          lines.push(...decls);
+          lines.push("    }");
+        }
       }
       lines.push("  }");
     }
@@ -999,20 +1110,29 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
     if (ir.scopeMode === "selectors") {
       // Tier 3 — Explicit Root Theme Modes on Base Scope
       lines.push("");
-      lines.push(`  /* 3. Tier 3 — Explicit Runtime Modes on Root / Base Scope ("${baseScope}")`);
       lines.push(
-        '   *    Root theme selectors (.M, [data-theme="M"]) emit BEFORE subtree overrides ([data-color-mode="M"])',
+        `  /* 3. Tier 3 — Explicit Runtime Modes on Root / Base Scope ("${baseScope}") */`,
       );
-      lines.push(
-        "   *    so single-level subtree overrides inside an explicit root theme win by CSS source order. */",
-      );
+      const tier3Entries: Array<{ selectors: string[]; declarations: string[] }> = [];
       for (const mode of ir.modeOrder) {
         const rootSel = `:is(.${mode}, [data-theme="${mode}"])`;
-        lines.push(
-          `  ${rootSel},\n  ${rootSel} [data-color-scope="${baseScope}"],\n  [data-color-scope="${baseScope}"]${rootSel} {`,
-        );
-        lines.push(
-          ...renderCellDeclarations(
+        const sels =
+          foldDefaultBaseIntoTier3 && mode === defaultMode
+            ? [
+                ":root",
+                `[data-color-scope="${baseScope}"]`,
+                rootSel,
+                `${rootSel} [data-color-scope="${baseScope}"]`,
+                `[data-color-scope="${baseScope}"]${rootSel}`,
+              ]
+            : [
+                rootSel,
+                `${rootSel} [data-color-scope="${baseScope}"]`,
+                `[data-color-scope="${baseScope}"]${rootSel}`,
+              ];
+        tier3Entries.push({
+          selectors: sels,
+          declarations: renderCellDeclarations(
             ir,
             baseScope,
             mode,
@@ -1020,22 +1140,22 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
             gamutFallback,
             "    ",
           ),
-        );
-        lines.push("  }");
-        lines.push("");
+        });
       }
+      pushGroupedBaseRules(lines, tier3Entries, "  ");
 
       // Tier 3b — Subtree Mode Overrides on Base Scope
-      lines.push(
-        '  /* Tier 3b — Subtree Mode Overrides ([data-color-mode="M"]) Follow Root Theme Selectors */',
-      );
+      lines.push('  /* Tier 3b — Subtree Mode Overrides ([data-color-mode="M"]) */');
+      const tier3bEntries: Array<{ selectors: string[]; declarations: string[] }> = [];
       for (const mode of ir.modeOrder) {
         const subSel = `[data-color-mode="${mode}"]`;
-        lines.push(
-          `  ${subSel},\n  ${subSel} [data-color-scope="${baseScope}"],\n  [data-color-scope="${baseScope}"]${subSel} {`,
-        );
-        lines.push(
-          ...renderCellDeclarations(
+        tier3bEntries.push({
+          selectors: [
+            subSel,
+            `${subSel} [data-color-scope="${baseScope}"]`,
+            `[data-color-scope="${baseScope}"]${subSel}`,
+          ],
+          declarations: renderCellDeclarations(
             ir,
             baseScope,
             mode,
@@ -1043,50 +1163,65 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
             gamutFallback,
             "    ",
           ),
-        );
-        lines.push("  }");
-        lines.push("");
+        });
       }
+      pushGroupedBaseRules(lines, tier3bEntries, "  ");
 
-      // Tier 4 & 4b — Explicit Runtime Modes + Secondary Scopes
+      // Tier 4 & 4b — Explicit Runtime Modes + Secondary Scopes (scope-varying delta + exclusives only)
       for (const scope of secondaryScopes) {
-        lines.push(
-          `  /* 4. Tier 4 — Explicit Runtime Modes + Secondary Scope ("${scope}") [Specificity: 0,2,0]`,
-        );
-        lines.push("   *    Root theme selectors emit BEFORE subtree overrides. */");
+        lines.push(`  /* 4. Tier 4 — Explicit Runtime Modes + Secondary Scope ("${scope}") */`);
+        const tier4Entries: Array<{ selectors: string[]; declarations: string[] }> = [];
         for (const mode of ir.modeOrder) {
+          const meta = scopeVaryingByMode.get(mode)!;
           const rootSel = `:is(.${mode}, [data-theme="${mode}"])`;
-          lines.push(
-            `  ${rootSel} [data-color-scope="${scope}"],\n  [data-color-scope="${scope}"] ${rootSel}:not([data-color-scope]),\n  [data-color-scope="${scope}"]${rootSel} {`,
-          );
-          lines.push(
-            ...renderCellDeclarations(ir, scope, mode, varyingSharedTokens, gamutFallback, "    "),
-          );
-          lines.push("  }");
-          lines.push("");
+          tier4Entries.push({
+            selectors: [
+              `${rootSel} [data-color-scope="${scope}"]`,
+              `[data-color-scope="${scope}"] ${rootSel}:not([data-color-scope])`,
+              `[data-color-scope="${scope}"]${rootSel}`,
+            ],
+            declarations: renderCellDeclarations(
+              ir,
+              scope,
+              mode,
+              meta.scopeVarying,
+              gamutFallback,
+              "    ",
+              meta.colorSchemeVaries,
+            ),
+          });
         }
+        pushGroupedBaseRules(lines, tier4Entries, "  ");
 
-        lines.push(
-          `  /* Tier 4b — Subtree Mode Overrides + Secondary Scope ("${scope}") Follow Root Theme Selectors */`,
-        );
+        lines.push(`  /* Tier 4b — Subtree Mode Overrides + Secondary Scope ("${scope}") */`);
+        const tier4bEntries: Array<{ selectors: string[]; declarations: string[] }> = [];
         for (const mode of ir.modeOrder) {
+          const meta = scopeVaryingByMode.get(mode)!;
           const subSel = `[data-color-mode="${mode}"]`;
-          lines.push(
-            `  ${subSel} [data-color-scope="${scope}"],\n  [data-color-scope="${scope}"] ${subSel}:not([data-color-scope]),\n  [data-color-scope="${scope}"]${subSel} {`,
-          );
-          lines.push(
-            ...renderCellDeclarations(ir, scope, mode, varyingSharedTokens, gamutFallback, "    "),
-          );
-          lines.push("  }");
-          lines.push("");
+          tier4bEntries.push({
+            selectors: [
+              `${subSel} [data-color-scope="${scope}"]`,
+              `[data-color-scope="${scope}"] ${subSel}:not([data-color-scope])`,
+              `[data-color-scope="${scope}"]${subSel}`,
+            ],
+            declarations: renderCellDeclarations(
+              ir,
+              scope,
+              mode,
+              meta.scopeVarying,
+              gamutFallback,
+              "    ",
+              meta.colorSchemeVaries,
+            ),
+          });
         }
+        pushGroupedBaseRules(lines, tier4bEntries, "  ");
       }
 
       // Tier 5 — Deterministic Subtree Inversion
       if (ir.invertEnabled) {
-        lines.push('  /* 5. Tier 5 — Deterministic Subtree Inversion ([data-color-mode="invert"])');
         lines.push(
-          "   *    5a Default-root invert -> 5b Root-theme invert -> 5c Subtree-override invert */",
+          '  /* 5. Tier 5 — Deterministic Subtree Inversion ([data-color-mode="invert"]) */',
         );
         const invertGroups = groupInvertTargets(ir);
         const nonDefaultClasses = ir.modeOrder
@@ -1096,7 +1231,9 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
         const defaultRootGuard = `:where(:root:not(${nonDefaultClasses}, [data-theme], [data-color-mode]))`;
 
         // 5a + 5b: Default-root & Root-theme invert
+        const tier5abEntries: Array<{ selectors: string[]; declarations: string[] }> = [];
         for (const { target, sources } of invertGroups) {
+          const targetMeta = scopeVaryingByMode.get(target)!;
           const rootIs = `:is(${[
             ...sources.map((s) => `.${s}`),
             ...sources.map((s) => `[data-theme="${s}"]`),
@@ -1114,9 +1251,9 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
             `${rootIs} [data-color-mode="invert"]:not([data-color-scope])`,
             `${rootIs} [data-color-scope="${baseScope}"][data-color-mode="invert"]`,
           );
-          lines.push(`  ${baseSelectors.join(",\n  ")} {`);
-          lines.push(
-            ...renderCellDeclarations(
+          tier5abEntries.push({
+            selectors: baseSelectors,
+            declarations: renderCellDeclarations(
               ir,
               baseScope,
               target,
@@ -1124,9 +1261,7 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
               gamutFallback,
               "    ",
             ),
-          );
-          lines.push("  }");
-          lines.push("");
+          });
 
           for (const scope of secondaryScopes) {
             const scopeSelectors: string[] = [];
@@ -1141,28 +1276,29 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
               `[data-color-scope="${scope}"] ${rootIs} [data-color-mode="invert"]:not([data-color-scope])`,
               `${rootIs} [data-color-scope="${scope}"][data-color-mode="invert"]`,
             );
-            lines.push(`  ${scopeSelectors.join(",\n  ")} {`);
-            lines.push(
-              ...renderCellDeclarations(
+            tier5abEntries.push({
+              selectors: scopeSelectors,
+              declarations: renderCellDeclarations(
                 ir,
                 scope,
                 target,
-                varyingSharedTokens,
+                targetMeta.scopeVarying,
                 gamutFallback,
                 "    ",
+                targetMeta.colorSchemeVaries,
               ),
-            );
-            lines.push("  }");
-            lines.push("");
+            });
           }
         }
+        pushGroupedBaseRules(lines, tier5abEntries, "  ");
 
-        if (ir.modeStrategy === "media" || ir.modeStrategy === "auto") {
+        if (hasMediaStrategy) {
           for (const mode of ir.modeOrder) {
             if (mode === defaultMode) continue;
             const pref = ir.modes[mode]!.prefersColorScheme;
             const target = ir.modes[mode]!.invertTo;
             if (!pref || !target) continue;
+            const targetMeta = scopeVaryingByMode.get(target)!;
             const otherClasses = ir.modeOrder
               .filter((m) => m !== mode)
               .map((m) => `.${m}`)
@@ -1184,21 +1320,23 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
             );
             lines.push("    }");
             for (const scope of secondaryScopes) {
-              lines.push("");
-              lines.push(
-                `    ${guard} [data-color-scope="${scope}"] [data-color-mode="invert"]:not([data-color-scope]),\n    ${guard} [data-color-scope="${scope}"][data-color-mode="invert"] {`,
+              const decls = renderCellDeclarations(
+                ir,
+                scope,
+                target,
+                targetMeta.scopeVarying,
+                gamutFallback,
+                "      ",
+                targetMeta.colorSchemeVaries,
               );
-              lines.push(
-                ...renderCellDeclarations(
-                  ir,
-                  scope,
-                  target,
-                  varyingSharedTokens,
-                  gamutFallback,
-                  "      ",
-                ),
-              );
-              lines.push("    }");
+              if (decls.length > 0) {
+                lines.push("");
+                lines.push(
+                  `    ${guard} [data-color-scope="${scope}"] [data-color-mode="invert"]:not([data-color-scope]),\n    ${guard} [data-color-scope="${scope}"][data-color-mode="invert"] {`,
+                );
+                lines.push(...decls);
+                lines.push("    }");
+              }
             }
             lines.push("  }");
             lines.push("");
@@ -1207,13 +1345,16 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
 
         // 5c: Subtree-override invert ALWAYS follows Root-theme invert
         lines.push("  /* Tier 5c — Subtree-Override Invert Always Follows Root-Theme Invert */");
+        const tier5cEntries: Array<{ selectors: string[]; declarations: string[] }> = [];
         for (const { target, sources } of invertGroups) {
+          const targetMeta = scopeVaryingByMode.get(target)!;
           const subtreeIs = `:is(${sources.map((s) => `[data-color-mode="${s}"]`).join(", ")})`;
-          lines.push(
-            `  ${subtreeIs} [data-color-mode="invert"]:not([data-color-scope]),\n  ${subtreeIs} [data-color-scope="${baseScope}"][data-color-mode="invert"] {`,
-          );
-          lines.push(
-            ...renderCellDeclarations(
+          tier5cEntries.push({
+            selectors: [
+              `${subtreeIs} [data-color-mode="invert"]:not([data-color-scope])`,
+              `${subtreeIs} [data-color-scope="${baseScope}"][data-color-mode="invert"]`,
+            ],
+            declarations: renderCellDeclarations(
               ir,
               baseScope,
               target,
@@ -1221,34 +1362,35 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
               gamutFallback,
               "    ",
             ),
-          );
-          lines.push("  }");
-          lines.push("");
+          });
 
           for (const scope of secondaryScopes) {
-            lines.push(
-              `  ${subtreeIs} [data-color-scope="${scope}"] [data-color-mode="invert"]:not([data-color-scope]),\n  [data-color-scope="${scope}"] ${subtreeIs} [data-color-mode="invert"]:not([data-color-scope]),\n  ${subtreeIs} [data-color-scope="${scope}"][data-color-mode="invert"] {`,
-            );
-            lines.push(
-              ...renderCellDeclarations(
+            tier5cEntries.push({
+              selectors: [
+                `${subtreeIs} [data-color-scope="${scope}"] [data-color-mode="invert"]:not([data-color-scope])`,
+                `[data-color-scope="${scope}"] ${subtreeIs} [data-color-mode="invert"]:not([data-color-scope])`,
+                `${subtreeIs} [data-color-scope="${scope}"][data-color-mode="invert"]`,
+              ],
+              declarations: renderCellDeclarations(
                 ir,
                 scope,
                 target,
-                varyingSharedTokens,
+                targetMeta.scopeVarying,
                 gamutFallback,
                 "    ",
+                targetMeta.colorSchemeVaries,
               ),
-            );
-            lines.push("  }");
-            lines.push("");
+            });
           }
         }
+        pushGroupedBaseRules(lines, tier5cEntries, "  ");
       }
     } else {
       // Opt-in modern native @scope donut boundaries (scopeMode: "scope")
       lines.push("");
       lines.push('  /* Opt-In Native @scope Donut Boundaries (scopeMode: "scope") */');
       for (const mode of ir.modeOrder) {
+        const meta = scopeVaryingByMode.get(mode)!;
         lines.push(
           `  @scope (:is(.${mode}, [data-theme="${mode}"], [data-color-mode="${mode}"])) to (:is([data-color-mode], [data-theme])) {`,
         );
@@ -1265,19 +1407,21 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
         );
         lines.push("    }");
         for (const scope of secondaryScopes) {
-          lines.push("");
-          lines.push(`    [data-color-scope="${scope}"] {`);
-          lines.push(
-            ...renderCellDeclarations(
-              ir,
-              scope,
-              mode,
-              varyingSharedTokens,
-              gamutFallback,
-              "      ",
-            ),
+          const decls = renderCellDeclarations(
+            ir,
+            scope,
+            mode,
+            meta.scopeVarying,
+            gamutFallback,
+            "      ",
+            meta.colorSchemeVaries,
           );
-          lines.push("    }");
+          if (decls.length > 0) {
+            lines.push("");
+            lines.push(`    [data-color-scope="${scope}"] {`);
+            lines.push(...decls);
+            lines.push("    }");
+          }
         }
         lines.push("  }");
         lines.push("");
@@ -1286,6 +1430,7 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
       if (ir.invertEnabled) {
         const invertGroups = groupInvertTargets(ir);
         for (const { target, sources } of invertGroups) {
+          const targetMeta = scopeVaryingByMode.get(target)!;
           const srcIs = `:is(${[
             ...sources.map((s) => `.${s}`),
             ...sources.map((s) => `[data-theme="${s}"]`),
@@ -1307,19 +1452,21 @@ function renderColorGeneratedCss(ir: ResolvedColorIR, gamutFallback: GamutFallba
           );
           lines.push("    }");
           for (const scope of secondaryScopes) {
-            lines.push("");
-            lines.push(`    [data-color-scope="${scope}"] {`);
-            lines.push(
-              ...renderCellDeclarations(
-                ir,
-                scope,
-                target,
-                varyingSharedTokens,
-                gamutFallback,
-                "      ",
-              ),
+            const decls = renderCellDeclarations(
+              ir,
+              scope,
+              target,
+              targetMeta.scopeVarying,
+              gamutFallback,
+              "      ",
+              targetMeta.colorSchemeVaries,
             );
-            lines.push("    }");
+            if (decls.length > 0) {
+              lines.push("");
+              lines.push(`    [data-color-scope="${scope}"] {`);
+              lines.push(...decls);
+              lines.push("    }");
+            }
           }
           lines.push("  }");
           lines.push("");

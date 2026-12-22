@@ -1,7 +1,9 @@
+import { Buffer } from "node:buffer";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPORT_MODE = process.argv.includes("--report");
@@ -495,6 +497,109 @@ function main() {
         `RULE_PROFILES contains "${mappedRule}" which was not found in any rule file`,
       );
     }
+  }
+
+  // 9. Generated CSS raw + gzip byte budgets (fail on bloat regression)
+  const cssBudgets = [
+    {
+      preset: "preset-neutral.json",
+      relPath: "packages/registry/dist/ds/preset-neutral.json",
+      maxTotalRaw: 51000,
+      maxTotalGzip: 9500,
+      files: {
+        "styles/color/color.generated.css": { maxRaw: 22500, maxGzip: 2500 },
+        "styles/type/type.generated.css": { maxRaw: 11000, maxGzip: 2200 },
+      },
+    },
+    {
+      preset: "preset-editorial.json",
+      relPath: "packages/registry/dist/ds/preset-editorial.json",
+      maxTotalRaw: 42000,
+      maxTotalGzip: 9000,
+      files: {
+        "styles/color/color.generated.css": { maxRaw: 13200, maxGzip: 2000 },
+        "styles/type/type.generated.css": { maxRaw: 11000, maxGzip: 2200 },
+      },
+    },
+  ];
+
+  const budgetReportLines = [];
+  for (const budget of cssBudgets) {
+    const absPath = join(REPO_ROOT, budget.relPath);
+    if (!existsSync(absPath)) {
+      recordMismatch(
+        "css-byte-budget",
+        budget.relPath,
+        "built registry preset JSON (run pnpm registry:build)",
+        "missing",
+        `Cannot enforce CSS byte budgets because ${budget.relPath} does not exist`,
+      );
+      continue;
+    }
+
+    const payload = JSON.parse(readText(budget.relPath));
+    let totalRaw = 0;
+    let totalGzip = 0;
+    const perFileSummary = [];
+
+    for (const file of payload.files ?? []) {
+      if (typeof file.path !== "string" || !file.path.endsWith(".css")) continue;
+      const buf = Buffer.from(file.content ?? "", "utf8");
+      const raw = buf.length;
+      const gzip = gzipSync(buf).length;
+      totalRaw += raw;
+      totalGzip += gzip;
+
+      const fileLimit = budget.files[file.path];
+      if (fileLimit) {
+        perFileSummary.push(`${file.path}: ${raw} B raw / ${gzip} B gzip`);
+        if (raw > fileLimit.maxRaw) {
+          recordMismatch(
+            "css-byte-budget",
+            `${budget.relPath}:${file.path}`,
+            `<= ${fileLimit.maxRaw} B raw`,
+            `${raw} B raw`,
+            `Generated CSS exceeded raw byte budget by ${raw - fileLimit.maxRaw} B`,
+          );
+        }
+        if (gzip > fileLimit.maxGzip) {
+          recordMismatch(
+            "css-byte-budget",
+            `${budget.relPath}:${file.path}`,
+            `<= ${fileLimit.maxGzip} B gzip`,
+            `${gzip} B gzip`,
+            `Generated CSS exceeded gzip byte budget by ${gzip - fileLimit.maxGzip} B`,
+          );
+        }
+      }
+    }
+
+    if (totalRaw > budget.maxTotalRaw) {
+      recordMismatch(
+        "css-byte-budget",
+        budget.relPath,
+        `<= ${budget.maxTotalRaw} B total raw CSS`,
+        `${totalRaw} B total raw CSS`,
+        `Total preset CSS exceeded raw byte budget by ${totalRaw - budget.maxTotalRaw} B`,
+      );
+    }
+    if (totalGzip > budget.maxTotalGzip) {
+      recordMismatch(
+        "css-byte-budget",
+        budget.relPath,
+        `<= ${budget.maxTotalGzip} B total gzip CSS`,
+        `${totalGzip} B total gzip CSS`,
+        `Total preset CSS exceeded gzip byte budget by ${totalGzip - budget.maxTotalGzip} B`,
+      );
+    }
+
+    budgetReportLines.push(
+      `  ${budget.preset}: total ${totalRaw} B raw / ${totalGzip} B gzip (budget: ${budget.maxTotalRaw} B / ${budget.maxTotalGzip} B) [${perFileSummary.join(" | ")}]`,
+    );
+  }
+
+  if (budgetReportLines.length > 0) {
+    process.stdout.write(`CSS byte budgets:\n${budgetReportLines.join("\n")}\n`);
   }
 
   if (mismatches.length === 0) {
