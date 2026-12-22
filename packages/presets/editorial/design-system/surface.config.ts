@@ -8,6 +8,7 @@ export default {
     default: "hairline",
     severity: "warning",
   },
+  scrollbar: false,
   adapters: {
     tailwindV4: true,
   },

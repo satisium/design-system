@@ -20,9 +20,9 @@ When a module is omitted from `surface.config.ts`, **zero bytes** are emitted fo
 | :--- | :--- | :--- |
 | `radius` | `"0.5rem"` | Single anchor (`--radius`) driving derived steps. |
 | `radiusSteps` | `sm (-4px), md (-2px), lg (0px), xl (+4px), 2xl (+8px), 3xl (+14px)` | Derived `--surface-radius-*` steps via `calc()`. |
-| `cornerShape` | `null` | Opt-in CSS `corner-shape` (e.g. `"superellipse(1.35)"`), emitted inside `@supports`. |
+| `cornerShape` | `null` | Opt-in CSS `corner-shape` allowlist: `"round" \| "squircle" \| "scoop" \| "bevel" \| "notch"` or `superellipse(<number>)`, emitted inside `@supports` as a progressive enhancement (Chromium-only). |
 | `elevation.mode` | `"box"` | `"box" \| "drop" \| "none"`. |
-| `elevation.darkMode` | `"specular"` (box) / `"none"` (drop/none) | Dark mode treatment for shadows/filters. |
+| `elevation.darkMode` | `"specular"` (box) / `"none"` (drop/none) | Dark mode treatment for shadows/filters. `mode: "drop"` + `darkMode: "specular"` throws a compile-time error. |
 | `elevation.zeroDefaultShadows` | `mode !== "box"` | Zeroes Tailwind default `--shadow-*` utilities to prevent dead/accidental shadows. |
 | `elevation.scale` | `DEFAULT_DROP_SCALE` | Light/dark alphas and offsets for `drop` mode (`--surface-drop-*` / `.surface-drop-*`). |
 | `elevation.custom` | `null` | Named optical shadow pairs (`{ light, dark }`) → `--surface-shadow-<name>`. |
@@ -32,7 +32,7 @@ When a module is omitted from `surface.config.ts`, **zero bytes** are emitted fo
 | `glass.blur` | `null` | Named backdrop blur tokens → `--surface-blur-*` & `.surface-glass-*`. |
 | `glass.edgeFade` | `null` | Progressive top/bottom/left/right masked edge blurs. |
 | `layers` | `null` | Integer z-index layer scale → `--surface-z-*` & `.surface-z-*`. |
-| `scrollbar` | `null` | Opt-in thin semantic scrollbar chrome (`width`, `radius`, `track`). |
+| `scrollbar` | `false` | Opt-in thin semantic scrollbar chrome (`true` for defaults, or `{ width, radius, track }`). Disabled by default so global `*` scrollbar resets are never emitted unrequested. |
 | `roles` | `null` | Composite `[data-surface-role="<name>"]` presets combining `radius`, `elevation`, and `blur`. |
 | `adapters.tailwindV4` | `true` | Emits cycle-free `styles/surface/surface.tailwind.css`. |
 | `scopes` | `{}` | Path-based scope metadata recorded in `surface.contract.json`. |
