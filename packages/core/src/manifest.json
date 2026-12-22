@@ -1,0 +1,29 @@
+{
+  "contractVersion": 1,
+  "specVersions": {
+    "color": "1.6",
+    "type": "1.9",
+    "typeset": "1.0",
+    "motion": "1.7",
+    "surface": "2.0"
+  },
+  "motionRuntimeTargets": ["motion/react", "css", "waapi"],
+  "cascadeLayers": [
+    "theme",
+    "base",
+    "surface",
+    "color.base",
+    "type.base",
+    "type.role",
+    "motion.base",
+    "components",
+    "color.safety",
+    "type.safety",
+    "motion.safety",
+    "utilities"
+  ],
+  "coreSkills": ["design-contract", "color", "typography", "motion", "surface", "ui-port"],
+  "cliSkills": ["design-authoring"],
+  "checkerProfiles": ["correctness", "taste"],
+  "defaultCheckerProfile": "correctness"
+}

@@ -1,3 +1,4 @@
+export { default as manifest } from "./manifest.json" with { type: "json" };
 export {
   CANONICAL_CASCADE_LAYERS,
   CANONICAL_LAYER_DECLARATION,
