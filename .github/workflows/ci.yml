@@ -24,6 +24,9 @@ jobs:
   browser-and-smoke:
     name: Browser & Dual-Layout Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     permissions:
       contents: read
     steps:
@@ -47,9 +50,6 @@ jobs:
 
       - name: Layer 4 — Dual-layout shadcn CLI smoke install & preset hot-swap
         run: pnpm test:smoke
-
-      - name: Install Playwright browsers & OS dependencies (Chromium, Firefox, WebKit)
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - name: Layer 2 — 3-browser Playwright computed-style suite
         run: pnpm test:browser
