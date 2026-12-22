@@ -473,6 +473,72 @@ const ROLE_REVERT_PROPERTIES = [
   "margin-block",
 ] as const;
 
+const DEFAULT_ROLE_RESET = {
+  weight: "400",
+  style: "normal",
+  stretch: "normal",
+  opticalSizing: "auto",
+  numeric: "normal",
+  features: "normal",
+  tracking: "normal",
+  transform: "none",
+  decoration: "none",
+  wrap: "wrap",
+  trim: false,
+} as const;
+
+function renderRoleBaselineDeclarations(indent: string): string[] {
+  return [
+    `${indent}font-weight: ${DEFAULT_ROLE_RESET.weight};`,
+    `${indent}font-style: ${DEFAULT_ROLE_RESET.style};`,
+    `${indent}font-stretch: ${DEFAULT_ROLE_RESET.stretch};`,
+    `${indent}font-optical-sizing: ${DEFAULT_ROLE_RESET.opticalSizing};`,
+    `${indent}font-variant-numeric: ${DEFAULT_ROLE_RESET.numeric};`,
+    `${indent}font-feature-settings: ${DEFAULT_ROLE_RESET.features};`,
+    `${indent}line-height: var(--_type-leading);`,
+    `${indent}letter-spacing: ${DEFAULT_ROLE_RESET.tracking};`,
+    `${indent}text-transform: ${DEFAULT_ROLE_RESET.transform};`,
+    `${indent}text-decoration: ${DEFAULT_ROLE_RESET.decoration};`,
+    `${indent}text-wrap: ${DEFAULT_ROLE_RESET.wrap};`,
+    `${indent}text-box-trim: none;`,
+    `${indent}text-box-edge: auto;`,
+    `${indent}margin-block: 0;`,
+  ];
+}
+
+function renderRoleDeltaDeclarations(
+  role: ResolvedRoleValues,
+  indent: string,
+  base: ResolvedRoleValues | typeof DEFAULT_ROLE_RESET = DEFAULT_ROLE_RESET,
+): string[] {
+  const decls: string[] = [
+    `${indent}--_type-leading: ${role.leading};`,
+    `${indent}font-family: var(--type-font-${role.font});`,
+    `${indent}font-size: ${role.size};`,
+  ];
+  if (role.weight !== base.weight) decls.push(`${indent}font-weight: ${role.weight};`);
+  if (role.style !== base.style) decls.push(`${indent}font-style: ${role.style};`);
+  if (role.stretch !== base.stretch) decls.push(`${indent}font-stretch: ${role.stretch};`);
+  if (role.opticalSizing !== base.opticalSizing) {
+    decls.push(`${indent}font-optical-sizing: ${role.opticalSizing};`);
+  }
+  if (role.numeric !== base.numeric) decls.push(`${indent}font-variant-numeric: ${role.numeric};`);
+  if (role.features !== base.features) {
+    decls.push(`${indent}font-feature-settings: ${role.features};`);
+  }
+  if (role.tracking !== base.tracking) decls.push(`${indent}letter-spacing: ${role.tracking};`);
+  if (role.transform !== base.transform) decls.push(`${indent}text-transform: ${role.transform};`);
+  if (role.decoration !== base.decoration) {
+    decls.push(`${indent}text-decoration: ${role.decoration};`);
+  }
+  if (role.wrap !== base.wrap) decls.push(`${indent}text-wrap: ${role.wrap};`);
+  if (role.trim !== base.trim) {
+    decls.push(`${indent}text-box-trim: ${role.trim ? "trim-both" : "none"};`);
+    decls.push(`${indent}text-box-edge: ${role.trim ? "cap alphabetic" : "auto"};`);
+  }
+  return decls;
+}
+
 function renderAtomicRoleDeclarations(role: ResolvedRoleValues, indent: string): string[] {
   return [
     `${indent}--_type-leading: ${role.leading};`,
@@ -1174,9 +1240,33 @@ export function compileType(
     "@layer type.role {",
   );
 
+  // Emit shared atomic baseline once for all shared roles + selector-mode exclusive roles
+  const baselineRoleSelectors: string[] = sharedRoleOrder.map(
+    (roleName) => `[data-type-role="${roleName}"]`,
+  );
+  if (scopeMode === "selectors") {
+    for (const scopeName of scopeOrder) {
+      for (const exName of exclusiveRolesByScope[scopeName] ?? []) {
+        if (scopeName === baseScope) {
+          baselineRoleSelectors.push(`[data-type-role="${exName}"]`);
+        } else {
+          baselineRoleSelectors.push(
+            `[data-type-scope="${scopeName}"] [data-type-role="${exName}"]`,
+            `[data-type-scope="${scopeName}"][data-type-role="${exName}"]`,
+          );
+        }
+      }
+    }
+  }
+  if (baselineRoleSelectors.length > 0) {
+    cssLines.push(`  ${baselineRoleSelectors.join(",\n  ")} {`);
+    cssLines.push(...renderRoleBaselineDeclarations("    "));
+    cssLines.push("  }", "");
+  }
+
   for (const roleName of sharedRoleOrder) {
     cssLines.push(`  [data-type-role="${roleName}"] {`);
-    cssLines.push(...renderAtomicRoleDeclarations(resolvedBaseRoles[roleName]!, "    "));
+    cssLines.push(...renderRoleDeltaDeclarations(resolvedBaseRoles[roleName]!, "    "));
     cssLines.push("  }", "");
   }
 
@@ -1186,12 +1276,15 @@ export function compileType(
       cssLines.push(
         `  [data-type-scope="${scopeName}"] [data-type-role="${roleName}"],\n  [data-type-scope="${scopeName}"][data-type-role="${roleName}"] {`,
       );
-      cssLines.push(...renderAtomicRoleDeclarations(overrides[roleName]!, "    "));
+      cssLines.push(
+        ...renderRoleDeltaDeclarations(overrides[roleName]!, "    ", resolvedBaseRoles[roleName]!),
+      );
       cssLines.push("  }", "");
     }
   }
 
-  // Exclusive roles per scope
+  // Exclusive roles per scope (group all selector-mode revert-layer neutralizations into one rule)
+  const revertSelectors: string[] = [];
   for (const scopeName of scopeOrder) {
     const exNames = exclusiveRolesByScope[scopeName]!;
     if (exNames.length === 0) continue;
@@ -1203,26 +1296,24 @@ export function compileType(
           cssLines.push(
             `  [data-type-role="${exName}"],\n  [data-type-scope]:not([data-type-scope="${baseScope}"]) [data-type-scope="${baseScope}"] [data-type-role="${exName}"],\n  [data-type-scope]:not([data-type-scope="${baseScope}"]) [data-type-scope="${baseScope}"][data-type-role="${exName}"] {`,
           );
-          cssLines.push(...renderAtomicRoleDeclarations(vals, "    "));
+          cssLines.push(...renderRoleDeltaDeclarations(vals, "    "));
           cssLines.push("  }", "");
 
-          cssLines.push(
-            `  [data-type-scope]:not([data-type-scope="${baseScope}"]) [data-type-role="${exName}"],\n  [data-type-scope]:not([data-type-scope="${baseScope}"])[data-type-role="${exName}"] {`,
+          revertSelectors.push(
+            `[data-type-scope]:not([data-type-scope="${baseScope}"]) [data-type-role="${exName}"]`,
+            `[data-type-scope]:not([data-type-scope="${baseScope}"])[data-type-role="${exName}"]`,
           );
-          cssLines.push(...renderRevertRoleDeclarations("    "));
-          cssLines.push("  }", "");
         } else {
           cssLines.push(
             `  [data-type-scope="${scopeName}"] [data-type-role="${exName}"],\n  [data-type-scope="${scopeName}"][data-type-role="${exName}"] {`,
           );
-          cssLines.push(...renderAtomicRoleDeclarations(vals, "    "));
+          cssLines.push(...renderRoleDeltaDeclarations(vals, "    "));
           cssLines.push("  }", "");
 
-          cssLines.push(
-            `  [data-type-scope="${scopeName}"] [data-type-scope]:not([data-type-scope="${scopeName}"]) [data-type-role="${exName}"],\n  [data-type-scope="${scopeName}"] [data-type-scope]:not([data-type-scope="${scopeName}"])[data-type-role="${exName}"] {`,
+          revertSelectors.push(
+            `[data-type-scope="${scopeName}"] [data-type-scope]:not([data-type-scope="${scopeName}"]) [data-type-role="${exName}"]`,
+            `[data-type-scope="${scopeName}"] [data-type-scope]:not([data-type-scope="${scopeName}"])[data-type-role="${exName}"]`,
           );
-          cssLines.push(...renderRevertRoleDeclarations("    "));
-          cssLines.push("  }", "");
         }
       }
     } else {
@@ -1242,6 +1333,12 @@ export function compileType(
       if (cssLines[cssLines.length - 1] === "") cssLines.pop();
       cssLines.push("  }", "");
     }
+  }
+
+  if (revertSelectors.length > 0) {
+    cssLines.push(`  ${revertSelectors.join(",\n  ")} {`);
+    cssLines.push(...renderRevertRoleDeclarations("    "));
+    cssLines.push("  }", "");
   }
 
   if (cssLines[cssLines.length - 1] === "") cssLines.pop();
