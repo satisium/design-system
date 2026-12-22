@@ -3,8 +3,9 @@ import type { ColorConfig, ResolvedColorIR } from "../color/types.js";
 import { compileMotion } from "../motion/compile-motion.js";
 import type { MotionConfig, ResolvedMotionIR } from "../motion/types.js";
 import { isPlainObject } from "../shared/merge.js";
-import { DesignSystemError, type Diagnostic, type SurfaceConfig } from "../shared/types.js";
-import { compileSurface } from "../surface/generate-surface.js";
+import { compileSurfaceV2 } from "../surface/compile-surface.js";
+import type { ResolvedSurfaceV2IR, SurfaceV2Config } from "../surface/compile-surface.js";
+import { DesignSystemError, type Diagnostic } from "../shared/types.js";
 import { compileType } from "../type/compile-type.js";
 import type { ResolvedTypeIR, TypeConfig } from "../type/types.js";
 
@@ -42,7 +43,7 @@ export interface SystemPresetPackValidationResult {
     readonly color: PresetValidationResult<ResolvedColorIR>;
     readonly type: PresetValidationResult<ResolvedTypeIR>;
     readonly motion: PresetValidationResult<ResolvedMotionIR>;
-    readonly surface: PresetValidationResult<SurfaceConfig>;
+    readonly surface: PresetValidationResult<ResolvedSurfaceV2IR>;
   };
 }
 
@@ -282,7 +283,7 @@ export function validateTypePreset(
   }
 }
 
-/** Validates a declarative `motion.preset.json` payload against Motion Engine v1.6. */
+/** Validates a declarative `motion.preset.json` payload against Motion Engine v1.7. */
 export function validateMotionPreset(
   input: unknown,
   options: PresetValidationOptions = {},
@@ -339,8 +340,10 @@ export function validateMotionPreset(
   }
 }
 
-/** Validates a declarative `surface.preset.json` payload against Surface v1.3. */
-export function validateSurfacePreset(input: unknown = {}): PresetValidationResult<SurfaceConfig> {
+/** Validates a declarative `surface.preset.json` payload against Surface v2.0. */
+export function validateSurfacePreset(
+  input: unknown = {},
+): PresetValidationResult<ResolvedSurfaceV2IR> {
   const errors: Diagnostic[] = [];
   if (input !== undefined && !isPlainObject(input)) {
     return {
@@ -366,7 +369,7 @@ export function validateSurfacePreset(input: unknown = {}): PresetValidationResu
   }
 
   try {
-    const compiled = compileSurface([(input as SurfaceConfig | undefined) ?? {}]);
+    const compiled = compileSurfaceV2(input as SurfaceV2Config | undefined);
     return {
       valid: true,
       errors: [],

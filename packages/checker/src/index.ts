@@ -40,10 +40,13 @@ export { checkTypographyRules, type TypographyRuleOptions } from "./rules/typogr
 export { runChecker, type RunCheckerOptions, type RunCheckerResult } from "./runner.js";
 export {
   CANONICAL_VERIFY_CMD,
+  CLI_SKILL_ORDER,
+  cliSkills,
   getAllSkillTemplates,
   getSkillTemplate,
   SKILL_ORDER,
   SKILL_TEMPLATES,
+  type CliSkillName,
   type DesignSkillName,
   type DesignSkillTemplate,
 } from "./templates/skills.js";

@@ -301,9 +301,9 @@ async function runSmokeSuite() {
           assertNoPhantomSrc(dir, layout);
           assertZeroAddedDeps(dir, initialDependencies);
           assert.equal(existsSync(join(dir, "AGENTS.md")), false);
-          assert.equal(existsSync(join(dir, `${stylePrefix}/surface.css`)), true);
+          assert.equal(existsSync(join(dir, `${stylePrefix}/surface/surface.generated.css`)), true);
           assert.match(
-            readFileSync(join(dir, `${stylePrefix}/surface.css`), "utf8"),
+            readFileSync(join(dir, `${stylePrefix}/surface/surface.generated.css`), "utf8"),
             /--radius: 0\.5rem;/,
           );
 
@@ -361,7 +361,7 @@ async function runSmokeSuite() {
 
           // Confirm visual identity switched (surface radius + editorial serif display font)
           assert.match(
-            readFileSync(join(dir, `${stylePrefix}/surface.css`), "utf8"),
+            readFileSync(join(dir, `${stylePrefix}/surface/surface.generated.css`), "utf8"),
             /--radius: 0\.25rem;/,
           );
           assert.match(

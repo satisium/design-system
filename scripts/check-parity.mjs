@@ -218,7 +218,9 @@ function main() {
   const serializeSrc = readText(serializeRel);
 
   const layerLineMatch = /const LAYER_LINE\s*=\s*"@layer ([^;]+);";/.exec(serializeSrc);
-  if (layerLineMatch) {
+  const derivesLayerLine =
+    /const LAYER_LINE\s*=\s*`@layer \$\{manifest\.cascadeLayers\.join\(/.test(serializeSrc);
+  if (!derivesLayerLine && layerLineMatch) {
     const serializedLayers = layerLineMatch[1].split(",").map((s) => s.trim());
     if (!arraysEqual(serializedLayers, manifest.cascadeLayers)) {
       recordMismatch(
@@ -283,23 +285,27 @@ function main() {
   const valRegRel = "packages/registry/src/validate-registry.ts";
   const valRegSrc = readText(valRegRel);
 
-  const expectedSkillTargets = extractStringArray(
-    valRegSrc,
-    /const EXPECTED_ALL_SKILL_TARGETS\s*=\s*\[([\s\S]*?)\];/,
-  );
-  const actualRegSkills = (expectedSkillTargets ?? [])
-    .map((t) => /^~\/\.agents\/skills\/([^/]+)\/SKILL\.md$/.exec(t)?.[1])
-    .filter(Boolean);
-  if (!setsEqual(actualRegSkills, manifest.coreSkills)) {
-    const missing = manifest.coreSkills.filter((s) => !actualRegSkills.includes(s));
-    const extra = actualRegSkills.filter((s) => !manifest.coreSkills.includes(s));
-    recordMismatch(
-      "registry-validate",
-      valRegRel,
-      JSON.stringify([...manifest.coreSkills].sort()),
-      JSON.stringify([...actualRegSkills].sort()),
-      `EXPECTED_ALL_SKILL_TARGETS mismatch (missing: [${missing.join(", ")}], extra: [${extra.join(", ")}])`,
+  const derivesRegSkills =
+    /const EXPECTED_ALL_SKILL_TARGETS\s*=\s*manifest\.coreSkills\s*\.map\(/.test(valRegSrc);
+  if (!derivesRegSkills) {
+    const expectedSkillTargets = extractStringArray(
+      valRegSrc,
+      /const EXPECTED_ALL_SKILL_TARGETS\s*=\s*\[([\s\S]*?)\];/,
     );
+    const actualRegSkills = (expectedSkillTargets ?? [])
+      .map((t) => /^~\/\.agents\/skills\/([^/]+)\/SKILL\.md$/.exec(t)?.[1])
+      .filter(Boolean);
+    if (!setsEqual(actualRegSkills, manifest.coreSkills)) {
+      const missing = manifest.coreSkills.filter((s) => !actualRegSkills.includes(s));
+      const extra = actualRegSkills.filter((s) => !manifest.coreSkills.includes(s));
+      recordMismatch(
+        "registry-validate",
+        valRegRel,
+        JSON.stringify([...manifest.coreSkills].sort()),
+        JSON.stringify([...actualRegSkills].sort()),
+        `EXPECTED_ALL_SKILL_TARGETS mismatch (missing: [${missing.join(", ")}], extra: [${extra.join(", ")}])`,
+      );
+    }
   }
 
   if (manifest.specVersions.surface === "2.0" && valRegSrc.includes('"styles/surface.css"')) {

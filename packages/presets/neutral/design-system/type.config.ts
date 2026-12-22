@@ -42,12 +42,10 @@ export default {
     label: { font: "sans", size: 0.875, leading: 1.2, weight: 500, trim: true },
     caption: { font: "sans", size: 0.75, leading: 1.4, weight: 400 },
     eyebrow: {
-      font: "mono",
+      font: "sans",
       size: 0.75,
       leading: 1.2,
       weight: 500,
-      tracking: "0.08em",
-      transform: "uppercase",
       trim: true,
     },
   },

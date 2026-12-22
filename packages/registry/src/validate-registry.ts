@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { CANONICAL_VERIFY_CMD } from "@satisium/design-checker";
+import { manifest } from "@satisium/design-core";
 import { DEFAULT_REGISTRY_DIST_DIR } from "./build-registry.js";
 import {
   DS_ITEM_ORDER,
@@ -37,20 +38,18 @@ const EXPECTED_PRESET_STYLE_TARGETS = [
   "styles/motion/motion.generated.css",
   "styles/motion/motion.generated.ts",
   "styles/motion/motion.tailwind.css",
-  "styles/surface.css",
+  "styles/surface/surface.contract.json",
+  "styles/surface/surface.generated.css",
+  "styles/surface/surface.tailwind.css",
   "styles/type/type.contract.json",
   "styles/type/type.generated.css",
   "styles/type/type.preload.json",
   "styles/type/type.tailwind.css",
 ];
 
-const EXPECTED_ALL_SKILL_TARGETS = [
-  "~/.agents/skills/color/SKILL.md",
-  "~/.agents/skills/design-contract/SKILL.md",
-  "~/.agents/skills/motion/SKILL.md",
-  "~/.agents/skills/typography/SKILL.md",
-  "~/.agents/skills/ui-port/SKILL.md",
-];
+const EXPECTED_ALL_SKILL_TARGETS = manifest.coreSkills
+  .map((name) => `~/.agents/skills/${name}/SKILL.md`)
+  .sort();
 
 const EXPECTED_TARGETS_BY_ITEM: Readonly<Record<DsRegistryItemName, readonly string[]>> = {
   guard: [...EXPECTED_ALL_SKILL_TARGETS, "~/scripts/check-design-contract.mjs"].sort(),
@@ -81,8 +80,11 @@ const EXPECTED_TARGETS_BY_ITEM: Readonly<Record<DsRegistryItemName, readonly str
     "~/scripts/check-design-contract.mjs",
   ].sort(),
   surface: [
-    "styles/surface.css",
+    "styles/surface/surface.contract.json",
+    "styles/surface/surface.generated.css",
+    "styles/surface/surface.tailwind.css",
     "~/.agents/skills/design-contract/SKILL.md",
+    "~/.agents/skills/surface/SKILL.md",
     "~/scripts/check-design-contract.mjs",
   ].sort(),
   system: [
@@ -395,8 +397,10 @@ export function validateStaticRegistry(
       }
       if (file.path.endsWith(".contract.json")) {
         const parsed = JSON.parse(file.content) as { contractVersion?: unknown };
-        if (parsed.contractVersion !== 1) {
-          errors.push(`ds/${name}.json sidecar "${file.path}" must declare contractVersion: 1.`);
+        if (parsed.contractVersion !== manifest.contractVersion) {
+          errors.push(
+            `ds/${name}.json sidecar "${file.path}" must declare contractVersion: ${manifest.contractVersion}.`,
+          );
         }
       }
       if (file.path === "scripts/check-design-contract.mjs") {
