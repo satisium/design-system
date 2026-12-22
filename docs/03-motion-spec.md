@@ -181,6 +181,7 @@ All CSS utilities couple easing curves permanently to exact durations and restri
 - **`getMotionPresets(scope)` & default `motionPresets`:** Ready-to-spread directional preset factories (`surface(side, options)`, `drawer(side, options)`, `overlay`, `layout`). Directional factories merge optional caller styles cleanly (`style: { transformOrigin: dir.origin, ...options?.style }`) so inline width or positioning never silently clobbers `transformOrigin`.
 - **`staggerDelay(index, cap)`:** Deterministic capped stagger calculator.
 - **Opt-In `waapi: true`:** When enabled, appends `motionWaapi` returning native `Element.animate(keyframes, options)` descriptors using the exact compiled CSS `linear(...)` string and $T_{\text{settle}}$—enabling zero-library vanilla JS, Svelte, or Web Component animations.
+- **Runtime Target Scope (`motionRuntimeTargets`):** Locked in `packages/core/src/manifest.json` to `["motion/react", "css", "waapi"]`. GSAP helpers are intentionally deferred from `motion.generated.ts` to keep the generated module pure-data and minimal.
 
 ### 3.5 Layer 5 — Opt-In Headless Overlay, Native Popover, View-Transition & Format Adapters + Preset Conformance
 

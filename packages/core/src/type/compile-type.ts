@@ -29,6 +29,7 @@ import type {
   TailwindV4TypeAdapterOptions,
   TypeAdapter,
   TypeAdaptersConfig,
+  TypeByolLicense,
   TypeConfig,
   TypeContractSidecar,
   TypePreloadEntry,
@@ -221,6 +222,7 @@ interface MergedRawTypeConfig {
       exclusiveRoles: Record<string, TypeRoleStyleConfig>;
     }
   >;
+  byolLicense?: TypeByolLicense;
   ignorePaths?: readonly string[];
 }
 
@@ -233,6 +235,7 @@ function mergeTypeChain(chain: ResolvedTypeChain): MergedRawTypeConfig {
   let fluidRangePx: readonly [number, number] | undefined;
   let leadingMinNonLatin: number | undefined;
   let adapters: TypeAdaptersConfig = {};
+  let byolLicense: TypeByolLicense | undefined;
   let ignorePaths: readonly string[] | undefined;
 
   const fonts: Record<string, FontSlotConfig> = {};
@@ -259,6 +262,7 @@ function mergeTypeChain(chain: ResolvedTypeChain): MergedRawTypeConfig {
       fluidRangePx = [layer.fluidRangePx[0], layer.fluidRangePx[1]];
     }
     if (layer.leadingMinNonLatin !== undefined) leadingMinNonLatin = layer.leadingMinNonLatin;
+    if (layer.byolLicense !== undefined) byolLicense = layer.byolLicense;
     if (layer.ignorePaths !== undefined) ignorePaths = [...layer.ignorePaths];
     if (layer.adapters !== undefined) {
       adapters = { ...adapters, ...layer.adapters };
@@ -380,6 +384,7 @@ function mergeTypeChain(chain: ResolvedTypeChain): MergedRawTypeConfig {
     tags,
     roles,
     scopes,
+    byolLicense,
     ignorePaths,
   };
 }
@@ -616,7 +621,54 @@ function buildContractSidecar(ir: ResolvedTypeIR): TypeContractSidecar {
     tailwindV4Enabled: ir.tailwindV4Enabled,
     sharedRoles: [...ir.sharedRoleOrder],
     scopes,
+    ...(ir.byolLicense ? { byolLicense: ir.byolLicense } : {}),
     ignorePaths: [...ir.ignorePaths],
+  };
+}
+
+function validateByolLicense(raw: TypeByolLicense | undefined): TypeByolLicense | undefined {
+  if (raw === undefined) return undefined;
+  if (!isPlainObject(raw)) {
+    throw new DesignSystemError(
+      "INVALID_BYOL_LICENSE",
+      "byolLicense must be a plain object with family, provider, and licenseRequired: true.",
+      "byolLicense",
+    );
+  }
+  const { family, provider, licenseRequired, notes } = raw as unknown as Record<string, unknown>;
+  if (typeof family !== "string" || family.trim().length === 0) {
+    throw new DesignSystemError(
+      "INVALID_BYOL_LICENSE",
+      "byolLicense.family must be a non-empty string.",
+      "byolLicense.family",
+    );
+  }
+  if (typeof provider !== "string" || provider.trim().length === 0) {
+    throw new DesignSystemError(
+      "INVALID_BYOL_LICENSE",
+      "byolLicense.provider must be a non-empty string.",
+      "byolLicense.provider",
+    );
+  }
+  if (licenseRequired !== true) {
+    throw new DesignSystemError(
+      "INVALID_BYOL_LICENSE",
+      "byolLicense.licenseRequired must be true.",
+      "byolLicense.licenseRequired",
+    );
+  }
+  if (notes !== undefined && typeof notes !== "string") {
+    throw new DesignSystemError(
+      "INVALID_BYOL_LICENSE",
+      "byolLicense.notes must be a string when provided.",
+      "byolLicense.notes",
+    );
+  }
+  return {
+    family: family.trim(),
+    provider: provider.trim(),
+    licenseRequired: true,
+    ...(notes !== undefined ? { notes } : {}),
   };
 }
 
@@ -995,6 +1047,7 @@ export function compileType(
   }
 
   const twOpts = resolveTailwindOption(merged.adapters.tailwindV4);
+  const byolLicense = validateByolLicense(merged.byolLicense);
 
   const ir: ResolvedTypeIR = {
     specVersion: TYPE_SPEC_VERSION,
@@ -1014,6 +1067,7 @@ export function compileType(
     sharedRoleOrder,
     exclusiveRolesByScope,
     tailwindV4Enabled: twOpts.enabled,
+    ...(byolLicense ? { byolLicense } : {}),
     ignorePaths: merged.ignorePaths ?? DEFAULT_TYPE_IGNORE_PATHS,
   };
 

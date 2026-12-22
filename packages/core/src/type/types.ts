@@ -180,6 +180,13 @@ export interface TypesetConfig {
   };
 }
 
+export interface TypeByolLicense {
+  readonly family: string;
+  readonly provider: string;
+  readonly licenseRequired: true;
+  readonly notes?: string;
+}
+
 export interface TypeConfig {
   readonly preset?: string;
   readonly extends?: string | readonly string[];
@@ -195,6 +202,7 @@ export interface TypeConfig {
   readonly roles: Readonly<Record<string, TypeRoleStyleConfig>>;
   readonly scopes?: Readonly<Record<string, TypeScopeConfig>>;
   readonly typeset?: TypesetConfig;
+  readonly byolLicense?: TypeByolLicense;
   readonly ignorePaths?: readonly string[];
 }
 
@@ -220,6 +228,7 @@ export interface TypeContractSidecar extends ContractSidecarBase {
   readonly tailwindV4Enabled: boolean;
   readonly sharedRoles: readonly string[];
   readonly scopes: Readonly<Record<string, TypeScopeSidecar>>;
+  readonly byolLicense?: TypeByolLicense;
   readonly ignorePaths: readonly string[];
 }
 
@@ -252,6 +261,7 @@ export interface ResolvedTypeIR {
   readonly sharedRoleOrder: readonly string[];
   readonly exclusiveRolesByScope: Readonly<Record<string, readonly string[]>>;
   readonly tailwindV4Enabled: boolean;
+  readonly byolLicense?: TypeByolLicense;
   readonly ignorePaths: readonly string[];
 }
 
