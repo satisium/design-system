@@ -270,7 +270,7 @@ async function runSmokeSuite() {
           );
           writeFileSync(
             badFile,
-            'export const BadColor = () => <div className="bg-zinc-900" />;\n',
+            'export const BadColor = () => <div className="bg-[#ff0000]" />;\n',
           );
           const badCheck = await runProcess(
             process.execPath,
@@ -278,7 +278,7 @@ async function runSmokeSuite() {
             dir,
           );
           assert.equal(badCheck.status, 2, `Expected color violation exit 2 (${layout})`);
-          assert.match(badCheck.stderr, /color\/unregistered-palette/);
+          assert.match(badCheck.stderr, /color\/arbitrary-bracket/);
         } finally {
           rmSync(dir, { recursive: true, force: true });
         }
