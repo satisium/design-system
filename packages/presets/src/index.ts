@@ -3,12 +3,12 @@ import { fileURLToPath } from "node:url";
 import {
   compileColor,
   compileMotion,
-  compileSurface,
+  compileSurfaceV2,
   compileType,
   type ResolvedColorChain,
   type ResolvedMotionChain,
   type ResolvedTypeChain,
-  type SurfaceConfig,
+  type SurfaceV2Config,
   type VirtualFileMap,
 } from "@satisium/design-core";
 import { discoverSocketConfigs, loadSocketConfigChain, nodeWoff2Decompressor } from "satisium";
@@ -63,7 +63,7 @@ export async function compilePresetFiles(name: PresetName): Promise<VirtualFileM
     const loaded = await loadSocketConfigChain(entry.socket, entry.entryPath, { cwd: dir });
     const compiled =
       entry.socket === "surface"
-        ? compileSurface(loaded.chain as ReadonlyArray<SurfaceConfig>)
+        ? compileSurfaceV2(loaded.chain[loaded.chain.length - 1] as SurfaceV2Config | undefined)
         : entry.socket === "color"
           ? compileColor(loaded.chain as ResolvedColorChain)
           : entry.socket === "type"

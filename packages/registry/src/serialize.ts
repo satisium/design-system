@@ -5,7 +5,7 @@ import {
   getSkillTemplate,
   type DesignSkillName,
 } from "@satisium/design-checker";
-import type { VirtualFileMap } from "@satisium/design-core";
+import { manifest, type VirtualFileMap } from "@satisium/design-core";
 import { compilePresetFiles } from "@satisium/design-presets";
 
 export const REGISTRY_SCHEMA_URL = "https://ui.shadcn.com/schema/registry.json" as const;
@@ -71,8 +71,9 @@ export interface SerializedDsRegistry {
 }
 
 const CHECKER_REL_PATH = "scripts/check-design-contract.mjs" as const;
-const LAYER_LINE =
-  "@layer theme, base, surface, color.base, type.base, type.role, motion.base, components, color.safety, type.safety, motion.safety, utilities;";
+const LAYER_LINE = `@layer ${manifest.cascadeLayers.join(", ")};`;
+const CORE_SKILL_COUNT = manifest.coreSkills.length;
+const SPEC_VERSIONS = manifest.specVersions;
 
 function skillRelPath(name: DesignSkillName): string {
   return `.agents/skills/${name}/SKILL.md`;
@@ -156,7 +157,7 @@ function stripContentForIndex(item: RegistryItemDocument): RegistryIndexItem {
 
 /**
  * Compiles both MIT reference presets (`neutral` and `editorial`) and bundles the universal
- * zero-dep checker script + 5 collision-free unbranded skills into the complete 9-file
+ * zero-dep checker script + core unbranded skills into the complete 9-file
  * Stage 1 `/ds/*` static registry payload.
  */
 export async function serializeDsRegistry(): Promise<SerializedDsRegistry> {
@@ -182,8 +183,7 @@ export async function serializeDsRegistry(): Promise<SerializedDsRegistry> {
   const guardItem = createItemDocument({
     name: "guard",
     title: "Design Contract Guard",
-    description:
-      "Zero-dependency sub-300ms AI anti-drift verifier and 5 collision-free SKILL.md rules for existing shadcn repositories.",
+    description: `Zero-dependency sub-300ms AI anti-drift verifier and ${CORE_SKILL_COUNT} collision-free SKILL.md rules for existing shadcn repositories.`,
     fileMap: {
       [CHECKER_REL_PATH]: checkerScript,
       ...allSkillsMap,
@@ -193,7 +193,7 @@ export async function serializeDsRegistry(): Promise<SerializedDsRegistry> {
 
   const colorItem = createItemDocument({
     name: "color",
-    title: "Color Socket (v1.6)",
+    title: `Color Socket (v${SPEC_VERSIONS.color})`,
     description:
       "Pure W3C CSS 1..N mode OKLCH color contract with color-scheme sync, static high-contrast safety, and sub-300ms verification.",
     fileMap: {
@@ -206,7 +206,7 @@ export async function serializeDsRegistry(): Promise<SerializedDsRegistry> {
 
   const typeItem = createItemDocument({
     name: "type",
-    title: "UI Typography Socket (v1.9)",
+    title: `UI Typography Socket (v${SPEC_VERSIONS.type})`,
     description:
       "Pure W3C CSS UI typography contract with fluid clamps, .typeset prose quarantine, 7-role compact app micro-scale, and sub-300ms verification.",
     fileMap: {
@@ -219,7 +219,7 @@ export async function serializeDsRegistry(): Promise<SerializedDsRegistry> {
 
   const motionItem = createItemDocument({
     name: "motion",
-    title: "Motion Socket (v1.6)",
+    title: `Motion Socket (v${SPEC_VERSIONS.motion})`,
     description:
       "Analytical ODE spring motion contract with pure W3C CSS utilities, zero-import TS physics, 120ms reduced-motion safety, and sub-300ms verification.",
     fileMap: {
@@ -232,28 +232,27 @@ export async function serializeDsRegistry(): Promise<SerializedDsRegistry> {
 
   const surfaceItem = createItemDocument({
     name: "surface",
-    title: "Surface Contract (v1.3)",
+    title: `Surface Contract (v${SPEC_VERSIONS.surface})`,
     description:
       "Static shape radius anchor and 1..N mode-aware elevation shadow tokens synced automatically to color-scheme.",
     fileMap: {
-      ...pickPrefix(neutralStyles, ["styles/surface.css"]),
+      ...pickPrefix(neutralStyles, ["styles/surface/"]),
       [CHECKER_REL_PATH]: checkerScript,
-      ...pickSkills(["design-contract"]),
+      ...pickSkills(["design-contract", "surface"]),
     },
-    docs: `Declare \`${LAYER_LINE}\` on line 1 of globals.css, import \`./styles/surface.css\`, and run \`node scripts/check-design-contract.mjs\`.`,
+    docs: `Declare \`${LAYER_LINE}\` on line 1 of globals.css, import \`./styles/surface/surface.generated.css\` (and \`./styles/surface/surface.tailwind.css\` if using Tailwind v4), and run \`node scripts/check-design-contract.mjs\`.`,
   });
 
   const systemItem = createItemDocument({
     name: "system",
     title: "Full Design System Starter (Neutral)",
-    description:
-      "Complete 4-layer compiled design system (Surface v1.3, Color v1.6, UI Typography v1.9, Motion v1.6) plus sub-300ms verifier and 5 collision-free AI skills.",
+    description: `Complete 4-layer compiled design system (Surface v${SPEC_VERSIONS.surface}, Color v${SPEC_VERSIONS.color}, UI Typography v${SPEC_VERSIONS.type}, Motion v${SPEC_VERSIONS.motion}) plus sub-300ms verifier and ${CORE_SKILL_COUNT} collision-free AI skills.`,
     fileMap: {
       ...neutralStyles,
       [CHECKER_REL_PATH]: checkerScript,
       ...allSkillsMap,
     },
-    docs: `Declare \`${LAYER_LINE}\` on line 1 of globals.css, import \`./styles/surface.css\`, \`./styles/color/color.generated.css\`, \`./styles/type/type.generated.css\`, \`./styles/motion/motion.generated.css\` (plus \`*.tailwind.css\` bridges if using Tailwind v4), and run \`node scripts/check-design-contract.mjs\`.`,
+    docs: `Declare \`${LAYER_LINE}\` on line 1 of globals.css, import \`./styles/surface/surface.generated.css\`, \`./styles/color/color.generated.css\`, \`./styles/type/type.generated.css\`, \`./styles/motion/motion.generated.css\` (plus \`*.tailwind.css\` bridges if using Tailwind v4), and run \`node scripts/check-design-contract.mjs\`.`,
   });
 
   const presetNeutralItem = createItemDocument({

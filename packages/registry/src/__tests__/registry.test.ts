@@ -52,9 +52,11 @@ describe("packages/registry Stage 1 static shadcn registry builder & conformance
       ) as RegistryItemDocument;
 
       expect(neutral.files.map((f) => f.target)).toEqual(editorial.files.map((f) => f.target));
-      const neutralSurface = neutral.files.find((f) => f.path === "styles/surface.css")?.content;
+      const neutralSurface = neutral.files.find(
+        (f) => f.path === "styles/surface/surface.generated.css",
+      )?.content;
       const editorialSurface = editorial.files.find(
-        (f) => f.path === "styles/surface.css",
+        (f) => f.path === "styles/surface/surface.generated.css",
       )?.content;
       expect(neutralSurface).toContain("--radius: 0.5rem;");
       expect(editorialSurface).toContain("--radius: 0.25rem;");

@@ -29,7 +29,7 @@ function loadPresetNeutralCss(): {
   const payload = JSON.parse(readFileSync(jsonPath, "utf8")) as RegistryItemPayload;
   const byPath = new Map(payload.files.map((f) => [f.path, f.content]));
 
-  const surface = byPath.get("styles/surface.css");
+  const surface = byPath.get("styles/surface/surface.generated.css");
   const color = byPath.get("styles/color/color.generated.css");
   const type = byPath.get("styles/type/type.generated.css");
   const motion = byPath.get("styles/motion/motion.generated.css");
@@ -40,7 +40,24 @@ function loadPresetNeutralCss(): {
   return { surface, color, type, motion };
 }
 
+function loadPresetEditorialTypeCss(): string {
+  const jsonPath = resolve("packages/registry/dist/ds/preset-editorial.json");
+  if (!existsSync(jsonPath)) {
+    throw new Error(
+      `Missing ${jsonPath}. Run "pnpm registry:build" before executing "pnpm test:browser".`,
+    );
+  }
+  const payload = JSON.parse(readFileSync(jsonPath, "utf8")) as RegistryItemPayload;
+  const byPath = new Map(payload.files.map((f) => [f.path, f.content]));
+  const type = byPath.get("styles/type/type.generated.css");
+  if (!type) {
+    throw new Error("preset-editorial.json is missing styles/type/type.generated.css.");
+  }
+  return type;
+}
+
 const css = loadPresetNeutralCss();
+const editorialTypeCss = loadPresetEditorialTypeCss();
 
 test.describe("Layer 2 — Cross-Browser Computed-Style Cascade (Chromium, Firefox, WebKit)", () => {
   test("verifies nested invert, color-scheme, surface rim polarity, and scopeMode selectors parity", async ({
@@ -218,10 +235,10 @@ test.describe("Layer 2 — Cross-Browser Computed-Style Cascade (Chromium, Firef
     expect(res.resumedH1.fontWeight).toBe("600");
     expect(res.resumedH1.fontSizePx).not.toBe(42);
 
-    // lang="ja" enforces higher unitless leading floor (>= 1.5 vs 1.12 on Latin h1) and disables uppercase transform
+    // neutral eyebrow is normal-case by design; lang="ja" enforces higher unitless leading floor (>= 1.5 vs 1.12 on Latin h1)
     expect(res.jaH1.lineHeightRatio).toBeGreaterThanOrEqual(1.48);
     expect(res.jaH1.lineHeightRatio).toBeGreaterThan(res.uiH1.lineHeightRatio + 0.25);
-    expect(res.enEyebrow.textTransform).toBe("uppercase");
+    expect(res.enEyebrow.textTransform).toBe("none");
     expect(res.jaEyebrow.textTransform).toBe("none");
 
     // line-clamp safety disables text-box-trim whenever the engine supports text-box-trim
@@ -229,6 +246,28 @@ test.describe("Layer 2 — Cross-Browser Computed-Style Cascade (Chromium, Firef
       expect(res.plainLabel.textBoxTrim).toBe("trim-both");
       expect(res.clampedLabel.textBoxTrim).toBe("none");
     }
+
+    // editorial retains uppercase eyebrow so verify lang="ja" suppresses uppercase transform
+    await page.setContent(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      ${LAYER_DECLARATION}
+      ${editorialTypeCss}
+    </style>
+  </head>
+  <body>
+    <span id="ed-en-eyebrow" data-type-role="eyebrow">Eyebrow</span>
+    <span id="ed-ja-eyebrow" data-type-role="eyebrow" lang="ja">日本語ラベル</span>
+  </body>
+</html>`);
+    const editorialTransforms = await page.evaluate(() => ({
+      en: getComputedStyle(document.getElementById("ed-en-eyebrow")!).textTransform,
+      ja: getComputedStyle(document.getElementById("ed-ja-eyebrow")!).textTransform,
+    }));
+    expect(editorialTransforms.en).toBe("uppercase");
+    expect(editorialTransforms.ja).toBe("none");
   });
 
   test("verifies standalone motion.generated.css (no Tailwind), composable .motion-press, overlay adapter, and 120ms reduced-motion unmount safety", async ({

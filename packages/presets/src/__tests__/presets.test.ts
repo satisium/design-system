@@ -14,7 +14,9 @@ const EXPECTED_PRESET_FILES = [
   "styles/motion/motion.generated.css",
   "styles/motion/motion.generated.ts",
   "styles/motion/motion.tailwind.css",
-  "styles/surface.css",
+  "styles/surface/surface.contract.json",
+  "styles/surface/surface.generated.css",
+  "styles/surface/surface.tailwind.css",
   "styles/type/type.contract.json",
   "styles/type/type.generated.css",
   "styles/type/type.preload.json",
@@ -43,8 +45,8 @@ describe("packages/presets MIT reference packs (neutral & editorial)", () => {
     expect(Object.keys(editorialFiles)).toEqual(EXPECTED_PRESET_FILES);
 
     // Contrasting visual identities (radius, modes, serif display font, springs)
-    expect(neutralFiles["styles/surface.css"]).toContain("--radius: 0.5rem;");
-    expect(editorialFiles["styles/surface.css"]).toContain("--radius: 0.25rem;");
+    expect(neutralFiles["styles/surface/surface.generated.css"]).toContain("--radius: 0.5rem;");
+    expect(editorialFiles["styles/surface/surface.generated.css"]).toContain("--radius: 0.25rem;");
     expect(neutralFiles["styles/color/color.generated.css"]).toContain("sepia");
     expect(editorialFiles["styles/type/type.generated.css"]).toContain("--font-newsreader");
 

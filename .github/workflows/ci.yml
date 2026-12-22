@@ -19,7 +19,7 @@ jobs:
       run-knip: false
       run-test: true
       run-build: true
-      extra-verify-cmd: "pnpm registry:build && pnpm registry:validate && pnpm test:parity -- --report"
+      extra-verify-cmd: "pnpm registry:build && pnpm registry:validate && pnpm test:parity"
 
   browser-and-smoke:
     name: Browser & Dual-Layout Smoke

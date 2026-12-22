@@ -137,10 +137,11 @@ function populateNoisyCleanCorpus(dir: string, count: number): void {
 }
 
 describe("packages/checker skills, standalone bundler & 300-file E2E benchmark", () => {
-  it("ships exactly 5 collision-free, 100% unbranded SKILL.md templates and zero AGENTS.md", () => {
+  it("ships exactly 6 collision-free, 100% unbranded core SKILL.md templates (including surface) and zero AGENTS.md", () => {
     const skills = getAllSkillTemplates();
     expect(skills.map((s) => s.name)).toEqual(SKILL_ORDER);
-    expect(skills).toHaveLength(5);
+    expect(skills).toHaveLength(6);
+    expect(skills.map((s) => s.name)).toContain("surface");
 
     for (const skill of skills) {
       expect(skill.targetPath).toBe(`~/.agents/skills/${skill.name}/SKILL.md`);
