@@ -3,12 +3,18 @@ import process from "node:process";
 import { DesignSystemError } from "@satisium/design-core";
 import { runBuildCommand } from "./commands/ds/build.js";
 import { startDevWatcher } from "./commands/ds/dev.js";
+import {
+  isStubPlatformCommand,
+  runInitCommand,
+  runStubPlatformCommand,
+} from "./commands/platform/index.js";
 import { CliError } from "./lib/errors.js";
 import { redactSecrets } from "./lib/redact.js";
 
 interface ParsedCliArgs {
   readonly command: string | undefined;
   readonly cwd: string;
+  readonly cssPath: string | undefined;
   readonly dryRun: boolean;
   readonly check: boolean;
   readonly json: boolean;
@@ -20,6 +26,7 @@ interface ParsedCliArgs {
 function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   let command: string | undefined;
   let cwd = process.cwd();
+  let cssPath: string | undefined;
   let dryRun = false;
   let check = false;
   let json = false;
@@ -46,12 +53,17 @@ function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       i += 1;
     } else if (arg.startsWith("--cwd=")) {
       cwd = arg.slice("--cwd=".length);
+    } else if (arg === "--css" && argv[i + 1]) {
+      cssPath = argv[i + 1]!;
+      i += 1;
+    } else if (arg.startsWith("--css=")) {
+      cssPath = arg.slice("--css=".length);
     } else if (!arg.startsWith("-") && command === undefined) {
       command = arg;
     }
   }
 
-  return { command, cwd, dryRun, check, json, silent, offline, help };
+  return { command, cwd, cssPath, dryRun, check, json, silent, offline, help };
 }
 
 function printHelp(): void {
@@ -59,12 +71,19 @@ function printHelp(): void {
     [
       "Usage: satisium <command> [options]",
       "",
-      "Commands (S2 Workspace Host Loader):",
+      "Commands:",
+      "  init        Idempotently initialize design-system configs, 12-layer CSS declaration, and skill",
       "  build       Compile design-system/*.config.ts into generated CSS/TS/JSON artifacts",
       "  dev         Watch design-system/**, local extends, and fonts with 120ms debounce",
+      "  add         (reserved / not implemented yet)",
+      "  adopt       (reserved / not implemented yet)",
+      "  eject       (reserved / not implemented yet)",
+      "  login       (reserved / not implemented yet)",
+      "  logout      (reserved / not implemented yet)",
       "",
       "Options:",
       "  --cwd <dir> Target workspace root directory",
+      "  --css <p>   Explicit global CSS entry path for `init`",
       "  --dry-run   Compile in memory without writing files",
       "  --check     Compare in-memory build byte-for-byte against disk (exit 2 on drift)",
       "  --json      Emit single JSON object to stdout (diagnostics on stderr)",
@@ -82,6 +101,34 @@ async function main(): Promise<void> {
   if (args.help || !args.command) {
     printHelp();
     process.exit(0);
+  }
+
+  if (args.command === "init") {
+    const result = await runInitCommand({
+      cwd: args.cwd,
+      cssPath: args.cssPath,
+      offline: args.offline,
+      silent: args.silent,
+    });
+
+    if (args.json) {
+      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    } else if (!args.silent) {
+      if (result.cssChanged && result.cssDiff) {
+        process.stdout.write(`${result.cssDiff}\n`);
+      } else {
+        process.stdout.write(`CSS layer declaration already present in ${result.cssFile}.\n`);
+      }
+      process.stdout.write(
+        `Initialized design system (${result.configsCreated.length} config(s) created, ${result.configsPreserved.length} preserved, ${result.build.files.length} generated file(s)).\n`,
+      );
+    }
+
+    process.exit(result.exitCode);
+  }
+
+  if (isStubPlatformCommand(args.command)) {
+    runStubPlatformCommand(args.command);
   }
 
   if (args.command === "build") {
@@ -145,7 +192,7 @@ async function main(): Promise<void> {
   throw new CliError(
     1,
     "UNKNOWN_COMMAND",
-    `Unknown command "${args.command}". Supported commands in S2: build, dev.`,
+    `Unknown command "${args.command}". Supported commands: init, build, dev.`,
   );
 }
 

@@ -51,6 +51,9 @@ jobs:
       - name: Layer 4 — Dual-layout shadcn CLI smoke install & preset hot-swap
         run: pnpm test:smoke
 
+      - name: Layer 4b — External unbranded init smoke fixtures (Vite + messy Next/shadcn)
+        run: node tests/smoke/external-init-smoke.mjs
+
       - name: Layer 2 — 3-browser Playwright computed-style suite
         env:
           HOME: /root
