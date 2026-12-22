@@ -39,7 +39,14 @@ describe("Surface v2.0 checker rules", () => {
         `}`,
       ].join("\n");
 
-      const violations = checkSourceFile("src/components/Card.tsx", source, contracts);
+      const defaultRules = new Set(
+        checkSourceFile("src/components/Card.tsx", source, contracts).map((v) => v.rule),
+      );
+      expect(defaultRules.has("surface/border-policy")).toBe(false);
+
+      const violations = checkSourceFile("src/components/Card.tsx", source, contracts, {
+        profile: "taste",
+      });
       const rules = new Set(violations.map((v) => v.rule));
 
       expect(rules.has("surface/arbitrary-bracket")).toBe(true);

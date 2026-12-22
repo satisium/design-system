@@ -573,6 +573,52 @@ function findMatchingDelimiter(
   return -1;
 }
 
+/**
+ * Splits a whitespace-delimited class chunk so adjacent Tailwind arbitrary-variant classes
+ * glued without whitespace (e.g. `[&_span.line]:px-4[&_span.line]:min-h-[1.5rem]`)
+ * never fuse into a single token, while keeping arbitrary value brackets (`min-h-[1.5rem]`) intact.
+ */
+function splitAdjacentClassTokens(tok: string): Array<{ text: string; offset: number }> {
+  const parts: Array<{ text: string; offset: number }> = [];
+  let start = 0;
+  let i = 0;
+  let bracketDepth = 0;
+
+  while (i < tok.length) {
+    const ch = tok[i]!;
+    if (ch === "[") {
+      if (bracketDepth === 0 && i > start) {
+        const prev = tok[i - 1]!;
+        if (prev !== "-" && prev !== ":" && prev !== "/") {
+          let depth = 1;
+          let j = i + 1;
+          while (j < tok.length && depth > 0) {
+            if (tok[j] === "[") depth += 1;
+            else if (tok[j] === "]") depth -= 1;
+            j += 1;
+          }
+          if (depth === 0 && tok[j] === ":") {
+            parts.push({ text: tok.slice(start, i), offset: start });
+            start = i;
+            bracketDepth = 1;
+            i += 1;
+            continue;
+          }
+        }
+      }
+      bracketDepth += 1;
+    } else if (ch === "]" && bracketDepth > 0) {
+      bracketDepth -= 1;
+    }
+    i += 1;
+  }
+
+  if (start < tok.length) {
+    parts.push({ text: tok.slice(start), offset: start });
+  }
+  return parts;
+}
+
 function pushClassTokensFromChunk(
   chunk: string,
   chunkStartOffset: number,
@@ -583,11 +629,17 @@ function pushClassTokensFromChunk(
   const tokenRe = /\S+/g;
   let match: RegExpExecArray | null;
   while ((match = tokenRe.exec(chunk)) !== null) {
-    const tok = match[0]!;
-    const line = offsetToLine(lineStarts, chunkStartOffset + match.index);
-    out.push({ token: tok, line });
-    if (tok.includes("var(--")) {
-      extractCssVarRefs(tok, line, cssVarRefs);
+    const rawTok = match[0]!;
+    const subTokens = rawTok.includes("[")
+      ? splitAdjacentClassTokens(rawTok)
+      : [{ text: rawTok, offset: 0 }];
+    for (let s = 0; s < subTokens.length; s++) {
+      const { text: tok, offset } = subTokens[s]!;
+      const line = offsetToLine(lineStarts, chunkStartOffset + match.index + offset);
+      out.push({ token: tok, line });
+      if (tok.includes("var(--")) {
+        extractCssVarRefs(tok, line, cssVarRefs);
+      }
     }
   }
 }

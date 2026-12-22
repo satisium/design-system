@@ -292,4 +292,72 @@ describe("packages/checker skills, standalone bundler & 300-file E2E benchmark",
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("defaults to correctness profile (0 taste errors, warning on bg-red-500), enables taste via --profile taste, enriches --json, and scans 219 files in <250ms", async () => {
+    const bundle = await buildStandaloneChecker();
+    const dir = mkdtempSync(join(tmpdir(), "satisium-checker-profiles-"));
+    try {
+      mkdirSync(join(dir, "scripts"), { recursive: true });
+      const scriptPath = join(dir, "scripts", "check-design-contract.mjs");
+      writeFileSync(scriptPath, bundle, "utf8");
+      writeFullSidecarFixture(dir);
+      mkdirSync(join(dir, "src", "components", "app"), { recursive: true });
+
+      const fixturePath = join(dir, "src", "components", "app", "Sample.tsx");
+      writeFileSync(
+        fixturePath,
+        [
+          "export function Sample() {",
+          "  return (",
+          '    <Link href="/go" className="rounded-full px-4 bg-foreground text-background bg-red-500">Go</Link>',
+          "  );",
+          "}",
+        ].join("\n"),
+      );
+
+      // Default profile is correctness: 0 errors, bg-red-500 is warning, taste rules absent
+      const correctnessRun = spawnSync(process.execPath, [scriptPath, "--json", "--cwd", dir], {
+        encoding: "utf8",
+      });
+      expect(correctnessRun.status).toBe(0);
+      const correctnessReport = JSON.parse(correctnessRun.stdout) as RunCheckerResult;
+      expect(correctnessReport.profile).toBe("correctness");
+      expect(correctnessReport.violations).toHaveLength(1);
+      const paletteWarning = correctnessReport.violations[0]!;
+      expect(paletteWarning.rule).toBe("color/unregistered-palette");
+      expect(paletteWarning.severity).toBe("warning");
+      expect(paletteWarning.profile).toBe("correctness");
+      expect(paletteWarning.line).toBe(3);
+      expect(paletteWarning.column).toBeGreaterThan(1);
+      expect(paletteWarning.endLine).toBe(3);
+      expect(typeof paletteWarning.suggestion).toBe("string");
+
+      // --profile taste catches pill <Link> and bg-foreground text-background
+      const tasteRun = spawnSync(
+        process.execPath,
+        [scriptPath, "--profile", "taste", "--json", "--cwd", dir],
+        { encoding: "utf8" },
+      );
+      expect(tasteRun.status).toBe(2);
+      const tasteReport = JSON.parse(tasteRun.stdout) as RunCheckerResult;
+      expect(tasteReport.profile).toBe("taste");
+      const tasteRules = new Set(tasteReport.violations.map((v) => v.rule));
+      expect(tasteRules.has("surface/no-pill-on-ui-primitives")).toBe(true);
+      expect(tasteRules.has("color/no-foreground-cta-swap")).toBe(true);
+      expect(tasteRules.has("color/unregistered-palette")).toBe(true);
+
+      // 219-file benchmark must finish in <250ms
+      rmSync(fixturePath);
+      populateNoisyCleanCorpus(dir, 219);
+      const benchRun = spawnSync(process.execPath, [scriptPath, "--json", "--cwd", dir], {
+        encoding: "utf8",
+      });
+      expect(benchRun.status).toBe(0);
+      const benchReport = JSON.parse(benchRun.stdout) as RunCheckerResult;
+      expect(benchReport.filesChecked).toBe(219);
+      expect(benchReport.elapsedMs).toBeLessThan(250);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

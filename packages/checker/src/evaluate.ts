@@ -5,10 +5,35 @@ import { checkMotionRules } from "./rules/motion.js";
 import { checkShadcnGuardRules } from "./rules/shadcn-guard.js";
 import { checkSurfaceRules } from "./rules/surface-spacing.js";
 import { checkTypographyRules } from "./rules/typography.js";
-import type { LexedFile, Violation } from "./types.js";
+import {
+  DEFAULT_CHECKER_PROFILE,
+  getRuleProfile,
+  type CheckerProfile,
+  type LexedFile,
+  type Violation,
+} from "./types.js";
 
 export interface EvaluateOptions {
   readonly warn?: boolean;
+  readonly profile?: CheckerProfile;
+  readonly source?: string;
+}
+
+const QUOTED_SNIPPET_RE = /"([^"]+)"/;
+
+function enrichLocation(v: Violation, sourceLines: readonly string[]): Violation {
+  const lineText = sourceLines[v.line - 1];
+  if (!lineText) return v;
+  const quoted = QUOTED_SNIPPET_RE.exec(v.message)?.[1];
+  if (!quoted) return v;
+  const idx = lineText.indexOf(quoted);
+  if (idx === -1) return v;
+  const newlineCount = quoted.split("\n").length - 1;
+  return {
+    ...v,
+    column: idx + 1,
+    endLine: v.line + newlineCount,
+  };
 }
 
 /** Returns true if `relPath` matches any default or sidecar `ignorePaths` glob. */
@@ -28,6 +53,7 @@ export function evaluateLexedFile(
     return [];
   }
 
+  const profile = options.profile ?? DEFAULT_CHECKER_PROFILE;
   const raw: Violation[] = [];
 
   if (contracts.mode === "guard") {
@@ -69,10 +95,21 @@ export function evaluateLexedFile(
     }
   }
 
-  if (options.warn) {
-    return raw.map((v) => ({ ...v, severity: "warning" as const }));
+  const profiled =
+    profile === "taste"
+      ? raw
+      : raw.filter((v) => (v.profile ?? getRuleProfile(v.rule)) === "correctness");
+
+  if (profiled.length === 0) {
+    return [];
   }
-  return raw;
+
+  const sourceLines = options.source !== undefined ? options.source.split("\n") : undefined;
+  return profiled.map((v) => {
+    const withLoc = sourceLines && v.column === 1 ? enrichLocation(v, sourceLines) : v;
+    const withProfile = withLoc.profile ? withLoc : { ...withLoc, profile: getRuleProfile(v.rule) };
+    return options.warn ? { ...withProfile, severity: "warning" as const } : withProfile;
+  });
 }
 
 /** Lexes and evaluates raw source content in one call. */
@@ -87,5 +124,5 @@ export function checkSourceFile(
     return [];
   }
   const lexed = lexFile(normPath, source);
-  return evaluateLexedFile(lexed, normPath, contracts, options);
+  return evaluateLexedFile(lexed, normPath, contracts, { ...options, source });
 }

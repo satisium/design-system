@@ -127,7 +127,7 @@ describe("Antigravity .agents lifecycle hooks", () => {
       // 2. Dirty violating UI file -> continue with details
       writeFileSync(
         join(dir, "src", "components", "Bad.tsx"),
-        `export const Bad = () => <div className="bg-zinc-900" />;\n`,
+        `export const Bad = () => <div className="bg-[#ff0000]" />;\n`,
       );
       const cont = runHook(STOP_HOOK, {
         conversationId: "conv-2",
@@ -136,7 +136,7 @@ describe("Antigravity .agents lifecycle hooks", () => {
         continuationActive: false,
       });
       expect(cont.decision).toBe("continue");
-      expect(String(cont.reason)).toContain("color/unregistered-palette");
+      expect(String(cont.reason)).toContain("color/arbitrary-bracket");
 
       // 3. continuationActive guard -> {} (prevents infinite loop)
       expect(

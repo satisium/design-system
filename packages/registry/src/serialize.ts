@@ -3,6 +3,8 @@ import {
   CANONICAL_VERIFY_CMD,
   getAllSkillTemplates,
   getSkillTemplate,
+  REGISTRY_HOMEPAGE,
+  REGISTRY_NAME,
   type DesignSkillName,
 } from "@satisium/design-checker";
 import { manifest, type VirtualFileMap } from "@satisium/design-core";
@@ -10,8 +12,7 @@ import { compilePresetFiles } from "@satisium/design-presets";
 
 export const REGISTRY_SCHEMA_URL = "https://ui.shadcn.com/schema/registry.json" as const;
 export const REGISTRY_ITEM_SCHEMA_URL = "https://ui.shadcn.com/schema/registry-item.json" as const;
-export const REGISTRY_NAME = "satisium" as const;
-export const REGISTRY_HOMEPAGE = "https://satisium.com" as const;
+export { REGISTRY_HOMEPAGE, REGISTRY_NAME };
 
 export const FLAT_ITEM_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
