@@ -29,7 +29,7 @@ function loadPresetNeutralCss(): {
   const payload = JSON.parse(readFileSync(jsonPath, "utf8")) as RegistryItemPayload;
   const byPath = new Map(payload.files.map((f) => [f.path, f.content]));
 
-  const surface = byPath.get("styles/surface.css");
+  const surface = byPath.get("styles/surface/surface.generated.css");
   const color = byPath.get("styles/color/color.generated.css");
   const type = byPath.get("styles/type/type.generated.css");
   const motion = byPath.get("styles/motion/motion.generated.css");
