@@ -1,5 +1,9 @@
 import { CONTRACT_VERSION, SURFACE_V2_SPEC_VERSION } from "../shared/constants.js";
-import { DesignSystemError, type CompileResult, type ContractSidecarBase } from "../shared/types.js";
+import {
+  DesignSystemError,
+  type CompileResult,
+  type ContractSidecarBase,
+} from "../shared/types.js";
 import { createVirtualFileMap, stableJsonStringify } from "../shared/virtual-fs.js";
 
 export const DEFAULT_SURFACE_V2_RADIUS = "0.5rem" as const;
@@ -85,7 +89,7 @@ export interface SurfaceV2Config {
   readonly borders?: SurfaceBordersConfig;
   readonly glass?: SurfaceGlassConfig;
   readonly layers?: Readonly<Record<string, number>>;
-  readonly scrollbar?: SurfaceScrollbarConfig;
+  readonly scrollbar?: boolean | SurfaceScrollbarConfig;
   readonly roles?: Readonly<Record<string, SurfaceRoleConfig>>;
   readonly adapters?: SurfaceAdaptersConfig;
   readonly scopes?: Readonly<Record<string, SurfaceScopeConfig>>;
@@ -143,6 +147,8 @@ export const DEFAULT_SURFACE_V2_IGNORE_PATHS: readonly string[] = [
 ];
 
 const UNSAFE_CSS_VALUE_RE = /[;{}\r\n]|\/\*|\*\/|@import|url\s*\(/i;
+const CORNER_SHAPE_KEYWORDS = new Set(["round", "squircle", "scoop", "bevel", "notch"]);
+const CORNER_SHAPE_SUPERELLIPSE_RE = /^superellipse\(-?\d+(?:\.\d+)?\)$/;
 const OFFSET_RE = /^([+-])?(\d+(?:\.\d+)?)(px|rem|em)$/;
 const KEY_RE = /^[a-z0-9-]+$/;
 
@@ -151,7 +157,9 @@ interface NormalizedElevation {
   readonly darkMode: SurfaceDarkMode;
   readonly zeroDefaultShadows: boolean;
   readonly scale: Readonly<Record<string, Required<DropShadowStepConfig>>> | null;
-  readonly custom: Readonly<Record<string, { readonly light: string; readonly dark: string }>> | null;
+  readonly custom: Readonly<
+    Record<string, { readonly light: string; readonly dark: string }>
+  > | null;
 }
 
 interface NormalizedSurfaceConfig {
@@ -289,9 +297,7 @@ function normalizeCustomShadows(
   return Object.keys(out).length ? out : null;
 }
 
-function normalizeGlass(
-  rawGlass?: SurfaceGlassConfig,
-): {
+function normalizeGlass(rawGlass?: SurfaceGlassConfig): {
   readonly blur: Readonly<Record<string, string>> | null;
   readonly edgeFade: Readonly<Record<string, string>> | null;
 } | null {
@@ -338,11 +344,48 @@ function normalizeLayers(
   return Object.keys(out).length ? out : null;
 }
 
+function normalizeCornerShape(value: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value !== "string") {
+    throw new DesignSystemError(
+      "INVALID_SURFACE_CORNER_SHAPE",
+      `Invalid cornerShape "${String(value)}". Expected null, "round", "squircle", "scoop", "bevel", "notch", or superellipse(<number>).`,
+      "cornerShape",
+    );
+  }
+  const trimmed = value.trim();
+  if (CORNER_SHAPE_KEYWORDS.has(trimmed) || CORNER_SHAPE_SUPERELLIPSE_RE.test(trimmed)) {
+    return trimmed;
+  }
+  throw new DesignSystemError(
+    "INVALID_SURFACE_CORNER_SHAPE",
+    `Invalid cornerShape "${value}". Expected null, "round", "squircle", "scoop", "bevel", "notch", or superellipse(<number>).`,
+    "cornerShape",
+  );
+}
+
 function normalizeScrollbar(
-  rawScrollbar: SurfaceScrollbarConfig | undefined,
+  rawScrollbar: boolean | SurfaceScrollbarConfig | undefined,
   radiusSteps: Readonly<Record<string, string>>,
 ): NormalizedSurfaceConfig["scrollbar"] {
-  if (!rawScrollbar || typeof rawScrollbar !== "object") return null;
+  if (!rawScrollbar) return null;
+  if (rawScrollbar === true) {
+    if (!("sm" in radiusSteps)) {
+      throw new DesignSystemError(
+        "INVALID_SURFACE_SCROLLBAR",
+        'Unknown radius step "sm".',
+        "scrollbar.radius",
+      );
+    }
+    return { width: "6px", radius: "sm", track: "transparent" };
+  }
+  if (typeof rawScrollbar !== "object") {
+    throw new DesignSystemError(
+      "INVALID_SURFACE_SCROLLBAR",
+      "Expected a boolean or scrollbar configuration object.",
+      "scrollbar",
+    );
+  }
   const width = assertSafeCss(rawScrollbar.width ?? "6px", "SCROLLBAR_WIDTH");
   const radiusKey = rawScrollbar.radius ?? "sm";
   if (!(radiusKey in radiusSteps)) {
@@ -432,10 +475,7 @@ function normalizeConfig(raw: SurfaceV2Config = {}): NormalizedSurfaceConfig {
     radiusSteps[name] = formatRadiusCalc(offset, name);
   }
 
-  const cornerShape =
-    raw.cornerShape != null && raw.cornerShape !== ""
-      ? assertSafeCss(raw.cornerShape, "CORNER_SHAPE")
-      : null;
+  const cornerShape = normalizeCornerShape(raw.cornerShape);
 
   const rawElev = raw.elevation ?? {};
   const mode: SurfaceElevationMode = rawElev.mode ?? "box";
@@ -454,10 +494,15 @@ function normalizeConfig(raw: SurfaceV2Config = {}): NormalizedSurfaceConfig {
       "elevation.darkMode",
     );
   }
+  if (mode === "drop" && darkMode === "specular") {
+    throw new DesignSystemError(
+      "INVALID_SURFACE_DARK_MODE",
+      "darkMode: 'specular' is only supported with elevation.mode: 'box'; use darkMode: 'none' with mode: 'drop'.",
+      "elevation.darkMode",
+    );
+  }
   const zeroDefaultShadows =
-    typeof rawElev.zeroDefaultShadows === "boolean"
-      ? rawElev.zeroDefaultShadows
-      : mode !== "box";
+    typeof rawElev.zeroDefaultShadows === "boolean" ? rawElev.zeroDefaultShadows : mode !== "box";
   const scale = mode === "drop" ? normalizeDropScale(rawElev.scale) : null;
   const custom = normalizeCustomShadows(rawElev.custom);
 
@@ -582,8 +627,7 @@ function renderDropElevationCss(
 ): string {
   const entries = Object.entries(scale);
   const modernLines = entries.map(([step, cfg]) => {
-    const darkColor =
-      darkMode === "specular" ? `oklch(0 0 0 / ${cfg.darkAlpha})` : "transparent";
+    const darkColor = darkMode === "specular" ? `oklch(0 0 0 / ${cfg.darkAlpha})` : "transparent";
     return `      --surface-drop-${step}: drop-shadow(${cfg.offset} light-dark(oklch(0 0 0 / ${cfg.lightAlpha}), ${darkColor}));`;
   });
   const legacyLightLines = entries.map(
@@ -818,12 +862,18 @@ function renderGeneratedCss(cfg: NormalizedSurfaceConfig): string {
     optionalLineParts.push(`custom: ${Object.keys(cfg.elevation.custom).join("/")}`);
   }
 
+  const shapeLabel = cfg.cornerShape
+    ? cfg.cornerShape.startsWith("superellipse(")
+      ? `${cfg.cornerShape} (progressive enhancement, Chromium-only)`
+      : cfg.cornerShape
+    : "rounded";
+
   const scopeNames = Object.keys(cfg.scopes);
   const manifestLines = [
     "/* ============================================================================",
     ` * SURFACE CONTRACT MANIFEST (Surface Compiler v${SURFACE_V2_SPEC_VERSION} — Do Not Edit)`,
     " * Layer:     @layer surface (Pure W3C CSS — zero host coupling)",
-    ` * Anchor:    --radius: ${cfg.radius} (${stepNames.join(", ")}) | shape: ${cfg.cornerShape ?? "rounded"}`,
+    ` * Anchor:    --radius: ${cfg.radius} (${stepNames.join(", ")}) | shape: ${shapeLabel}`,
     ` * Elevation: ${elevSummary} | zeroDefaultShadows: ${cfg.elevation.zeroDefaultShadows}`,
     ` * Borders:   default: ${cfg.borders.default} (severity: ${cfg.borders.severity}, width: ${cfg.borders.width})`,
     ...(optionalLineParts.length ? [` * Opt-In:    ${optionalLineParts.join(" | ")}`] : []),
@@ -957,7 +1007,9 @@ function buildContractSidecar(cfg: NormalizedSurfaceConfig): SurfaceContractSide
  * a `contractVersion: 1` sidecar (`styles/surface/surface.contract.json`), and an opt-in
  * Tailwind v4 adapter (`styles/surface/surface.tailwind.css`).
  */
-export function compileSurfaceV2(rawConfig: SurfaceV2Config = {}): CompileResult<ResolvedSurfaceV2IR> {
+export function compileSurfaceV2(
+  rawConfig: SurfaceV2Config = {},
+): CompileResult<ResolvedSurfaceV2IR> {
   const cfg = normalizeConfig(rawConfig);
   const files: Record<string, string> = {
     "styles/surface/surface.generated.css": renderGeneratedCss(cfg),

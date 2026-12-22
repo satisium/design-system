@@ -63,7 +63,7 @@ At its core, this architecture turns design system authoring into **directing a 
 * Building compiler engines, AST pipelines, or `.d.ts` generators for **Spacing / Layout** or **Surface / Elevation**.
 * Styling long-form Markdown/MDX editorial prose inside the UI Typography Engine (handled strictly by a dedicated prose stylesheet such as `.typeset`).
 * Emitting host-framework directives (`@theme`, `@utility`) or host layer names (`theme`, `components`, `utilities`) inside core `*.generated.css` or `surface.css` files.
-* Computing runtime semantic tokens via dynamic CSS `color-mix()`, `oklch(from ...)`, runtime `calc()` on spring settle durations, or JavaScript ResizeObservers.
+* Computing runtime semantic tokens via dynamic CSS `color-mix()`, `oklch(from ...)`, runtime `calc()` on spring settle durations, or JavaScript ResizeObservers (`color-mix(in oklch, ...)` is allowed strictly inside Surface v2.0 `progressive-blur-*` edge-fade masks).
 * Encoding DOM-coupled component choreography (marquees, scroll-linked parallax scenes, WebGL shaders, animated charts) inside core token compilers.
 * Inlining binary `.woff2` font files inside static `registry-item.json` payloads.
 

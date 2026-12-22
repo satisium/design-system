@@ -55,6 +55,7 @@ describe("compileSurfaceV2 (Surface Compiler v2.0)", () => {
     const contract = JSON.parse(res.files["styles/surface/surface.contract.json"]!);
 
     expect(css).toContain("corner-shape: superellipse(1.35);");
+    expect(css).toContain("superellipse(1.35) (progressive enhancement, Chromium-only)");
     expect(css).toContain("--surface-drop-xl:");
     expect(css).toContain("--surface-shadow-fold:");
     expect(css).toContain("--surface-blur-md: 16px;");
@@ -84,12 +85,83 @@ describe("compileSurfaceV2 (Surface Compiler v2.0)", () => {
   it("rejects CSS injection and invalid references with DesignSystemError", () => {
     expect(() => compileSurfaceV2({ radius: "0.5rem; color: red" })).toThrow(DesignSystemError);
     expect(() => compileSurfaceV2({ radiusSteps: { bad: "10" } })).toThrow(DesignSystemError);
-    expect(() =>
-      compileSurfaceV2({ roles: { card: { radius: "nonexistent" } } }),
-    ).toThrow(DesignSystemError);
+    expect(() => compileSurfaceV2({ roles: { card: { radius: "nonexistent" } } })).toThrow(
+      DesignSystemError,
+    );
     expect(() =>
       compileSurfaceV2({ elevation: { mode: "box" }, roles: { card: { elevation: "2xl" } } }),
     ).toThrow(DesignSystemError);
+  });
+
+  it("enforces strict cornerShape allowlist and rejects injection strings", () => {
+    for (const valid of [
+      null,
+      "round",
+      "squircle",
+      "scoop",
+      "bevel",
+      "notch",
+      "superellipse(1.35)",
+      "superellipse(-2)",
+      "superellipse(0)",
+    ]) {
+      const res = compileSurfaceV2({ radius: "0.5rem", cornerShape: valid });
+      const contract = JSON.parse(res.files["styles/surface/surface.contract.json"]!);
+      expect(contract.cornerShape).toBe(valid);
+    }
+
+    for (const bad of [
+      "round; color: red",
+      "round} body{display:none",
+      "url(https://evil.example/x)",
+      "@import 'evil.css'",
+      "superellipse(1.35) /* comment */",
+      "superellipse(1.35) round",
+      "superellipse(abc)",
+      "superellipse()",
+      "inset(10px)",
+      "   ",
+    ]) {
+      expect(() => compileSurfaceV2({ radius: "0.5rem", cornerShape: bad })).toThrow(
+        DesignSystemError,
+      );
+    }
+  });
+
+  it("throws an explicit error for elevation.mode 'drop' with darkMode 'specular'", () => {
+    expect(() =>
+      compileSurfaceV2({
+        radius: "0.5rem",
+        elevation: { mode: "drop", darkMode: "specular" },
+      }),
+    ).toThrow(
+      "darkMode: 'specular' is only supported with elevation.mode: 'box'; use darkMode: 'none' with mode: 'drop'.",
+    );
+  });
+
+  it("omits global scrollbar reset by default and opts in via scrollbar: true", () => {
+    const defaultRes = compileSurfaceV2({ radius: "0.5rem" });
+    expect(defaultRes.files["styles/surface/surface.generated.css"]).not.toContain(
+      "scrollbar-width",
+    );
+    expect(
+      JSON.parse(defaultRes.files["styles/surface/surface.contract.json"]!).scrollbarEnabled,
+    ).toBe(false);
+
+    const falseRes = compileSurfaceV2({ radius: "0.5rem", scrollbar: false });
+    expect(falseRes.files["styles/surface/surface.generated.css"]).not.toContain("scrollbar-width");
+    expect(
+      JSON.parse(falseRes.files["styles/surface/surface.contract.json"]!).scrollbarEnabled,
+    ).toBe(false);
+
+    const trueRes = compileSurfaceV2({ radius: "0.5rem", scrollbar: true });
+    expect(trueRes.files["styles/surface/surface.generated.css"]).toContain(
+      "scrollbar-width: thin;",
+    );
+    expect(trueRes.files["styles/surface/surface.generated.css"]).toContain("width: 6px;");
+    expect(
+      JSON.parse(trueRes.files["styles/surface/surface.contract.json"]!).scrollbarEnabled,
+    ).toBe(true);
   });
 
   it("detects v2.0 surface configs cleanly via isSurfaceV2Config", () => {
