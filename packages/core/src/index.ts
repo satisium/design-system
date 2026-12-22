@@ -116,10 +116,7 @@ export {
   type CompileTypeOptions,
   type FontBufferSource,
 } from "./type/compile-type.js";
-export {
-  compileTypeset,
-  type ResolvedTypesetIR,
-} from "./type/compile-typeset.js";
+export { compileTypeset, type ResolvedTypesetIR } from "./type/compile-typeset.js";
 export {
   compileFluidClamp,
   compileTypeSize,
@@ -154,6 +151,7 @@ export type {
   TextWrapMode,
   TypeAdapter,
   TypeAdaptersConfig,
+  TypeByolLicense,
   TypeConfig,
   TypeContractSidecar,
   TypePreloadEntry,
@@ -223,10 +221,12 @@ export {
   validateColorPreset,
   validateMotionPreset,
   validateSurfacePreset,
+  validateSystemComposition,
   validateSystemPresetPack,
   validateTypePreset,
   type PresetValidationOptions,
   type PresetValidationResult,
+  type SystemCompositionResult,
   type SystemPresetPackInput,
   type SystemPresetPackValidationResult,
 } from "./preset/validate-preset.js";

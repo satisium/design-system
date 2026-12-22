@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  compileType,
   validateColorPreset,
   validateMotionPreset,
   validateSurfacePreset,
+  validateSystemComposition,
   validateSystemPresetPack,
   validateTypePreset,
   type ColorConfig,
   type MotionConfig,
   type TypeConfig,
+  type TypeContractSidecar,
 } from "../index.js";
 
 function validColorPreset(): ColorConfig {
@@ -173,5 +176,122 @@ describe("Shared pure-JSON preset conformance validator (validate-preset.ts)", (
 
     expect(validateSurfacePreset({ radius: "0.5rem; } body { color: red" }).valid).toBe(false);
     expect(validateSurfacePreset({ radius: "" }).valid).toBe(false);
+  });
+
+  it("validateSystemComposition catches missing surface radiusSteps", () => {
+    const res = validateSystemComposition({
+      color: validColorPreset(),
+      type: {
+        ...validTypePreset(),
+        typeset: {
+          code: { blockRadius: "missing-radius" },
+        },
+      },
+      motion: validMotionPreset(),
+      surface: { radiusSteps: { sm: "-4px", lg: "0px", xl: "+4px" } },
+    });
+
+    expect(res.valid).toBe(false);
+    expect(res.errors.some((e) => e.code === "COMPOSITION_MISSING_RADIUS_STEP")).toBe(true);
+  });
+
+  it("validateSystemComposition warns on custom dark color modes missing legacy surface fallback selectors", () => {
+    const res = validateSystemComposition({
+      color: {
+        ...validColorPreset(),
+        modes: {
+          light: { scheme: "light", default: true },
+          midnight: { scheme: "dark" },
+        },
+      },
+      type: validTypePreset(),
+      motion: validMotionPreset(),
+      surface: { elevation: { mode: "box" } },
+    });
+
+    expect(res.valid).toBe(true);
+    expect(res.errors).toEqual([]);
+    expect(
+      res.warnings.some(
+        (w) => w.code === "COMPOSITION_UNHANDLED_COLOR_MODE" && w.level === "warning",
+      ),
+    ).toBe(true);
+  });
+
+  it("validateSystemComposition catches missing color tokens required by typeset/surface", () => {
+    const tokensWithoutBorder = { ...validColorPreset().tokens };
+    delete tokensWithoutBorder["border"];
+    delete tokensWithoutBorder["muted-foreground"];
+
+    const res = validateSystemComposition({
+      color: {
+        ...validColorPreset(),
+        standard: "none",
+        tokens: tokensWithoutBorder,
+      },
+      type: {
+        ...validTypePreset(),
+        typeset: {},
+      },
+      motion: validMotionPreset(),
+      surface: { scrollbar: true },
+    });
+
+    expect(res.valid).toBe(false);
+    expect(res.errors.some((e) => e.code === "COMPOSITION_MISSING_COLOR_TOKEN")).toBe(true);
+  });
+
+  it("validateSystemComposition catches conflicting baseScope and dangling non-base scopes", () => {
+    const baseMismatch = validateSystemComposition({
+      color: { ...validColorPreset(), baseScope: "app" },
+      type: validTypePreset(),
+      motion: { ...validMotionPreset(), baseScope: "workspace" },
+      surface: {},
+    });
+    expect(baseMismatch.valid).toBe(false);
+    expect(baseMismatch.errors.some((e) => e.code === "COMPOSITION_SCOPE_MISMATCH")).toBe(true);
+
+    const scopeMismatch = validateSystemComposition({
+      color: { ...validColorPreset(), scopes: { landing: {} } },
+      type: validTypePreset(),
+      motion: { ...validMotionPreset(), scopes: { marketing: {} } },
+      surface: {},
+    });
+    expect(scopeMismatch.valid).toBe(false);
+    expect(scopeMismatch.errors.some((e) => e.code === "COMPOSITION_SCOPE_MISMATCH")).toBe(true);
+  });
+
+  it("validates optional byolLicense metadata inside type.contract.json", () => {
+    const compiled = compileType([
+      {
+        ...validTypePreset(),
+        byolLicense: {
+          family: "Suisse Intl",
+          provider: "Swiss Typefaces",
+          licenseRequired: true,
+          notes: "Commercial license required per seat.",
+        },
+      },
+    ]);
+    const sidecar = JSON.parse(
+      compiled.files["styles/type/type.contract.json"]!,
+    ) as TypeContractSidecar;
+    expect(sidecar.byolLicense).toEqual({
+      family: "Suisse Intl",
+      provider: "Swiss Typefaces",
+      licenseRequired: true,
+      notes: "Commercial license required per seat.",
+    });
+
+    const invalid = validateTypePreset({
+      ...validTypePreset(),
+      byolLicense: {
+        family: "Suisse Intl",
+        provider: "Swiss Typefaces",
+        licenseRequired: false,
+      },
+    });
+    expect(invalid.valid).toBe(false);
+    expect(invalid.errors.some((e) => e.code === "INVALID_BYOL_LICENSE")).toBe(true);
   });
 });
