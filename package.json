@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
+    "test:parity": "node scripts/check-parity.mjs",
     "test:browser": "playwright test",
     "test:smoke": "node tests/smoke/shadcn-dual-layout.mjs",
     "build": "pnpm -r build",
