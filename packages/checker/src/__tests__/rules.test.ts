@@ -115,10 +115,15 @@ describe("packages/checker rule engines & dual-path sidecar loader", () => {
       "}",
     ].join("\n");
 
-    const violations = checkSourceFile("src/app/(app)/dashboard/BadCard.tsx", badApp, contracts);
+    const violations = checkSourceFile("src/app/(app)/dashboard/BadCard.tsx", badApp, contracts, {
+      profile: "taste",
+    });
     const rules = new Set(violations.map((v) => v.rule));
 
     expect(rules.has("color/unregistered-palette")).toBe(true);
+    const unregisteredPalette = violations.find((v) => v.rule === "color/unregistered-palette");
+    expect(unregisteredPalette?.severity).toBe("warning");
+    expect(unregisteredPalette?.profile).toBe("correctness");
     expect(rules.has("color/bare-black-white")).toBe(true);
     expect(rules.has("color/manual-dark-override")).toBe(true);
     expect(rules.has("color/cross-scope-token")).toBe(true);

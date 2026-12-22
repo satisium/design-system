@@ -1,6 +1,11 @@
 import { resolveMatchedScopes, type ColorSidecarContract } from "../contracts.js";
 import { isIgnoredLine } from "../lexer.js";
-import type { LexedFile, Violation } from "../types.js";
+import {
+  getRuleProfile,
+  type LexedFile,
+  type Violation,
+  type ViolationSeverity,
+} from "../types.js";
 import {
   isBrandMarkPath,
   isModulesShowcasePath,
@@ -136,15 +141,25 @@ export function checkColorRules(
   const violations: Violation[] = [];
   const { contract, tailwindActive } = options;
 
-  const push = (line: number, rule: string, message: string): void => {
+  const push = (
+    line: number,
+    rule: string,
+    message: string,
+    severity: ViolationSeverity = "error",
+    suggestion?: string,
+  ): void => {
     if (isIgnoredLine(lexed.ignoreDirectives, "color", line)) return;
     violations.push({
       filePath: relPath,
       line,
+      column: 1,
+      endLine: line,
       socket: "color",
       rule,
-      severity: "error",
+      profile: getRuleProfile(rule),
+      severity,
       message,
+      ...(suggestion !== undefined ? { suggestion } : {}),
     });
   };
 
@@ -207,6 +222,8 @@ export function checkColorRules(
           cls.line,
           "color/unregistered-palette",
           `Unregistered Tailwind color palette "${cls.token}". Use semantic color tokens instead.`,
+          "warning",
+          "Replace with a semantic token such as bg-card, text-muted-foreground, or bg-primary.",
         );
         continue;
       }

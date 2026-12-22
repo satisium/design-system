@@ -10,7 +10,12 @@ import {
 } from "./contracts.js";
 import { evaluateLexedFile } from "./evaluate.js";
 import { classifyFileKind, isIgnoredLine, lexFile } from "./lexer.js";
-import type { Violation } from "./types.js";
+import {
+  DEFAULT_CHECKER_PROFILE,
+  getRuleProfile,
+  type CheckerProfile,
+  type Violation,
+} from "./types.js";
 
 const PRUNED_DIRS = new Set([
   "node_modules",
@@ -33,10 +38,12 @@ export interface RunCheckerOptions {
   readonly changed?: boolean;
   readonly staged?: boolean;
   readonly warn?: boolean;
+  readonly profile?: CheckerProfile;
 }
 
 export interface RunCheckerResult {
   readonly mode: "sidecar" | "guard";
+  readonly profile: CheckerProfile;
   readonly filesChecked: number;
   readonly elapsedMs: number;
   readonly violations: readonly Violation[];
@@ -173,6 +180,7 @@ function findRootLayoutPath(rootDir: string): string | undefined {
 export function runChecker(options: RunCheckerOptions = {}): RunCheckerResult {
   const startMs = performance.now();
   const rootDir = resolve(options.cwd ?? process.cwd());
+  const profile: CheckerProfile = options.profile ?? DEFAULT_CHECKER_PROFILE;
   const contracts: WorkspaceContracts = loadWorkspaceContracts(rootDir);
   const ignoreRegexes = contracts.ignorePaths.map(globToRegExp);
 
@@ -203,6 +211,8 @@ export function runChecker(options: RunCheckerOptions = {}): RunCheckerResult {
     }
     const fileViolations = evaluateLexedFile(lexed, relPath, fastContracts, {
       warn: options.warn,
+      profile,
+      source,
     });
     if (fileViolations.length > 0) {
       violations.push(...fileViolations);
@@ -240,8 +250,11 @@ export function runChecker(options: RunCheckerOptions = {}): RunCheckerResult {
           violations.push({
             filePath: rootLayoutRel,
             line: 1,
+            column: 1,
+            endLine: 1,
             socket: "motion",
             rule: "motion/require-motion-config",
+            profile: getRuleProfile("motion/require-motion-config"),
             severity: options.warn ? "warning" : "error",
             message:
               'Workspace uses "motion" without <MotionConfig reducedMotion="user">. Wrap root app layout/providers in <MotionConfig reducedMotion="user"> — see .agents/skills/motion/SKILL.md §4.',
@@ -256,6 +269,7 @@ export function runChecker(options: RunCheckerOptions = {}): RunCheckerResult {
 
   return {
     mode: contracts.mode,
+    profile,
     filesChecked: targetFiles.length,
     elapsedMs,
     violations,

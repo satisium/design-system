@@ -10,7 +10,7 @@ export const tailwindV4ColorAdapter: ColorAdapter<TailwindV4ColorAdapterOptions>
     return createVirtualFileMap({});
   }
 
-  const lockPalette = options.lockPalette ?? true;
+  const lockPalette = options.lockPalette ?? false;
   const allowBlackWhiteScrims = options.allowBlackWhiteScrims ?? true;
   const lines: string[] = [
     "/* Optional Tailwind v4 Adapter — Color Engine v1.6 */",

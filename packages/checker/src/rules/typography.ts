@@ -1,6 +1,6 @@
 import { resolveMatchedScopes, type TypeSidecarContract } from "../contracts.js";
 import { isIgnoredLine } from "../lexer.js";
-import type { LexedFile, Violation } from "../types.js";
+import { getRuleProfile, type LexedFile, type Violation } from "../types.js";
 import { parseTailwindToken } from "./helpers.js";
 
 const CSS_TYPE_PROPERTIES = new Set(["font-size", "line-height", "letter-spacing", "font-family"]);
@@ -39,15 +39,19 @@ export function checkTypographyRules(
   const violations: Violation[] = [];
   const { contract, tailwindActive } = options;
 
-  const push = (line: number, rule: string, message: string): void => {
+  const push = (line: number, rule: string, message: string, suggestion?: string): void => {
     if (isIgnoredLine(lexed.ignoreDirectives, "type", line)) return;
     violations.push({
       filePath: relPath,
       line,
+      column: 1,
+      endLine: line,
       socket: "type",
       rule,
+      profile: getRuleProfile(rule),
       severity: "error",
       message,
+      ...(suggestion !== undefined ? { suggestion } : {}),
     });
   };
 

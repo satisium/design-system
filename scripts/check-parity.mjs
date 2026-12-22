@@ -401,6 +401,102 @@ function main() {
     }
   }
 
+  // 8. Checker rule profiles parity (every non-guard rule ID MUST map to correctness or taste)
+  const typesRel = "packages/checker/src/types.ts";
+  const typesSrc = readText(typesRel);
+
+  const defaultProfileMatch = /export const DEFAULT_CHECKER_PROFILE\b[^=]*=\s*"([^"]+)"/.exec(
+    typesSrc,
+  );
+  const actualDefaultProfile = defaultProfileMatch ? defaultProfileMatch[1] : null;
+  if (actualDefaultProfile !== manifest.defaultCheckerProfile) {
+    recordMismatch(
+      "checker-profiles",
+      typesRel,
+      `DEFAULT_CHECKER_PROFILE="${manifest.defaultCheckerProfile}"`,
+      `DEFAULT_CHECKER_PROFILE="${actualDefaultProfile}"`,
+      "DEFAULT_CHECKER_PROFILE does not match manifest.defaultCheckerProfile",
+    );
+  }
+
+  const ruleProfilesBlockMatch =
+    /export const RULE_PROFILES(?:\s*:\s*[^=]+)?\s*=\s*\{([\s\S]*?)\};/.exec(typesSrc);
+  const profileMap = new Map();
+  if (!ruleProfilesBlockMatch) {
+    recordMismatch(
+      "checker-profiles",
+      typesRel,
+      "RULE_PROFILES map",
+      "missing",
+      "Could not find exported RULE_PROFILES map in packages/checker/src/types.ts",
+    );
+  } else {
+    const entryRe = /"([^"]+)"\s*:\s*"([^"]+)"/g;
+    let em;
+    while ((em = entryRe.exec(ruleProfilesBlockMatch[1])) !== null) {
+      profileMap.set(em[1], em[2]);
+    }
+  }
+
+  const validProfiles = new Set(manifest.checkerProfiles);
+  const discoveredRules = new Set();
+  const nonGuardRuleRe = /"((?:color|type|motion|surface)\/[a-z0-9-]+)"/g;
+
+  for (const fileName of ruleFiles) {
+    const relRulePath = `packages/checker/src/rules/${fileName}`;
+    const src = readText(relRulePath);
+    if (fileName === "shadcn-guard.ts") {
+      // Ensure guard fallback file does not accidentally emit non-guard rules
+      let gm;
+      while ((gm = nonGuardRuleRe.exec(src)) !== null) {
+        recordMismatch(
+          "checker-profiles",
+          relRulePath,
+          "guard/* rule IDs only",
+          gm[1],
+          `Unexpected non-guard rule ID "${gm[1]}" in shadcn-guard.ts`,
+        );
+      }
+      continue;
+    }
+
+    let rm;
+    while ((rm = nonGuardRuleRe.exec(src)) !== null) {
+      const ruleId = rm[1];
+      discoveredRules.add(ruleId);
+      const assigned = profileMap.get(ruleId);
+      if (!assigned) {
+        recordMismatch(
+          "checker-profiles",
+          relRulePath,
+          `rule "${ruleId}" mapped in ${typesRel} RULE_PROFILES`,
+          "unmapped",
+          `Rule "${ruleId}" is missing from RULE_PROFILES`,
+        );
+      } else if (!validProfiles.has(assigned)) {
+        recordMismatch(
+          "checker-profiles",
+          typesRel,
+          `one of [${manifest.checkerProfiles.join(", ")}]`,
+          `"${assigned}"`,
+          `Rule "${ruleId}" has invalid profile "${assigned}"`,
+        );
+      }
+    }
+  }
+
+  for (const mappedRule of profileMap.keys()) {
+    if (!discoveredRules.has(mappedRule)) {
+      recordMismatch(
+        "checker-profiles",
+        typesRel,
+        `rule "${mappedRule}" emitted in packages/checker/src/rules/`,
+        "stale/unemitted key in RULE_PROFILES",
+        `RULE_PROFILES contains "${mappedRule}" which was not found in any rule file`,
+      );
+    }
+  }
+
   if (mismatches.length === 0) {
     process.stdout.write(`Parity check passed: 0 mismatches against ${manifestRelPath}.\n`);
     return;

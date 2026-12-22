@@ -288,9 +288,9 @@ export function validateStaticRegistry(
   const redirectsPath = join(absDist, "_redirects");
   if (
     !existsSync(redirectsPath) ||
-    readFileSync(redirectsPath, "utf8").trim() !== "/ https://satisium.com 302"
+    readFileSync(redirectsPath, "utf8").trim() !== `/ ${REGISTRY_HOMEPAGE} 302`
   ) {
-    errors.push("dist/_redirects missing or does not redirect / to https://satisium.com 302.");
+    errors.push(`dist/_redirects missing or does not redirect / to ${REGISTRY_HOMEPAGE} 302.`);
   }
 
   // Parse root index (Gate 2 & Gate 3)

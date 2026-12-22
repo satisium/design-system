@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { REGISTRY_HOMEPAGE } from "@satisium/design-checker";
 import { DS_ITEM_ORDER, serializeDsRegistry } from "./serialize.js";
 
 const PACKAGE_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -8,7 +9,7 @@ const PACKAGE_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const DEFAULT_REGISTRY_DIST_DIR = join(PACKAGE_ROOT, "dist");
 export const SOURCE_HEADERS_PATH = join(PACKAGE_ROOT, "public", "_headers");
 export const ROBOTS_TXT_CONTENT = "User-agent: *\nDisallow: /\n";
-export const REDIRECTS_CONTENT = "/ https://satisium.com 302\n";
+export const REDIRECTS_CONTENT = `/ ${REGISTRY_HOMEPAGE} 302\n`;
 
 export interface BuildRegistryResult {
   readonly distDir: string;

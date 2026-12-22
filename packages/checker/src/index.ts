@@ -1,5 +1,11 @@
 export const CHECKER_PACKAGE_STATUS = "ready" as const;
 
+export {
+  GUARD_PACKAGE_SPEC,
+  GUARD_UPGRADE_HINT,
+  REGISTRY_HOMEPAGE,
+  REGISTRY_NAME,
+} from "./branding.js";
 export { buildStandaloneChecker } from "./build-checker.js";
 export {
   ContractVersionMismatchError,
@@ -50,7 +56,9 @@ export {
   type DesignSkillName,
   type DesignSkillTemplate,
 } from "./templates/skills.js";
+export { DEFAULT_CHECKER_PROFILE, getRuleProfile, RULE_PROFILES } from "./types.js";
 export type {
+  CheckerProfile,
   CheckerSocket,
   ClassToken,
   CssDeclarationToken,

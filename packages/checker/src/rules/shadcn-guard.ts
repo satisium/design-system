@@ -1,5 +1,5 @@
 import { isIgnoredLine } from "../lexer.js";
-import type { LexedFile, Violation } from "../types.js";
+import { getRuleProfile, type LexedFile, type Violation } from "../types.js";
 import {
   isTailwindColorUtility,
   RAW_COLOR_LITERAL_RE,
@@ -35,15 +35,45 @@ export function checkShadcnGuardRules(lexed: LexedFile, relPath: string): Violat
 
   const pushColor = (line: number, rule: string, message: string): void => {
     if (isIgnoredLine(lexed.ignoreDirectives, "color", line)) return;
-    violations.push({ filePath: relPath, line, socket: "guard", rule, severity: "error", message });
+    violations.push({
+      filePath: relPath,
+      line,
+      column: 1,
+      endLine: line,
+      socket: "guard",
+      rule,
+      profile: getRuleProfile(rule),
+      severity: "error",
+      message,
+    });
   };
   const pushType = (line: number, rule: string, message: string): void => {
     if (isIgnoredLine(lexed.ignoreDirectives, "type", line)) return;
-    violations.push({ filePath: relPath, line, socket: "guard", rule, severity: "error", message });
+    violations.push({
+      filePath: relPath,
+      line,
+      column: 1,
+      endLine: line,
+      socket: "guard",
+      rule,
+      profile: getRuleProfile(rule),
+      severity: "error",
+      message,
+    });
   };
   const pushMotion = (line: number, rule: string, message: string): void => {
     if (isIgnoredLine(lexed.ignoreDirectives, "motion", line)) return;
-    violations.push({ filePath: relPath, line, socket: "guard", rule, severity: "error", message });
+    violations.push({
+      filePath: relPath,
+      line,
+      column: 1,
+      endLine: line,
+      socket: "guard",
+      rule,
+      profile: getRuleProfile(rule),
+      severity: "error",
+      message,
+    });
   };
 
   for (const decl of lexed.cssDeclarations) {

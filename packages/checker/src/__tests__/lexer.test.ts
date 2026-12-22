@@ -188,4 +188,28 @@ describe("packages/checker single-pass zero-dep lexer", () => {
       },
     ]);
   });
+
+  it("splits adjacent arbitrary-variant Tailwind classes without fusing them or breaking arbitrary value brackets", () => {
+    const tsx = [
+      "export function CodeBlock() {",
+      "  return (",
+      '    <pre className="[&_span.line]:px-4[&_span.line]:min-h-[1.5rem] bg-white/50[&_svg]:size-4 p-4[data-state=open]:bg-card min-h-[calc(100vh-4rem)][&_a]:underline hover:[&_svg]:size-4 bg-[#fff]" />',
+      "  );",
+      "}",
+    ].join("\n");
+
+    const lexed = lexFile("src/components/CodeBlock.tsx", tsx);
+    expect(lexed.classTokens.map((t) => t.token)).toEqual([
+      "[&_span.line]:px-4",
+      "[&_span.line]:min-h-[1.5rem]",
+      "bg-white/50",
+      "[&_svg]:size-4",
+      "p-4",
+      "[data-state=open]:bg-card",
+      "min-h-[calc(100vh-4rem)]",
+      "[&_a]:underline",
+      "hover:[&_svg]:size-4",
+      "bg-[#fff]",
+    ]);
+  });
 });

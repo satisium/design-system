@@ -1,6 +1,6 @@
 import type { SurfaceSidecarContract } from "../contracts.js";
 import { isIgnoredLine } from "../lexer.js";
-import type { LexedFile, Violation } from "../types.js";
+import { getRuleProfile, type LexedFile, type Violation } from "../types.js";
 import { isModulesShowcasePath, isPrimitiveUiPath, parseTailwindToken } from "./helpers.js";
 
 export const TW_ARBITRARY_SURFACE_RE =
@@ -44,15 +44,20 @@ export function checkSurfaceRules(
     rule: string,
     message: string,
     severity: "error" | "warning" = "error",
+    suggestion?: string,
   ): void => {
     if (isSuppressed(line)) return;
     violations.push({
       filePath: relPath,
       line,
+      column: 1,
+      endLine: line,
       socket: "surface",
       rule,
+      profile: getRuleProfile(rule),
       severity,
       message,
+      ...(suggestion !== undefined ? { suggestion } : {}),
     });
   };
 

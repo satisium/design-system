@@ -93,10 +93,26 @@ describe("Phase 1 UI grammar rules", () => {
       "}",
     ].join("\n");
 
+    const correctnessViolations = checkSourceFile(
+      "src/components/workbench/DirtyShowroom.tsx",
+      dirtyShowroom,
+      contracts,
+    );
+    const correctnessRules = new Set(correctnessViolations.map((v) => v.rule));
+    expect(correctnessRules.has("surface/no-raw-select")).toBe(true);
+    expect(correctnessRules.has("surface/no-raw-z-index")).toBe(true);
+    expect(correctnessRules.has("motion/require-motion-config")).toBe(true);
+    expect(correctnessRules.has("surface/no-pill-on-ui-primitives")).toBe(false);
+    expect(correctnessRules.has("surface/no-arbitrary-layout-brackets")).toBe(false);
+    expect(correctnessRules.has("color/no-brand-on-generic-ui")).toBe(false);
+    expect(correctnessRules.has("color/no-foreground-cta-swap")).toBe(false);
+    expect(correctnessRules.has("color/no-equal-luminance-nest")).toBe(false);
+
     const violations = checkSourceFile(
       "src/components/workbench/DirtyShowroom.tsx",
       dirtyShowroom,
       contracts,
+      { profile: "taste" },
     );
     const rules = new Set(violations.map((v) => v.rule));
 

@@ -1,6 +1,6 @@
 import { resolveMatchedScopes, type MotionSidecarContract } from "../contracts.js";
 import { isIgnoredLine } from "../lexer.js";
-import type { LexedFile, Violation } from "../types.js";
+import { getRuleProfile, type LexedFile, type Violation } from "../types.js";
 import { findIdentifierLines, parseTailwindToken } from "./helpers.js";
 
 export const LAYOUT_PROPERTIES = new Set([
@@ -54,15 +54,19 @@ export function checkMotionRules(
   const violations: Violation[] = [];
   const { contract, tailwindActive } = options;
 
-  const push = (line: number, rule: string, message: string): void => {
+  const push = (line: number, rule: string, message: string, suggestion?: string): void => {
     if (isIgnoredLine(lexed.ignoreDirectives, "motion", line)) return;
     violations.push({
       filePath: relPath,
       line,
+      column: 1,
+      endLine: line,
       socket: "motion",
       rule,
+      profile: getRuleProfile(rule),
       severity: "error",
       message,
+      ...(suggestion !== undefined ? { suggestion } : {}),
     });
   };
 

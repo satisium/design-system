@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { GUARD_UPGRADE_HINT } from "./branding.js";
 
 export const SUPPORTED_CONTRACT_VERSION = 1 as const;
 
@@ -128,7 +129,7 @@ export class ContractVersionMismatchError extends Error {
 
   constructor(contractPath: string, foundVersion: number) {
     super(
-      `Unsupported contractVersion ${foundVersion} in ${contractPath} (this checker supports contractVersion ${SUPPORTED_CONTRACT_VERSION}). Run "npx shadcn@latest add @satisium/guard" to update your checker.`,
+      `Unsupported contractVersion ${foundVersion} in ${contractPath} (this checker supports contractVersion ${SUPPORTED_CONTRACT_VERSION}). Run "${GUARD_UPGRADE_HINT}" to update your checker.`,
     );
     this.name = "ContractVersionMismatchError";
     this.foundVersion = foundVersion;
