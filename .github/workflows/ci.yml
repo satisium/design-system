@@ -52,4 +52,6 @@ jobs:
         run: pnpm test:smoke
 
       - name: Layer 2 — 3-browser Playwright computed-style suite
+        env:
+          HOME: /root
         run: pnpm test:browser
