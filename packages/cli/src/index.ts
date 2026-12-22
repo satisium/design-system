@@ -1,4 +1,4 @@
-export const CLI_PACKAGE_STATUS = "ready-s2" as const;
+export const CLI_PACKAGE_STATUS = "ready-s5-init" as const;
 
 export {
   resolveOutputRoot,
@@ -14,7 +14,16 @@ export {
   type DevCommandOptions,
   type DevWatcherHandle,
 } from "./commands/ds/dev.js";
-export { PLATFORM_COMMANDS_STATUS } from "./commands/platform/index.js";
+export {
+  isStubPlatformCommand,
+  PLATFORM_COMMANDS_STATUS,
+  runInitCommand,
+  runStubPlatformCommand,
+  STUB_PLATFORM_COMMANDS,
+  type InitCommandOptions,
+  type InitCommandResult,
+  type StubPlatformCommand,
+} from "./commands/platform/index.js";
 export { atomicWriteFile } from "./lib/atomic-write.js";
 export {
   discoverSocketConfigs,
