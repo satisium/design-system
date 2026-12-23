@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
@@ -203,6 +203,57 @@ async function verifyInitIdempotent(dir, cssRel, label) {
   );
 }
 
+function listFilesRecursive(dir, base = dir) {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const abs = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...listFilesRecursive(abs, base));
+    } else {
+      files.push(abs.slice(base.length + 1).replace(/\\/g, "/"));
+    }
+  }
+  return files.sort();
+}
+
+async function verifyInitDryRunReadOnly() {
+  const dir = mkdtempSync(join(tmpdir(), "ext-init-dry-run-"));
+  try {
+    mkdirSync(join(dir, "src/app"), { recursive: true });
+    const rawPkg =
+      '{\n  "name": "caf\\u00e9-app",\n  "private": true,\n  "scripts": { "dev": "next dev" }\n}\n';
+    const rawCss = '@import "tailwindcss";\n';
+    const pkgPath = join(dir, "package.json");
+    const cssPath = join(dir, "src/app/globals.css");
+    writeFileSync(pkgPath, rawPkg, "utf8");
+    writeFileSync(cssPath, rawCss, "utf8");
+
+    const beforeFiles = listFilesRecursive(dir);
+    const res = await runNode([CLI_BIN, "init", "--cwd", dir, "--dry-run"], dir);
+    assert.equal(res.status, 0, `dry-run init failed: ${res.stderr}`);
+    assert.match(res.stdout, /Dry run: no files written/);
+    assert.match(res.stdout, /4 config\(s\) would be created/);
+    assert.match(res.stdout, /package\.json would add script\(s\): design:build, design:dev/);
+    assert.match(res.stdout, /skill would create \.agents\/skills\/design-authoring\/SKILL\.md/);
+
+    const afterFiles = listFilesRecursive(dir);
+    assert.deepEqual(afterFiles, beforeFiles, "dry-run created or removed files");
+    assert.equal(
+      readFileSync(pkgPath, "utf8"),
+      rawPkg,
+      "dry-run mutated package.json (including \\u00e9 escape)",
+    );
+    assert.equal(readFileSync(cssPath, "utf8"), rawCss, "dry-run mutated target CSS");
+    assert.equal(existsSync(join(dir, "design-system")), false);
+    assert.equal(existsSync(join(dir, ".agents")), false);
+    assert.equal(existsSync(join(dir, "src/styles")), false);
+    process.stdout.write("External smoke fixture passed: init --dry-run is strictly read-only.\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function runExternalInitSmoke() {
   if (!existsSync(CLI_BIN)) {
     throw new Error(`Missing ${CLI_BIN}. Run "pnpm build" first.`);
@@ -217,6 +268,9 @@ async function runExternalInitSmoke() {
     assert.equal(res.status, 1, `Expected exit 1 for stub command "${stubCmd}"`);
     assert.match(res.stderr, /not implemented yet/i);
   }
+
+  // 0. Dry-run must perform zero filesystem writes (including preserving \u00e9 in package.json)
+  await verifyInitDryRunReadOnly();
 
   // 1. Fresh Vite + React + Tailwind v4 app
   const viteDir = createViteFixture();

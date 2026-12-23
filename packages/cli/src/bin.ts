@@ -107,6 +107,7 @@ async function main(): Promise<void> {
     const result = await runInitCommand({
       cwd: args.cwd,
       cssPath: args.cssPath,
+      dryRun: args.dryRun,
       offline: args.offline,
       silent: args.silent,
     });
@@ -119,9 +120,22 @@ async function main(): Promise<void> {
       } else {
         process.stdout.write(`CSS layer declaration already present in ${result.cssFile}.\n`);
       }
-      process.stdout.write(
-        `Initialized design system (${result.configsCreated.length} config(s) created, ${result.configsPreserved.length} preserved, ${result.build.files.length} generated file(s)).\n`,
-      );
+      if (args.dryRun) {
+        const wouldWriteCount = result.build.files.filter((f) => f.status === "would-write").length;
+        const skillNote = result.skillInstalled
+          ? `skill would create ${result.skillInstalled}`
+          : `skill preserved (${result.skillPreserved})`;
+        const pkgNote = result.packageJsonUpdated
+          ? `package.json would add script(s): ${result.scriptsAdded.join(", ")}`
+          : "package.json unchanged";
+        process.stdout.write(
+          `Dry run: no files written (${result.configsCreated.length} config(s) would be created, ${result.configsPreserved.length} preserved, ${pkgNote}, ${skillNote}, ${result.build.files.length} build file(s) inspected, ${wouldWriteCount} would-write).\n`,
+        );
+      } else {
+        process.stdout.write(
+          `Initialized design system (${result.configsCreated.length} config(s) created, ${result.configsPreserved.length} preserved, ${result.build.files.length} generated file(s)).\n`,
+        );
+      }
     }
 
     process.exit(result.exitCode);
