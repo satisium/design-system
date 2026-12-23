@@ -277,6 +277,7 @@ const NEUTRAL_CONFIG_TEMPLATES: Readonly<Record<string, string>> = {
 export interface InitCommandOptions {
   readonly cwd?: string;
   readonly cssPath?: string;
+  readonly dryRun?: boolean;
   readonly offline?: boolean;
   readonly silent?: boolean;
 }
@@ -353,6 +354,7 @@ function getCliSkillTargetPath(cwd: string): string {
  */
 export async function runInitCommand(options: InitCommandOptions = {}): Promise<InitCommandResult> {
   const cwd = resolve(options.cwd ?? process.cwd());
+  const dryRun = options.dryRun === true;
   const cssFile = resolveCssFile(cwd, options.cssPath);
   const cssRel = relative(cwd, cssFile).replace(/\\/g, "/");
   const layerDecl = getLayerDeclaration();
@@ -366,7 +368,9 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
   if (!hasLayerDecl) {
     const nextCss = currentCss.length > 0 ? `${layerDecl}\n${currentCss}` : `${layerDecl}\n`;
     cssDiff = buildPrependUnifiedDiff(cssRel, currentCss, layerDecl);
-    await atomicWriteFile(cssFile, nextCss);
+    if (!dryRun) {
+      await atomicWriteFile(cssFile, nextCss);
+    }
     cssChanged = true;
   }
 
@@ -380,7 +384,9 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
       configsPreserved.push(relPath);
       continue;
     }
-    await atomicWriteFile(absPath, content);
+    if (!dryRun) {
+      await atomicWriteFile(absPath, content);
+    }
     configsCreated.push(relPath);
   }
 
@@ -401,8 +407,10 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
       scriptsAdded.push("design:dev");
     }
     if (scriptsAdded.length > 0) {
-      const nextPkg = { ...parsedPkg, scripts };
-      await atomicWriteFile(pkgPath, `${JSON.stringify(nextPkg, null, 2)}\n`);
+      if (!dryRun) {
+        const nextPkg = { ...parsedPkg, scripts };
+        await atomicWriteFile(pkgPath, `${JSON.stringify(nextPkg, null, 2)}\n`);
+      }
       packageJsonUpdated = true;
     }
   }
@@ -415,16 +423,33 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
   if (existsSync(skillPath)) {
     skillPreserved = skillRel;
   } else {
-    await atomicWriteFile(skillPath, DESIGN_AUTHORING_SKILL);
+    if (!dryRun) {
+      await atomicWriteFile(skillPath, DESIGN_AUTHORING_SKILL);
+    }
     skillInstalled = skillRel;
   }
 
-  // 5. Run build once
-  const build = await runBuildCommand({
-    cwd,
-    offline: options.offline,
-    silent: options.silent,
-  });
+  // 5. Run build once (under dry-run, skip if no configs exist on disk yet)
+  const build: BuildCommandResult =
+    dryRun && configsPreserved.length === 0
+      ? {
+          ok: true,
+          exitCode: 0,
+          cwd,
+          outRoot: existsSync(join(cwd, "src")) && statSync(join(cwd, "src")).isDirectory() ? join(cwd, "src") : cwd,
+          sockets: [],
+          files: [],
+          driftedFiles: [],
+          diagnostics: [],
+          watchedFiles: [],
+          elapsedMs: 0,
+        }
+      : await runBuildCommand({
+          cwd,
+          dryRun,
+          offline: options.offline,
+          silent: options.silent,
+        });
 
   return {
     ok: true,
