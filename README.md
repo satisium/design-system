@@ -69,4 +69,4 @@ pnpm registry:build && pnpm registry:validate
 
 ---
 
-Part of **[Satisium](https://satisium.com)** · [Discord](https://discord.gg/Jp3mJnqMT) · [X](https://x.com/satisium) · [Threads](https://www.threads.com/@satisium) · [Instagram](https://www.instagram.com/satisium/) · [Email](mailto:hello@satisium.com) · [Sponsors](https://github.com/sponsors/satishkumarsajjan)
+Part of **[Satisium](https://satisium.com)** · [Discord](https://discord.gg/hKz3jqAnAj) · [X](https://x.com/satisium) · [Threads](https://www.threads.com/@satisium) · [Instagram](https://www.instagram.com/satisium/) · [Email](mailto:hello@satisium.com) · [Sponsors](https://github.com/sponsors/satishkumarsajjan)
